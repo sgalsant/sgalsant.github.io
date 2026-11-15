@@ -14,7 +14,7 @@
     revisión del PDF de evidencias.
 
 .PARAMETER Servidor
-    server1 o server2.
+    server1 o server2. Si no se indica, el script lo pregunta al empezar.
 
 .PARAMETER SinContinuidad
     (Solo server2) Omite la prueba con el DNS primario detenido; esos elementos quedan sin puntuar.
@@ -29,16 +29,28 @@
     .\Comprobar-RubricaDNS.ps1 -Servidor server1 -Alumno "Ana Pérez" -Informe C:\correccion_s1.txt
 .EXAMPLE
     .\Comprobar-RubricaDNS.ps1 -Servidor server2
+.EXAMPLE
+    .\Comprobar-RubricaDNS.ps1
+    (pregunta qué servidor se quiere comprobar)
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true)]
     [ValidateSet('server1', 'server2')]
     [string]$Servidor,
     [switch]$SinContinuidad,
     [string]$Alumno = '',
     [string]$Informe = ''
 )
+
+# Si no se ha indicado el servidor por parámetro, se pregunta
+while (-not $Servidor) {
+    $resp = (Read-Host '¿Qué servidor quieres comprobar? [1] server1 (primario)  [2] server2 (secundario)').Trim().ToLower()
+    switch ($resp) {
+        { $_ -in '1', 'server1', 's1' } { $Servidor = 'server1' }
+        { $_ -in '2', 'server2', 's2' } { $Servidor = 'server2' }
+        default { Write-Host 'Respuesta no válida. Escribe 1 o 2.' -ForegroundColor Yellow }
+    }
+}
 
 # ===================== CONFIGURACIÓN DE LA PRUEBA =====================
 $Dominio      = 'iesanaluisa.local'
@@ -106,11 +118,26 @@ function Resuelve-Externo([string]$Server) {
     $r = Resolver $NombreExterno 'A' $Server
     [bool]($r | Where-Object { $_.Type -eq 'A' })
 }
-# Nombre del PTR dentro de 30.172.in-addr.arpa: 172.30.0.50 -> "50.0"
-function PtrHost([string]$Ip) { $o = $Ip.Split('.'); "$($o[3]).$($o[2])" }
+# Zona inversa realmente usada en las comprobaciones (cambia si el alumno la creó con otro nombre)
+$ZonaInvReal = $ZonaInversa
+# Nombre del PTR dentro de la zona inversa: 172.30.0.50 en 30.172.in-addr.arpa -> "50.0"
+function PtrHost([string]$Ip) {
+    $o = $Ip.Split('.')
+    $completo = "$($o[3]).$($o[2]).$($o[1]).$($o[0]).in-addr.arpa"
+    $sufijo = ".$ZonaInvReal"
+    if ($completo.EndsWith($sufijo)) { $completo.Substring(0, $completo.Length - $sufijo.Length) } else { $completo }
+}
+# Si no existe la zona inversa prevista, busca otra zona inversa de la misma red (p. ej. creada como /24)
+function Buscar-ZonaInversaAlternativa {
+    Try-Get {
+        Get-DnsServerZone -ErrorAction Stop |
+            Where-Object { $_.IsReverseLookupZone -and $_.ZoneName -like "*.$ZonaInversa" } |
+            Select-Object -First 1
+    }
+}
 
 function Ptr-EnZona([string]$Ip, [string]$Destino) {
-    $rr = Get-RR $ZonaInversa 'Ptr' (PtrHost $Ip)
+    $rr = Get-RR $ZonaInvReal 'Ptr' (PtrHost $Ip)
     [bool]($rr | Where-Object { (Norm $_.RecordData.PtrDomainName) -eq $Destino })
 }
 
@@ -153,6 +180,9 @@ else {
 if ($Servidor -eq 'server1') {
     $zd = Get-Zona $Dominio
     $zi = Get-Zona $ZonaInversa
+    $ziAlt = $null
+    if (-not $zi) { $ziAlt = Buscar-ZonaInversaAlternativa; if ($ziAlt) { $ZonaInvReal = $ziAlt.ZoneName } }
+    $ziUsada = if ($zi) { $zi } else { $ziAlt }
 
     # 1. Zona directa primaria y NS (0,75)
     Add-Elemento 1 "Zona $Dominio creada como primaria" 0.25 ([bool]($zd -and $zd.ZoneType -eq 'Primary')) ($(if ($zd) { "Tipo: $($zd.ZoneType)" } else { 'No existe' }))
@@ -165,10 +195,11 @@ if ($Servidor -eq 'server1') {
     # 2. Registros A (0,25 c/u)
     foreach ($h in $RegistrosA.Keys) {
         $ip = $RegistrosA[$h]
-        $rr = Get-RR $Dominio 'A' $h
-        $enZona = [bool]($rr | Where-Object { $_.RecordData.IPv4Address.IPAddressToString -eq $ip })
+        $ipsZona = @(Get-RR $Dominio 'A' $h | ForEach-Object { $_.RecordData.IPv4Address.IPAddressToString })
+        # Correcto solo si el nombre tiene esa IP y ninguna otra
+        $enZona = ($ipsZona.Count -eq 1) -and ($ipsZona[0] -eq $ip)
         $resuelve = Resuelve-A (Fqdn $h) $ip $IpLocal
-        Add-Elemento 2 "A $h -> $ip (en zona y resoluble)" 0.25 ($enZona -and $resuelve) "zona: $enZona, nslookup: $resuelve"
+        Add-Elemento 2 "A $h -> $ip (en zona y resoluble)" 0.25 ($enZona -and $resuelve) "IP en la zona: $(if ($ipsZona) { $ipsZona -join ', ' } else { 'ninguna' }); nslookup: $resuelve"
     }
 
     # 3. Registro MX (0,5)
@@ -188,7 +219,11 @@ if ($Servidor -eq 'server1') {
     }
 
     # 5. Zona inversa primaria y PTR (0,25 + 0,20 c/u)
-    Add-Elemento 5 "Zona inversa $ZonaInversa creada como primaria" 0.25 ([bool]($zi -and $zi.ZoneType -eq 'Primary')) ($(if ($zi) { "Tipo: $($zi.ZoneType)" } else { 'No existe (¿nombre de zona distinto?)' }))
+    if (-not $zi -and $ziAlt) {
+        Add-Elemento 5 "Zona inversa $ZonaInversa creada como primaria" 0.25 $false "No existe $ZonaInversa, pero sí $($ziAlt.ZoneName) ($($ziAlt.ZoneType)), que no es la red /16 pedida. Decide a mano; los PTR y las transferencias se comprueban en esa zona." -Pendiente
+    } else {
+        Add-Elemento 5 "Zona inversa $ZonaInversa creada como primaria" 0.25 ([bool]($zi -and $zi.ZoneType -eq 'Primary')) ($(if ($zi) { "Tipo: $($zi.ZoneType)" } else { 'No existe ninguna zona inversa de la red' }))
+    }
     foreach ($h in $RegistrosA.Keys) {
         $ip = $RegistrosA[$h]
         $enZona = Ptr-EnZona $ip (Fqdn $h)
@@ -214,9 +249,9 @@ if ($Servidor -eq 'server1') {
             default { return $false }
         }
     }
-    Add-Elemento 7 'Zona directa permite transferencias' 0.25 (Transfer-Permitida $zd) ($(if ($zd) { "$($zd.SecureSecondaries)" }))
-    Add-Elemento 7 'Zona inversa permite transferencias' 0.25 (Transfer-Permitida $zi) ($(if ($zi) { "$($zi.SecureSecondaries)" }))
-    Add-Elemento 7 'En ambas, restringidas a dns2 / 172.30.0.100' 0.25 ((Transfer-Restringida $zd $Dominio) -and (Transfer-Restringida $zi $ZonaInversa))
+    Add-Elemento 7 'Zona directa permite transferencias' 0.25 (Transfer-Permitida $zd) ($(if ($zd) { "$($zd.SecureSecondaries)" } else { 'No existe la zona' }))
+    Add-Elemento 7 'Zona inversa permite transferencias' 0.25 (Transfer-Permitida $ziUsada) ($(if ($ziUsada) { "$($ziUsada.SecureSecondaries)" } else { 'No existe la zona' }))
+    Add-Elemento 7 'En ambas, restringidas a dns2 / 172.30.0.100' 0.25 ((Transfer-Restringida $zd $Dominio) -and (Transfer-Restringida $ziUsada $ZonaInvReal)) "directa: $(if ($zd) { $zd.SecureSecondaries }); inversa: $(if ($ziUsada) { $ziUsada.SecureSecondaries })"
 
     $Nombres = @{ 1 = 'Zona directa primaria y NS'; 2 = 'Registros A'; 3 = 'Registro MX'; 4 = 'Alias CNAME'
                   5 = 'Zona inversa primaria y PTR'; 6 = 'Reenviador externo'; 7 = 'Transferencias de zona autorizadas' }
@@ -227,6 +262,8 @@ if ($Servidor -eq 'server1') {
 if ($Servidor -eq 'server2') {
     $zd = Get-Zona $Dominio
     $zi = Get-Zona $ZonaInversa
+    $ziAlt = $null
+    if (-not $zi) { $ziAlt = Buscar-ZonaInversaAlternativa; if ($ziAlt) { $ZonaInvReal = $ziAlt.ZoneName } }
     function Secundaria-Ok($z) {
         [bool]($z -and $z.ZoneType -eq 'Secondary' -and (@($z.MasterServers | ForEach-Object { "$_" }) -contains $IpS1))
     }
@@ -250,7 +287,11 @@ if ($Servidor -eq 'server2') {
     Add-Elemento 8 "Resuelve www, intranet y MX consultando a $IpLocal" 0.5 $r8
 
     # 9. Zona inversa secundaria (2)
-    Add-Elemento 9 "Zona $ZonaInversa secundaria con maestro $IpS1" 0.5 (Secundaria-Ok $zi) (Desc-Zona $zi)
+    if (-not $zi -and $ziAlt) {
+        Add-Elemento 9 "Zona $ZonaInversa secundaria con maestro $IpS1" 0.5 $false "No existe $ZonaInversa, pero sí $($ziAlt.ZoneName) ($(Desc-Zona $ziAlt)), que no es la red /16 pedida. Decide a mano; los PTR se comprueban en esa zona." -Pendiente
+    } else {
+        Add-Elemento 9 "Zona $ZonaInversa secundaria con maestro $IpS1" 0.5 (Secundaria-Ok $zi) (Desc-Zona $zi)
+    }
     $faltanPtr = @($RegistrosA.Keys | Where-Object { -not (Ptr-EnZona $RegistrosA[$_] (Fqdn $_)) } | ForEach-Object { $RegistrosA[$_] })
     Add-Elemento 9 'Transferencia completa: los 5 PTR presentes' 0.5 ($faltanPtr.Count -eq 0) ("Faltan: " + $(if ($faltanPtr) { $faltanPtr -join ', ' } else { 'ninguno' }))
     $r9 = (Resuelve-PTR $RegistrosA['mail'] (Fqdn 'mail') $IpLocal) -and (Resuelve-PTR $RegistrosA['ftp'] (Fqdn 'ftp') $IpLocal)
@@ -266,6 +307,8 @@ if ($Servidor -eq 'server2') {
         Add-Elemento 8 'Sigue resolviendo www con el DNS del SERVIDOR-1 detenido' 0.5 $false 'No comprobado (-SinContinuidad)' -Pendiente
         Add-Elemento 9 'Sigue resolviendo una IP inversa con el DNS del SERVIDOR-1 detenido' 0.5 $false 'No comprobado (-SinContinuidad)' -Pendiente
     } else {
+        # Antes de pedir la parada se comprueba que el primario respondía; si no, la prueba no demuestra nada
+        $primarioRespondia = [bool](Resolver $Dominio 'SOA' $IpS1)
         Write-Host ''
         Write-Host 'PRUEBA DE CONTINUIDAD: detén ahora el servicio DNS en el SERVIDOR-1' -ForegroundColor Yellow
         Write-Host '   (en SERVIDOR-1: Stop-Service DNS)   y pulsa Intro. Escribe N para omitirla.' -ForegroundColor Yellow
@@ -275,7 +318,11 @@ if ($Servidor -eq 'server2') {
             Add-Elemento 9 'Sigue resolviendo una IP inversa con el DNS del SERVIDOR-1 detenido' 0.5 $false 'Omitida por el profesorado' -Pendiente
         } else {
             $primarioCaido = -not (Resolver $Dominio 'SOA' $IpS1)
-            if (-not $primarioCaido) {
+            if (-not $primarioRespondia) {
+                $msg = "El SERVIDOR-1 ($IpS1) ya no respondía antes de pedir la parada: no se puede saber si se detuvo. Compruébalo a mano."
+                Add-Elemento 8 'Sigue resolviendo www con el DNS del SERVIDOR-1 detenido' 0.5 $false $msg -Pendiente
+                Add-Elemento 9 'Sigue resolviendo una IP inversa con el DNS del SERVIDOR-1 detenido' 0.5 $false $msg -Pendiente
+            } elseif (-not $primarioCaido) {
                 Add-Elemento 8 'Sigue resolviendo www con el DNS del SERVIDOR-1 detenido' 0.5 $false 'El SERVIDOR-1 sigue respondiendo: no se ha detenido el DNS' -Pendiente
                 Add-Elemento 9 'Sigue resolviendo una IP inversa con el DNS del SERVIDOR-1 detenido' 0.5 $false 'El SERVIDOR-1 sigue respondiendo: no se ha detenido el DNS' -Pendiente
             } else {
@@ -297,7 +344,7 @@ foreach ($c in ($Resultados | Select-Object -ExpandProperty Criterio -Unique | S
     $max = ($items | Measure-Object Puntos -Sum).Sum
     $obt = (($items | Where-Object Ok) | Measure-Object Puntos -Sum).Sum
     if ($null -eq $obt) { $obt = 0 }
-    $Total += $obt
+    $Total = [math]::Round($Total + $obt, 2)
     Out-Linea ''
     Out-Linea ("{0}. {1}   [{2} / {3}]" -f $c, $Nombres[$c], (Fmt $obt), (Fmt $max)) 'White'
     foreach ($i in $items) {
@@ -318,6 +365,10 @@ Out-Linea 'Recuerda: sin el PDF de evidencias concordante no se puede calificar 
 Out-Linea ('=' * 78) 'Cyan'
 
 if ($Informe) {
-    $Salida | Out-File -FilePath $Informe -Encoding UTF8
-    Write-Host "Informe guardado en $Informe" -ForegroundColor Cyan
+    try {
+        $Salida | Out-File -FilePath $Informe -Encoding UTF8 -ErrorAction Stop
+        Write-Host "Informe guardado en $Informe" -ForegroundColor Cyan
+    } catch {
+        Write-Host "No se ha podido guardar el informe en ${Informe}: $($_.Exception.Message)" -ForegroundColor Red
+    }
 }
