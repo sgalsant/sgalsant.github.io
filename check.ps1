@@ -140,8 +140,13 @@ Out-Linea "Corrección automática - Prueba práctica DNS 2026/2027 - $($Servido
 if ($Alumno) { Out-Linea "Alumno/a: $Alumno" 'Cyan' }
 Out-Linea "Equipo: $env:COMPUTERNAME   Fecha: $(Get-Date -Format 'dd/MM/yyyy HH:mm')" 'Cyan'
 Out-Linea ('=' * 78) 'Cyan'
-if (-not $IpLocalOk) {
-    Out-Linea "AVISO: este equipo no tiene la IP $IpEsperada. ¿Seguro que es el $($Servidor.ToUpper())?" 'Yellow'
+# Las consultas de comprobación se hacen al DNS de este equipo. Si no tiene la IP prevista,
+# se avisa y se continúa consultando por la dirección local (127.0.0.1).
+if ($IpLocalOk) { $IpLocal = $IpEsperada }
+else {
+    $IpLocal = '127.0.0.1'
+    Out-Linea "AVISO: este equipo no tiene la IP $IpEsperada (tiene: $($IpsLocales -join ', '))." 'Yellow'
+    Out-Linea "       Se continúa la verificación consultando al DNS local por $IpLocal." 'Yellow'
 }
 
 # =============================== SERVIDOR-1 ===============================
@@ -162,14 +167,14 @@ if ($Servidor -eq 'server1') {
         $ip = $RegistrosA[$h]
         $rr = Get-RR $Dominio 'A' $h
         $enZona = [bool]($rr | Where-Object { $_.RecordData.IPv4Address.IPAddressToString -eq $ip })
-        $resuelve = Resuelve-A (Fqdn $h) $ip $IpS1
+        $resuelve = Resuelve-A (Fqdn $h) $ip $IpLocal
         Add-Elemento 2 "A $h -> $ip (en zona y resoluble)" 0.25 ($enZona -and $resuelve) "zona: $enZona, nslookup: $resuelve"
     }
 
     # 3. Registro MX (0,5)
     $mx = @(Get-RR $Dominio 'MX')
     $mxOk = $mx | Where-Object { (Norm $_.RecordData.MailExchange) -eq (Fqdn $MxDestino) }
-    $mxRes = Resolver $Dominio 'MX' $IpS1 | Where-Object { $_.Type -eq 'MX' -and (Norm $_.NameExchange) -eq (Fqdn $MxDestino) }
+    $mxRes = Resolver $Dominio 'MX' $IpLocal | Where-Object { $_.Type -eq 'MX' -and (Norm $_.NameExchange) -eq (Fqdn $MxDestino) }
     Add-Elemento 3 "MX apunta a $(Fqdn $MxDestino)" 0.25 ([bool]$mxOk -and [bool]$mxRes) ("MX: " + (($mx | ForEach-Object { "$(Norm $_.RecordData.MailExchange) ($($_.RecordData.Preference))" }) -join ', '))
     Add-Elemento 3 "Prioridad $MxPrioridad" 0.25 ([bool]($mxOk | Where-Object { $_.RecordData.Preference -eq $MxPrioridad }))
 
@@ -178,7 +183,7 @@ if ($Servidor -eq 'server1') {
         $dest = Fqdn $AliasCname[$a]
         $rr = Get-RR $Dominio 'CName' $a
         $enZona = [bool]($rr | Where-Object { (Norm $_.RecordData.HostNameAlias) -eq $dest })
-        $res = [bool](Resolver (Fqdn $a) 'CNAME' $IpS1 | Where-Object { $_.Type -eq 'CNAME' -and (Norm $_.NameHost) -eq $dest })
+        $res = [bool](Resolver (Fqdn $a) 'CNAME' $IpLocal | Where-Object { $_.Type -eq 'CNAME' -and (Norm $_.NameHost) -eq $dest })
         Add-Elemento 4 "CNAME $a -> $dest" 0.25 ($enZona -and $res) "zona: $enZona, nslookup: $res"
     }
 
@@ -187,14 +192,14 @@ if ($Servidor -eq 'server1') {
     foreach ($h in $RegistrosA.Keys) {
         $ip = $RegistrosA[$h]
         $enZona = Ptr-EnZona $ip (Fqdn $h)
-        $res = Resuelve-PTR $ip (Fqdn $h) $IpS1
+        $res = Resuelve-PTR $ip (Fqdn $h) $IpLocal
         Add-Elemento 5 "PTR $ip -> $(Fqdn $h)" 0.20 ($enZona -and $res) "zona: $enZona, nslookup: $res"
     }
 
     # 6. Reenviador externo (0,5)
     $fw = @(Try-Get { (Get-DnsServerForwarder -ErrorAction Stop).IPAddress } | ForEach-Object { "$_" })
     Add-Elemento 6 "Reenviador $Reenviador1 configurado" 0.25 ($fw -contains $Reenviador1) ("Reenviadores: " + ($fw -join ', '))
-    Add-Elemento 6 "Resuelve un nombre externo ($NombreExterno)" 0.25 (Resuelve-Externo $IpS1)
+    Add-Elemento 6 "Resuelve un nombre externo ($NombreExterno)" 0.25 (Resuelve-Externo $IpLocal)
 
     # 7. Transferencias de zona autorizadas (0,75)
     function Transfer-Permitida($z) { [bool]($z -and $z.SecureSecondaries -ne 'NoTransfer') }
@@ -239,22 +244,22 @@ if ($Servidor -eq 'server2') {
     $seriePrim  = (Resolver $Dominio 'SOA' $IpS1 | Where-Object { $_.Type -eq 'SOA' } | Select-Object -First 1).SerialNumber
     $serieOk = ($null -ne $serieLocal) -and ($null -ne $seriePrim) -and ([uint32]$serieLocal -eq [uint32]$seriePrim)
     Add-Elemento 8 'Transferencia completa: todos los registros y mismo nº de serie' 0.5 (($faltan.Count -eq 0) -and $serieOk) ("Faltan: " + $(if ($faltan) { $faltan -join ', ' } else { 'ninguno' }) + "; serie S2/S1: $serieLocal / $seriePrim")
-    $r8 = (Resuelve-A (Fqdn 'www') $RegistrosA['www'] $IpS2) -and
-          [bool](Resolver (Fqdn 'intranet') 'CNAME' $IpS2 | Where-Object { $_.Type -eq 'CNAME' -and (Norm $_.NameHost) -eq (Fqdn 'www') }) -and
-          [bool](Resolver $Dominio 'MX' $IpS2 | Where-Object { $_.Type -eq 'MX' -and (Norm $_.NameExchange) -eq (Fqdn $MxDestino) })
-    Add-Elemento 8 "Resuelve www, intranet y MX consultando a $IpS2" 0.5 $r8
+    $r8 = (Resuelve-A (Fqdn 'www') $RegistrosA['www'] $IpLocal) -and
+          [bool](Resolver (Fqdn 'intranet') 'CNAME' $IpLocal | Where-Object { $_.Type -eq 'CNAME' -and (Norm $_.NameHost) -eq (Fqdn 'www') }) -and
+          [bool](Resolver $Dominio 'MX' $IpLocal | Where-Object { $_.Type -eq 'MX' -and (Norm $_.NameExchange) -eq (Fqdn $MxDestino) })
+    Add-Elemento 8 "Resuelve www, intranet y MX consultando a $IpLocal" 0.5 $r8
 
     # 9. Zona inversa secundaria (2)
     Add-Elemento 9 "Zona $ZonaInversa secundaria con maestro $IpS1" 0.5 (Secundaria-Ok $zi) (Desc-Zona $zi)
     $faltanPtr = @($RegistrosA.Keys | Where-Object { -not (Ptr-EnZona $RegistrosA[$_] (Fqdn $_)) } | ForEach-Object { $RegistrosA[$_] })
     Add-Elemento 9 'Transferencia completa: los 5 PTR presentes' 0.5 ($faltanPtr.Count -eq 0) ("Faltan: " + $(if ($faltanPtr) { $faltanPtr -join ', ' } else { 'ninguno' }))
-    $r9 = (Resuelve-PTR $RegistrosA['mail'] (Fqdn 'mail') $IpS2) -and (Resuelve-PTR $RegistrosA['ftp'] (Fqdn 'ftp') $IpS2)
-    Add-Elemento 9 "Resolución inversa (.30 y .40) consultando a $IpS2" 0.5 $r9
+    $r9 = (Resuelve-PTR $RegistrosA['mail'] (Fqdn 'mail') $IpLocal) -and (Resuelve-PTR $RegistrosA['ftp'] (Fqdn 'ftp') $IpLocal)
+    Add-Elemento 9 "Resolución inversa (.30 y .40) consultando a $IpLocal" 0.5 $r9
 
     # 10. Reenviador hacia SERVIDOR-1 (0,5) - se comprueba antes de parar el primario
     $fw = @(Try-Get { (Get-DnsServerForwarder -ErrorAction Stop).IPAddress } | ForEach-Object { "$_" })
     Add-Elemento 10 "Reenviador $IpS1 configurado" 0.25 ($fw -contains $IpS1) ("Reenviadores: " + ($fw -join ', '))
-    Add-Elemento 10 "Resuelve un nombre externo a través del SERVIDOR-1" 0.25 (Resuelve-Externo $IpS2)
+    Add-Elemento 10 "Resuelve un nombre externo a través del SERVIDOR-1" 0.25 (Resuelve-Externo $IpLocal)
 
     # Continuidad con el primario detenido (8 y 9)
     if ($SinContinuidad) {
@@ -274,8 +279,8 @@ if ($Servidor -eq 'server2') {
                 Add-Elemento 8 'Sigue resolviendo www con el DNS del SERVIDOR-1 detenido' 0.5 $false 'El SERVIDOR-1 sigue respondiendo: no se ha detenido el DNS' -Pendiente
                 Add-Elemento 9 'Sigue resolviendo una IP inversa con el DNS del SERVIDOR-1 detenido' 0.5 $false 'El SERVIDOR-1 sigue respondiendo: no se ha detenido el DNS' -Pendiente
             } else {
-                Add-Elemento 8 'Sigue resolviendo www con el DNS del SERVIDOR-1 detenido' 0.5 (Resuelve-A (Fqdn 'www') $RegistrosA['www'] $IpS2)
-                Add-Elemento 9 'Sigue resolviendo una IP inversa con el DNS del SERVIDOR-1 detenido' 0.5 (Resuelve-PTR $RegistrosA['mail'] (Fqdn 'mail') $IpS2)
+                Add-Elemento 8 'Sigue resolviendo www con el DNS del SERVIDOR-1 detenido' 0.5 (Resuelve-A (Fqdn 'www') $RegistrosA['www'] $IpLocal)
+                Add-Elemento 9 'Sigue resolviendo una IP inversa con el DNS del SERVIDOR-1 detenido' 0.5 (Resuelve-PTR $RegistrosA['mail'] (Fqdn 'mail') $IpLocal)
             }
             Write-Host 'Recuerda iniciar de nuevo el DNS en el SERVIDOR-1 (Start-Service DNS).' -ForegroundColor Yellow
         }
