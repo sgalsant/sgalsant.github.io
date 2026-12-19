@@ -60,7 +60,9 @@
       this.fx = e("div", { class: "t-capa t-fx" });
       this.bannerEl = e("div", { class: "t-banner" }, e("span"));
       this.raiz.append(this.casillasEl, this.resaltes, this.piezasEl, this.svg, this.fx, this.bannerEl);
-      contenedor.append(this.raiz);
+      this.marco = e("div", { class: "tablero-marco" }, this.raiz);
+      this.rotacion = 0;
+      contenedor.append(this.marco);
       this.dibujarCasillas();
       this.raiz.addEventListener("pointerdown", ev => this.alPulsar(ev));
       this.raiz.addEventListener("contextmenu", ev => ev.preventDefault());
@@ -85,9 +87,19 @@
     casillaDeXY(x, y) {
       return this.op.orientacion === "w" ? COLUMNAS[x] + (8 - y) : COLUMNAS[7 - x] + (y + 1);
     }
-    casillaDePunto(cx, cy) {
+    /* Punto de la pantalla -> coordenadas dentro del tablero sin girar (en píxeles). */
+    aLocal(cx, cy) {
       const r = this.raiz.getBoundingClientRect();
-      const x = Math.floor(((cx - r.left) / r.width) * 8), y = Math.floor(((cy - r.top) / r.height) * 8);
+      const lado = r.width;
+      let vx = cx - (r.left + r.width / 2), vy = cy - (r.top + r.height / 2);
+      const a = (-this.rotacion * Math.PI) / 180;
+      const c = Math.round(Math.cos(a)), s = Math.round(Math.sin(a));
+      [vx, vy] = [vx * c - vy * s, vx * s + vy * c];
+      return [vx + lado / 2, vy + lado / 2, lado];
+    }
+    casillaDePunto(cx, cy) {
+      const [lx, ly, lado] = this.aLocal(cx, cy);
+      const x = Math.floor((lx / lado) * 8), y = Math.floor((ly / lado) * 8);
       if (x < 0 || x > 7 || y < 0 || y > 7) return null;
       return this.casillaDeXY(x, y);
     }
@@ -131,7 +143,7 @@
     terminarAnimaciones() { [...this.animaciones].forEach(a => { try { a.finish(); } catch (e) { a.cancel(); } }); }
 
     crearPieza(codigo, sq) {
-      const el = UI.el("div", { class: "t-pieza" }, UI.el("img", { alt: "", draggable: "false", src: rutaPieza(this.config.piezas, codigo) }));
+      const el = UI.el("div", { class: "t-pieza " + (codigo[0] === "b" ? "negra" : "blanca") }, UI.el("img", { alt: "", draggable: "false", src: rutaPieza(this.config.piezas, codigo) }));
       this.colocar(el, sq);
       this.piezasEl.append(el);
       return el;
@@ -303,8 +315,9 @@
     banner(texto) {
       this.bannerEl.firstChild.textContent = texto;
       this.bannerEl.classList.add("visible");
+      const c = this.raiz.classList.contains("derechas") ? -this.rotacion : 0;   // se mantiene derecho en la pantalla de pared
       if (this.modo !== "no") this.bannerEl.firstChild.animate(
-        [{ transform: "scale(.4) rotate(-6deg)" }, { transform: "scale(1.1) rotate(2deg)", offset: 0.7 }, { transform: "scale(1)" }],
+        [{ transform: `rotate(${c}deg) scale(.4) rotate(-6deg)` }, { transform: `rotate(${c}deg) scale(1.1) rotate(2deg)`, offset: 0.7 }, { transform: `rotate(${c}deg) scale(1)` }],
         { duration: this.ms(600), easing: "ease-out" });
     }
     confeti() {
@@ -429,13 +442,13 @@
     iniciarArrastre(ev, sq, yaSeleccionada) {
       const el = this.elementos[sq];
       if (!el) return;
-      const r = this.raiz.getBoundingClientRect();
-      const lado = r.width / 8;
+      const lado = this.raiz.getBoundingClientRect().width / 8;
       const [x, y] = this.xyDeCasilla(sq);
-      const ox = r.left + x * lado + lado / 2, oy = r.top + y * lado + lado / 2;
+      const ox = x * lado + lado / 2, oy = y * lado + lado / 2;   // centro de la casilla, en el tablero sin girar
       let arrastrando = false;
       const mover = e => {
-        const dx = e.clientX - ox, dy = e.clientY - oy;
+        const [lx, ly] = this.aLocal(e.clientX, e.clientY);
+        const dx = lx - ox, dy = ly - oy;
         if (!arrastrando && Math.hypot(e.clientX - ev.clientX, e.clientY - ev.clientY) < lado * 0.15) return;
         arrastrando = true;
         el.classList.add("arrastrando");
@@ -468,13 +481,24 @@
       window.addEventListener("pointercancel", soltar);
     }
 
+    /* Gira el tablero (0, 90, 180 o 270 grados).
+       modo "mesa": pantalla tumbada; las piezas negras se dibujan del revés para que las vea derechas su jugador.
+       modo "pared": pantalla vertical en la pared; las piezas, coordenadas y carteles se mantienen derechos. */
+    setRotacion(grados, modo = null) {
+      this.rotacion = ((grados % 360) + 360) % 360;
+      this.marco.style.transform = this.rotacion ? `rotate(${this.rotacion}deg)` : "";
+      this.raiz.classList.toggle("enfrentado", modo === "mesa");
+      this.raiz.classList.toggle("derechas", modo === "pared" && this.rotacion !== 0);
+      this.raiz.style.setProperty("--contra", -this.rotacion + "deg");
+    }
+
     /* Devuelve cada pieza a su casilla (por ejemplo, si se cancela una jugada arrastrada). */
     recolocar() {
       this.ultimoArrastre = null;
       for (const [sq, el] of Object.entries(this.elementos)) { el.style.transform = ""; this.colocar(el, sq); }
     }
 
-    destruir() { this.terminarAnimaciones(); this.raiz.remove(); }
+    destruir() { this.terminarAnimaciones(); this.marco.remove(); }
   }
 
   Tablero.fenAMapa = fenAMapa;

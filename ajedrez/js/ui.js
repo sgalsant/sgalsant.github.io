@@ -18,7 +18,7 @@
   }
 
   /* Ventana modal. botones: [{texto, valor, clase}] — devuelve una promesa con el valor elegido. */
-  function modal({ titulo, contenido, botones = [{ texto: "Aceptar", valor: true, clase: "prim" }], cerrable = true, clase = "" }) {
+  function modal({ titulo, contenido, botones = [{ texto: "Aceptar", valor: true, clase: "prim" }], cerrable = true, clase = "", rotar = 0 }) {
     return new Promise(resolver => {
       const fondo = el("div", { class: "modal-fondo" });
       const caja = el("div", { class: "modal " + clase, role: "dialog", "aria-modal": "true" });
@@ -33,6 +33,8 @@
         cerrar(typeof b.valor === "function" ? b.valor(cuerpo) : b.valor);
       } }, b.texto)));
       if (botones.length) caja.append(fila);
+      rotar = ((rotar % 360) + 360) % 360;
+      if (rotar) { caja.style.transform = `rotate(${rotar}deg)`; if (rotar % 180) caja.classList.add("de-lado"); }
       fondo.append(caja);
       if (cerrable) fondo.addEventListener("pointerdown", e => { if (e.target === fondo) cerrar(null); });
       const tecla = e => { if (e.key === "Escape" && cerrable) cerrar(null); };
@@ -44,8 +46,8 @@
     });
   }
 
-  const confirmar = (titulo, texto, si = "Sí", no = "No") =>
-    modal({ titulo, contenido: `<p>${texto}</p>`, botones: [{ texto: no, valor: false }, { texto: si, valor: true, clase: "prim" }] });
+  const confirmar = (titulo, texto, si = "Sí", no = "No", rotar = 0) =>
+    modal({ titulo, contenido: `<p>${texto}</p>`, rotar, botones: [{ texto: no, valor: false }, { texto: si, valor: true, clase: "prim" }] });
 
   async function pedirTexto(titulo, { valor = "", etiqueta = "", multilinea = false, max = 500 } = {}) {
     const campo = multilinea
@@ -106,6 +108,23 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
 
+  function descargarBlob(nombre, blob) {
+    const a = el("a", { href: URL.createObjectURL(blob), download: nombre });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+
+  function leerArchivoBinario(accept) {
+    return new Promise(ok => {
+      const i = el("input", { type: "file", accept });
+      i.onchange = () => {
+        const f = i.files[0]; if (!f) return ok(null);
+        const r = new FileReader(); r.onload = () => ok({ nombre: f.name, datos: r.result }); r.readAsArrayBuffer(f);
+      };
+      i.click();
+    });
+  }
+
   function leerArchivo(accept) {
     return new Promise(ok => {
       const i = el("input", { type: "file", accept });
@@ -117,5 +136,5 @@
     });
   }
 
-  window.UI = { $, $$, esc, el, modal, confirmar, pedirTexto, pedirPIN, aviso, fecha, reloj, descargar, leerArchivo };
+  window.UI = { $, $$, esc, el, modal, confirmar, pedirTexto, pedirPIN, aviso, fecha, reloj, descargar, descargarBlob, leerArchivo, leerArchivoBinario };
 })();

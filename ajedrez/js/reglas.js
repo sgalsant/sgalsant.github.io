@@ -72,7 +72,7 @@
     const juego = new Chess(partida.fenInicial || DEFAULT_POSITION);
     const cab = {
       Event: partida.torneoNombre || "Partida en el aula",
-      Site: "IES Ana Luisa Benítez",
+      Site: "IES Ana Luisa Benítez" + (partida.pantalla ? " · " + partida.pantalla : ""),
       Date: fechaPGN(partida.inicio),
       Round: partida.ronda ? String(partida.ronda) : "-",
       White: partida.blancas ? partida.blancas.nombre : "?",

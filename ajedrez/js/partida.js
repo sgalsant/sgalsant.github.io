@@ -6,6 +6,13 @@
     { min: 10, inc: 5 }, { min: 15, inc: 10 }, { min: 30, inc: 0 }, null
   ];
   const LIMITES = [0, 1, 3, 5, null];
+  const DISPOSICIONES = [["lado", "Lado a lado"], ["extremos", "Uno en cada extremo (pantalla de pared)"], ["mesa", "Cara a cara (pantalla tumbada en una mesa)"]];
+  const TEXTO_DISPOSICION = {
+    lado: "Los dos jugadores, uno al lado del otro, delante de la pantalla.",
+    extremos: "Pantalla en la pared y cada jugador de pie en un extremo: el tablero gira para que cada uno tenga sus piezas delante, y los relojes y textos se ven derechos.",
+    mesa: "Pantalla tumbada sobre una mesa y los jugadores sentados uno frente al otro: el reloj, los botones y las piezas de cada uno miran hacia él."
+  };
+  const disposicionDe = r => (r.disposicion === "cara" ? "mesa" : r.disposicion || "lado");
   const textoRitmo = r => (r ? `${r.min}+${r.inc}` : "Sin reloj");
   const textoLimite = l => (l === null ? "Sin límite" : l === 0 ? "No se permite" : `${l} por jugador`);
   const mismoRitmo = (a, b) => (a === null && b === null) || (a && b && a.min === b.min && a.inc === b.inc);
@@ -19,8 +26,10 @@
         negras: params.negras || null,
         ritmo: params.ritmo !== undefined ? params.ritmo : (aj.ultimoRitmo !== undefined ? aj.ultimoRitmo : { min: 10, inc: 0 }),
         limite: params.limite !== undefined ? params.limite : (aj.ultimoLimite !== undefined ? aj.ultimoLimite : 1),
-        config: Object.assign({}, CONFIG_INICIAL, params.config || aj.ultimaConfig)
+        config: Object.assign({}, CONFIG_INICIAL, params.config || aj.ultimaConfig),
+        disposicion: params.disposicion || aj.ultimaDisposicion || (document.body.classList.contains("gran") ? "extremos" : "lado")
       };
+      if (estado.disposicion === "cara") estado.disposicion = "mesa";
       const { cuerpo } = App.pantalla(raiz, "Nueva partida");
 
       const selector = color => {
@@ -60,6 +69,9 @@
               } }, "🎲 Sortear colores"))),
           el("div", { class: "seccion" }, el("h2", {}, "Ritmo de juego (minutos + segundos por jugada)"), ritmos),
           el("div", { class: "seccion" }, el("h2", {}, "Jugadas que se pueden deshacer (con permiso del rival)"), limites),
+          el("div", { class: "seccion" }, el("h2", {}, "Disposición de los jugadores"),
+            el("div", { class: "chips" }, ...DISPOSICIONES.map(([id, n]) => el("button", { class: "chip", "aria-pressed": String(estado.disposicion === id), onclick: () => { estado.disposicion = id; pintar(); } }, n))),
+            el("p", { class: "nota" }, TEXTO_DISPOSICION[disposicionDe(estado)])),
           el("div", { class: "seccion" }, el("h2", {}, "Aspecto"),
             el("div", { class: "fila", style: "justify-content:space-between" }, Comp.resumenAspecto(estado.config),
               el("button", { class: "btn", onclick: async () => { const c = await Comp.editarAspecto(estado.config); if (c) { estado.config = c; pintar(); } } }, "Cambiar aspecto"))),
@@ -69,7 +81,7 @@
       };
 
       const empezar = async () => {
-        await Store.guardarAjustes({ ultimoRitmo: estado.ritmo, ultimoLimite: estado.limite, ultimaConfig: estado.config });
+        await Store.guardarAjustes({ ultimoRitmo: estado.ritmo, ultimoLimite: estado.limite, ultimaConfig: estado.config, ultimaDisposicion: estado.disposicion });
         App.ir("partida", { nueva: estado });
       };
       pintar();
@@ -103,8 +115,10 @@
       ritmo: n.ritmo, limiteDeshacer: n.limite, deshacerUsados: { w: 0, b: 0 },
       jugadas: [], deshechas: [], relojes: { w: ms, b: ms },
       resultado: null, causa: null, puntua: false,
+      pantalla: Store.ajustes().nombrePantalla || "",
       torneoId: n.torneoId || null, ronda: n.ronda || null, torneoNombre: n.torneoNombre || null,
-      config: Object.assign({}, n.config)
+      config: Object.assign({}, n.config),
+      disposicion: n.disposicion || "lado", ladoBlancas: "a"
     };
   }
 
@@ -124,13 +138,15 @@
       const acciones = [
         comentarios ? el("button", { class: "btn peq", onclick: comentar }, "💬 Comentar") : null,
         el("button", { class: "btn peq", onclick: cambiarAspecto }, "🎨 Aspecto"),
+        el("button", { class: "btn peq", onclick: cambiarDisposicion }, "⇆ Disposición"),
+        S.bLados = el("button", { class: "btn peq", onclick: cambiarLados }, "🔄 Cambiar lados"),
         el("button", { class: "btn peq", onclick: () => pausar(true) }, "⏸ Pausa")
       ];
       const { pantalla, cuerpo } = App.pantalla(raiz, `${reg.blancas.nombre} contra ${reg.negras.nombre}${reg.torneoNombre ? " · " + reg.torneoNombre : ""}`, { acciones });
       cuerpo.remove();
       const zona = el("div", { class: "zona-tablero", style: "position:relative" });
-      const lateral = el("div", { class: "lateral" });
-      pantalla.append(el("div", { class: "juego" }, zona, lateral));
+      S.juegoEl = el("div", { class: "juego" });
+      pantalla.append(S.juegoEl);
 
       S.tablero = new Tablero(zona, {
         config: reg.config, interactivo: true,
@@ -141,7 +157,13 @@
       S.zona = zona;
       S.tarjetas = { b: tarjetaJugador("b"), w: tarjetaJugador("w") };
       S.listaEl = el("div", { class: "jugadas" });
-      lateral.append(S.tarjetas.b.raiz, S.listaEl, S.tarjetas.w.raiz);
+      colocarDisposicion();
+      S.alRedimensionar = () => {
+        if (!S || disposicionDe(S.reg) === "lado") return;
+        const horiz = window.innerWidth >= window.innerHeight;
+        if (horiz !== S.horizontal) colocarDisposicion(); else ajustarGiros();
+      };
+      window.addEventListener("resize", S.alRedimensionar);
 
       await S.tablero.ponerPosicion(juego.fen(), { animar: false });
       const ult = reg.jugadas[reg.jugadas.length - 1];
@@ -161,11 +183,73 @@
       return ok;
     },
     desmontar() {
-      if (S) { clearInterval(S.intervalo); S.tablero.destruir(); }
+      if (S) { clearInterval(S.intervalo); window.removeEventListener("resize", S.alRedimensionar); S.tablero.destruir(); }
       S = null;
     },
     alInactividad() { if (S && !S.terminada && !S.pausada) pausar(true, "Pausa por inactividad"); }
   };
+
+  /* ---------- Disposición: lado a lado o cara a cara ---------- */
+  /* En «cara a cara» las blancas se sientan en el extremo «a» (abajo o a la izquierda) o en el «b» (arriba o a la derecha).
+     S.R es el giro del tablero: 0 blancas abajo, 90 a la izquierda, 180 arriba, 270 a la derecha. */
+  function colocarDisposicion() {
+    const J = S.juegoEl;
+    J.innerHTML = "";
+    J.className = "juego";
+    const disp = disposicionDe(S.reg);
+    S.bLados.style.display = disp !== "lado" ? "" : "none";
+    S.mesa = disp === "mesa";
+    if (disp === "lado") {
+      S.R = 0; S.horizontal = null;
+      S.tablero.setRotacion(0, false);
+      [S.tarjetas.w.raiz, S.tarjetas.b.raiz].forEach(r => (r.style.transform = ""));
+      J.append(S.zona, el("div", { class: "lateral" }, S.tarjetas.b.raiz, S.listaEl, S.tarjetas.w.raiz));
+      return;
+    }
+    const horiz = window.innerWidth >= window.innerHeight;
+    const a = S.reg.ladoBlancas !== "b";
+    S.horizontal = horiz;
+    S.R = horiz ? (a ? 90 : 270) : (a ? 0 : 180);
+    S.tablero.setRotacion(S.R, S.mesa ? "mesa" : "pared");
+    J.classList.add(S.mesa ? "enfrentado" : "extremos", horiz ? "horizontal" : "vertical");
+    const extremo = (tarjeta, giro) => {
+      const g = el("div", { class: "giro", style: `--giro:${S.mesa ? giro % 360 : 0}deg` }, tarjeta.raiz);
+      return el("div", { class: "extremo" }, g);
+    };
+    const eW = extremo(S.tarjetas.w, S.R), eB = extremo(S.tarjetas.b, S.R + 180);
+    // Primero en la rejilla = izquierda (horizontal) o arriba (vertical)
+    const primero = horiz ? (a ? eW : eB) : (a ? eB : eW);
+    J.append(primero, S.zona, primero === eW ? eB : eW);
+    requestAnimationFrame(ajustarGiros);
+  }
+  /* En horizontal, las tarjetas giradas 90° necesitan el ancho y el alto intercambiados. */
+  function ajustarGiros() {
+    if (!S) return;
+    S.juegoEl.querySelectorAll(".extremo").forEach(e => {
+      const g = e.firstChild;
+      if (S.horizontal && S.mesa) { g.style.width = e.clientHeight + "px"; g.style.height = e.clientWidth + "px"; }
+      else { g.style.width = ""; g.style.height = ""; }
+    });
+  }
+  /* Giro de una ventana para que la lea el jugador de ese color. */
+  const giroPara = color => (S && S.mesa ? (color === "w" ? S.R : S.R + 180) : 0);
+  async function cambiarDisposicion() {
+    const actual = disposicionDe(S.reg);
+    const cont = el("div", { class: "chips", style: "flex-direction:column;align-items:stretch" });
+    let elegir;
+    DISPOSICIONES.forEach(([id, n]) => cont.append(el("button", { class: "chip", "aria-pressed": String(id === actual), onclick: () => { UI.modal.cerrarActual(); elegir(id); } }, n)));
+    const nueva = await new Promise(res => { elegir = res; UI.modal({ titulo: "Disposición de los jugadores", contenido: cont, botones: [{ texto: "Cancelar", valor: null }] }).then(res); });
+    if (!nueva || nueva === actual) return;
+    S.reg.disposicion = nueva;
+    Store.guardarAjustes({ ultimaDisposicion: S.reg.disposicion });
+    colocarDisposicion();
+    guardar();
+  }
+  function cambiarLados() {
+    S.reg.ladoBlancas = S.reg.ladoBlancas === "b" ? "a" : "b";
+    colocarDisposicion();
+    guardar();
+  }
 
   /* ---------- Tarjeta de jugador ---------- */
   function tarjetaJugador(color) {
@@ -231,7 +315,7 @@
     let promocion;
     if (pieza && pieza.type === "p" && (a[1] === "8" || a[1] === "1")) {
       S.ocupado = true;
-      promocion = await Comp.elegirPromocion(pieza.color, S.reg.config.piezas);
+      promocion = await Comp.elegirPromocion(pieza.color, S.reg.config.piezas, giroPara(pieza.color));
       S.ocupado = false;
       if (!promocion) { S.tablero.recolocar(); return; }
     }
@@ -305,7 +389,7 @@
     S.ocupado = true;
     Sonido.tocar("aviso");
     const rival = color === "w" ? S.reg.negras : S.reg.blancas;
-    const r = await UI.modal({ titulo, contenido: `<p>${texto}</p><p><b>${esc(rival.nombre)}</b>, ¿aceptas?</p>`, cerrable: false, botones: [
+    const r = await UI.modal({ titulo, rotar: giroPara(color === "w" ? "b" : "w"), contenido: `<p>${texto}</p><p><b>${esc(rival.nombre)}</b>, ¿aceptas?</p>`, cerrable: false, botones: [
       { texto: "No acepto", valor: false, clase: "borde-peligro" },
       { texto: "Acepto", valor: true, clase: "prim" }
     ] });
@@ -354,7 +438,7 @@
     const estabaCorriendo = S.corriendo;
     pararReloj();
     S.ocupado = true;
-    const ok = await UI.confirmar("Rendirse", `<b>${esc(yo.nombre)}</b>, ¿seguro que quieres rendirte?`, "Me rindo", "Seguir jugando");
+    const ok = await UI.confirmar("Rendirse", `<b>${esc(yo.nombre)}</b>, ¿seguro que quieres rendirte?`, "Me rindo", "Seguir jugando", giroPara(color));
     S.ocupado = false;
     if (ok) terminar(color === "w" ? "0-1" : "1-0", "rendicion");
     else if (estabaCorriendo) arrancarReloj();
@@ -438,7 +522,7 @@
     if (r === "ver") App.ir("visor", { id: reg.id, volver: "inicio" });
     else if (r === "revancha") {
       const jug = id => Store.obtener("jugadores", id);
-      App.ir("partida", { nueva: { blancas: jug(reg.negras.id) || reg.negras, negras: jug(reg.blancas.id) || reg.blancas, ritmo: reg.ritmo, limite: reg.limiteDeshacer, config: reg.config } });
+      App.ir("partida", { nueva: { blancas: jug(reg.negras.id) || reg.negras, negras: jug(reg.blancas.id) || reg.blancas, ritmo: reg.ritmo, limite: reg.limiteDeshacer, config: reg.config, disposicion: reg.disposicion } });
     } else if (reg.torneoId) App.ir("torneo", { id: reg.torneoId });
     else App.ir("inicio");
   }

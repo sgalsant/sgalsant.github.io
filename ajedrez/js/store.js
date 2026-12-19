@@ -119,6 +119,7 @@
       }
       let n = 0;
       for (const c of COLECCIONES) {
+        if (c === "ajustes" && modo !== "reemplazar") continue;   // al fusionar, cada pantalla conserva sus ajustes y su PIN
         for (const o of datos[c] || []) {
           const actual = cache[c].get(o.id);
           if (!actual || (o.modificado || "") >= (actual.modificado || "")) {

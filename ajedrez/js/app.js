@@ -9,8 +9,15 @@
     actual: () => actual,
 
     async arrancar() {
+      const medirMarca = () => document.documentElement.style.setProperty("--ancho-marca", document.getElementById("marca").offsetWidth + "px");
+      medirMarca();
+      window.addEventListener("resize", medirMarca);
+      const logo = document.getElementById("marca-logo");
+      if (logo) logo.addEventListener("load", medirMarca);
       await Store.iniciar();
       Sonido.activo = Store.ajustes().ultimaConfig.sonido !== false;
+      this.aplicarDiseno();
+      window.addEventListener("resize", () => this.aplicarDiseno());
       this.vigilarInactividad();
       if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
         navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -45,6 +52,18 @@
       return { pantalla: p, barra, cuerpo };
     },
 
+    /* Diseño de gran pantalla: automático (pantallas de 1600×880 px o más), forzado o desactivado en Ajustes. */
+    aplicarDiseno() {
+      const d = Store.ajustes().diseno || "auto";
+      const gran = d === "gran" || (d === "auto" && window.innerWidth >= 1600 && window.innerHeight >= 880);
+      if (document.body.classList.contains("gran") !== gran) {
+        document.body.classList.toggle("gran", gran);
+        window.dispatchEvent(new Event("resize"));
+      }
+      const m = document.getElementById("marca");
+      if (m) document.documentElement.style.setProperty("--ancho-marca", m.offsetWidth + "px");
+    },
+
     vigilarInactividad() {
       let t;
       const reiniciar = () => {
@@ -54,10 +73,9 @@
         t = setTimeout(() => {
           if (!actual) return;
           if (actual.def.alInactividad) { actual.def.alInactividad(); return; }
-          if (actual.nombre !== "inicio") {
-            document.querySelectorAll(".modal-fondo").forEach(m => m.remove());
-            App.ir("inicio");
-          }
+          document.querySelectorAll(".modal-fondo").forEach(m => m.remove());
+          if (actual.nombre !== "inicio") { App.ir("inicio"); reiniciar(); }
+          else if (Store.ajustes().escaparate !== false) App.ir("escaparate");
         }, min * 60000);
       };
       ["pointerdown", "keydown"].forEach(ev => window.addEventListener(ev, reiniciar, true));
@@ -68,7 +86,8 @@
   /* ---------- Inicio ---------- */
   pantallas.inicio = {
     montar(raiz) {
-      const { cuerpo } = App.pantalla(raiz, "Ajedrez en el aula", { volver: null });
+      const { cuerpo, pantalla } = App.pantalla(raiz, "Ajedrez en el aula", { volver: null });
+      pantalla.classList.add("pantalla-inicio");
       const enCurso = Store.todos("partidas").filter(p => p.estado === "en_curso").sort((a, b) => (b.modificado || "").localeCompare(a.modificado || ""));
       const rejilla = el("div", { class: "inicio" });
       if (enCurso.length) {
@@ -97,7 +116,24 @@
         tarjeta("🎓", "Tutorial", "Próximamente", "#2a8c8c", null, "deshabilitada"),
         tarjeta("🔒", "Profesor", "Gestión y ajustes (PIN)", "#555b63", async () => { if (await UI.pedirPIN()) App.ir("profesor"); })
       );
-      cuerpo.append(rejilla, el("div", { class: "pie" }, el("button", { onclick: () => App.ir("creditos") }, "Créditos y licencias")));
+      // Portada y panel lateral (solo visibles en gran pantalla)
+      const portada = el("div", { class: "portada" }, el("h2", {}, "♞ Ajedrez en el aula"), el("p", {}, "Juega, aprende y sube en el ranking del instituto"));
+      const top = Ranking.calcular().slice(0, 5);
+      const terminadas = Store.todos("partidas").filter(p => p.estado === "terminada");
+      const semana = terminadas.filter(p => (Date.now() - new Date(p.fin || p.inicio)) < 7 * 864e5).length;
+      const panel = el("aside", { class: "panel-inicio" },
+        el("div", { class: "caja" }, el("h3", {}, "🏆 Los mejores"),
+          top.length
+            ? el("ol", {}, ...top.map((f, i) => el("li", {}, el("span", { class: "p" }, ["🥇", "🥈", "🥉"][i] || i + 1),
+                el("span", {}, f.nombre, el("span", { class: "g" }, f.grupo || "")), el("span", { class: "pts" }, f.pts + " pts"))))
+            : el("p", { class: "vacio-r" }, "Todavía no hay nadie en el ranking. ¡Juega la primera partida!")),
+        el("div", { class: "caja cifras" },
+          el("div", {}, el("b", {}, terminadas.length), el("span", {}, "partidas jugadas")),
+          el("div", {}, el("b", {}, semana), el("span", {}, "esta semana")),
+          el("div", {}, el("b", {}, Store.todos("jugadores").filter(j => j.activo !== false).length), el("span", {}, "jugadores"))),
+        el("button", { class: "btn", onclick: () => App.ir("escaparate") }, "✨ Ver partidas históricas"));
+      cuerpo.append(el("div", { class: "inicio-envoltura" }, portada, rejilla, panel),
+        el("div", { class: "pie" }, el("button", { onclick: () => App.ir("creditos") }, "Créditos y licencias")));
     }
   };
 

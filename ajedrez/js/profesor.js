@@ -148,6 +148,12 @@
       el("div", { class: "seccion" }, el("h2", {}, "Comentarios en las partidas"),
         el("p", { class: "nota" }, "Si se activan, los alumnos pueden comentar jugadas durante la partida y el profesor puede comentar después en el visor. En el modo explicación los comentarios están siempre disponibles."),
         chips([[false, "Desactivados"], [true, "Activados"]], aj.comentarios, v => Store.guardarAjustes({ comentarios: v }))),
+      el("div", { class: "seccion" }, el("h2", {}, "Diseño de pantalla"),
+        el("p", { class: "nota" }, "«Gran pantalla» es el diseño oscuro para pantallas de 65 pulgadas o más: todo se escala con la altura de la pantalla para leerse de lejos. En automático se usa cuando la pantalla mide al menos 1600 × 880 píxeles."),
+        chips([["auto", "Automático"], ["gran", "Gran pantalla"], ["estandar", "Estándar"]], aj.diseno || "auto", async v => { await Store.guardarAjustes({ diseno: v }); App.aplicarDiseno(); })),
+      el("div", { class: "seccion" }, el("h2", {}, "Escaparate"),
+        el("p", { class: "nota" }, "Si nadie usa la pantalla, tras el tiempo de inactividad se reproducen partidas históricas con el ranking del instituto, para animar a jugar. Al tocar la pantalla se vuelve al inicio."),
+        chips([[true, "Activado"], [false, "Desactivado"]], Store.ajustes().escaparate !== false, v => Store.guardarAjustes({ escaparate: v }))),
       el("div", { class: "seccion" }, el("h2", {}, "Volver al inicio si nadie toca la pantalla"),
         el("p", { class: "nota" }, "Si hay una partida en juego, se pone en pausa y se guarda."),
         chips([[0, "Nunca"], [2, "2 min"], [5, "5 min"], [10, "10 min"], [20, "20 min"]], aj.inactividadMin, v => Store.guardarAjustes({ inactividadMin: v }))),
@@ -174,34 +180,104 @@
     App.ir("profesor");
   }
 
-  /* ---------- Copias de seguridad ---------- */
-  function copias(cont) {
+  /* ---------- Copias de seguridad y descarga de toda la información ---------- */
+  const csv = filas => "\ufeff" + filas.map(f => f.map(c => {
+    const t = String(c ?? "");
+    return /[";\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  }).join(";")).join("\r\n");
+  const hoy = () => new Date().toISOString().slice(0, 10);
+  const nombreSeguro = s => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w-]+/g, "_").replace(/^_|_$/g, "");
+
+  /* Paquete ZIP con todo: copia para importar, PGN, hojas de cálculo (CSV) del ranking, partidas, jugadores y torneos. */
+  function paqueteCompleto() {
+    const aj = Store.ajustes();
+    const pantalla = aj.nombrePantalla || "";
+    const partidas = Store.todos("partidas").sort((a, b) => (a.inicio || "").localeCompare(b.inicio || ""));
+    const terminadas = partidas.filter(p => p.estado === "terminada");
+    const ranking = Ranking.calcular();
+    const torneos = Store.todos("torneos");
+    const datos = Store.exportar();
+    datos.pantalla = pantalla;
+    const archivos = [
+      { nombre: "LEEME.txt", texto: [
+        `Datos de la aplicación de ajedrez del IES Ana Luisa Benítez`,
+        `Pantalla: ${pantalla || "(sin nombre)"}`,
+        `Descargado: ${UI.fecha(new Date().toISOString())}`,
+        ``,
+        `copia_completa.json  Copia de todo. Se puede importar en otra pantalla (Profesor > Copias de seguridad > Importar y fusionar).`,
+        `partidas.pgn         Todas las partidas terminadas, para abrirlas en cualquier programa de ajedrez.`,
+        `partidas.csv         Lista de partidas (se abre con Excel o LibreOffice).`,
+        `ranking.csv          Clasificación actual.`,
+        `jugadores.csv        Jugadores registrados.`,
+        `torneos.csv          Torneos y sus partidas.`,
+        `explicaciones.json   Explicaciones guardadas.`,
+        ``,
+        `Para reunir los datos de varias pantallas, importa en una sola todas las copias con «Importar y fusionar»:`,
+        `el ranking resultante incluye las partidas de todas ellas.`
+      ].join("\r\n") },
+      { nombre: "copia_completa.json", texto: JSON.stringify(datos, null, 1) },
+      { nombre: "partidas.pgn", texto: terminadas.map(Reglas.pgnDePartida).join("\n") },
+      { nombre: "partidas.csv", texto: csv([["Fecha", "Blancas", "Grupo blancas", "Negras", "Grupo negras", "Resultado", "Motivo", "Movimientos", "Ritmo", "Puntúa", "Torneo", "Ronda", "Pantalla"]]
+        .concat(partidas.map(p => [UI.fecha(p.inicio), p.blancas.nombre, p.blancas.grupo, p.negras.nombre, p.negras.grupo,
+          p.estado === "terminada" ? Reglas.resultadoCorto(p.resultado) : Reglas.textoResultado(p), Reglas.CAUSAS[p.causa] || "",
+          Math.ceil(p.jugadas.length / 2), p.ritmo ? `${p.ritmo.min}+${p.ritmo.inc}` : "sin reloj",
+          Reglas.puntosPartida(p) ? "sí" : "no", p.torneoNombre || "", p.ronda || "", pantalla]))) },
+      { nombre: "ranking.csv", texto: csv([["Posición", "Jugador", "Grupo", "Puntos", "Partidas", "Ganadas", "Tablas", "Perdidas"]]
+        .concat(ranking.map((f, i) => [i + 1, f.nombre, f.grupo, f.pts, f.pj, f.g, f.e, f.p]))) },
+      { nombre: "jugadores.csv", texto: csv([["Nombre", "Grupo", "Activo", "Alta"]]
+        .concat(Store.todos("jugadores").map(j => [j.nombre, j.grupo, j.activo === false ? "no" : "sí", UI.fecha(j.creado)]))) },
+      { nombre: "torneos.csv", texto: csv([["Torneo", "Sistema", "Fecha", "Jugadores", "Rondas", "Partidas"]]
+        .concat(torneos.map(t => [t.nombre, t.sistema, UI.fecha(t.creado), (t.jugadores || []).length, (t.emparejamientos || []).length,
+          partidas.filter(p => p.torneoId === t.id).length]))) },
+      { nombre: "explicaciones.json", texto: JSON.stringify(Store.todos("explicaciones"), null, 1) }
+    ];
+    return { blob: Zip.crear(archivos), nombre: `ajedrez_${nombreSeguro(pantalla) || "pantalla"}_${hoy()}.zip` };
+  }
+
+  function copias(cont, repintar) {
     const n = c => Store.todos(c).length;
+    const aj = Store.ajustes();
+    const nombre = el("input", { type: "text", maxlength: 40, placeholder: "Por ejemplo: Aula 2.3", value: aj.nombrePantalla || "" });
+    nombre.onchange = () => Store.guardarAjustes({ nombrePantalla: nombre.value.trim() });
     cont.append(
-      el("div", { class: "seccion" }, el("h2", {}, "Exportar"),
-        el("p", {}, `Esta pantalla guarda ${n("jugadores")} jugadores, ${n("partidas")} partidas y ${n("explicaciones")} explicaciones.`),
-        el("p", { class: "nota" }, "Los datos solo están en este navegador. Descarga una copia de vez en cuando (por ejemplo, cada semana) y guárdala en un lugar seguro."),
-        el("button", { class: "btn prim", onclick: () => UI.descargar(`ajedrez_copia_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(Store.exportar())) }, "⬇ Descargar copia completa"),
-        " ",
-        el("button", { class: "btn", onclick: () => {
-          const pgn = Store.todos("partidas").filter(p => p.estado === "terminada").sort((a, b) => (a.inicio || "").localeCompare(b.inicio || "")).map(Reglas.pgnDePartida).join("\n");
-          UI.descargar(`partidas_${new Date().toISOString().slice(0, 10)}.pgn`, pgn, "application/x-chess-pgn");
-        } }, "⬇ Todas las partidas en PGN")),
-      el("div", { class: "seccion" }, el("h2", {}, "Importar una copia"),
-        el("p", { class: "nota" }, "«Fusionar» añade lo que no hay y actualiza lo que haya cambiado; sirve para juntar los datos de varias pantallas. «Reemplazar» borra todo lo de esta pantalla y deja solo la copia."),
+      el("div", { class: "seccion" }, el("h2", {}, "Descargar toda la información"),
+        el("p", {}, `Esta pantalla guarda ${n("jugadores")} jugadores, ${n("partidas")} partidas, ${n("torneos")} torneos y ${n("explicaciones")} explicaciones.`),
+        el("label", { class: "campo", style: "max-width:520px" }, el("span", {}, "Nombre de esta pantalla (aparece en los archivos descargados)"), nombre),
+        el("p", { class: "nota" }, "Se descarga un archivo ZIP con: la copia completa (para importarla en otra pantalla), todas las partidas en PGN y hojas de cálculo con el ranking, las partidas, los jugadores y los torneos."),
         el("div", { class: "fila" },
-          el("button", { class: "btn", onclick: () => importar("fusionar") }, "⬆ Importar y fusionar"),
+          el("button", { class: "btn prim", onclick: () => {
+            Store.guardarAjustes({ nombrePantalla: nombre.value.trim() });
+            const { blob, nombre: archivo } = paqueteCompleto();
+            UI.descargarBlob(archivo, blob);
+          } }, "⬇ Descargar todo (ZIP)"),
+          el("button", { class: "btn", onclick: () => UI.descargar(`ajedrez_copia_${nombreSeguro(aj.nombrePantalla) || "pantalla"}_${hoy()}.json`, JSON.stringify(Object.assign(Store.exportar(), { pantalla: aj.nombrePantalla || "" }))) }, "⬇ Solo la copia (JSON)"),
+          el("button", { class: "btn", onclick: () => {
+            const pgn = Store.todos("partidas").filter(p => p.estado === "terminada").sort((a, b) => (a.inicio || "").localeCompare(b.inicio || "")).map(Reglas.pgnDePartida).join("\n");
+            UI.descargar(`partidas_${hoy()}.pgn`, pgn, "application/x-chess-pgn");
+          } }, "⬇ Solo las partidas (PGN)"))),
+      el("div", { class: "seccion" }, el("h2", {}, "Reunir los datos de varias pantallas"),
+        el("p", { class: "nota" }, "Descarga el ZIP en cada pantalla y, en una sola (o en tu ordenador, abriendo la web), importa todos con «Importar y fusionar». Se añade lo que falta y se actualiza lo que haya cambiado: el ranking pasa a incluir las partidas de todas las pantallas. «Reemplazar» borra todo lo de esta pantalla y deja solo la copia."),
+        el("div", { class: "fila" },
+          el("button", { class: "btn", onclick: () => importar("fusionar") }, "⬆ Importar y fusionar (ZIP o JSON)"),
           el("button", { class: "btn borde-peligro", onclick: () => importar("reemplazar") }, "⬆ Importar y reemplazar"))));
   }
 
   async function importar(modo) {
-    const texto = await UI.leerArchivo(".json,application/json");
-    if (!texto) return;
+    const archivo = await UI.leerArchivoBinario(".zip,.json,application/zip,application/json");
+    if (!archivo) return;
     try {
+      let texto;
+      if (archivo.nombre.toLowerCase().endsWith(".zip")) {
+        const contenido = Zip.leer(archivo.datos);
+        texto = contenido["copia_completa.json"];
+        if (!texto) throw new Error("El ZIP no contiene «copia_completa.json». ¿Es un paquete descargado desde esta aplicación?");
+      } else texto = new TextDecoder().decode(archivo.datos);
       const datos = JSON.parse(texto);
       if (modo === "reemplazar" && !(await UI.confirmar("Reemplazar datos", "Se borrarán todos los datos de esta pantalla y se sustituirán por los de la copia. ¿Seguro?", "Reemplazar", "Cancelar"))) return;
+      const pantallaPropia = Store.ajustes().nombrePantalla;
       const n = await Store.importar(datos, modo);
-      UI.aviso(`Copia importada (${n} registros)`, 4000);
+      if (modo === "fusionar" && pantallaPropia !== undefined) await Store.guardarAjustes({ nombrePantalla: pantallaPropia });
+      UI.aviso(`Copia${datos.pantalla ? " de «" + datos.pantalla + "»" : ""} importada (${n} registros)`, 4000);
       App.ir("profesor");
     } catch (e) {
       UI.modal({ titulo: "No se pudo importar", contenido: `<p>${esc(e.message)}</p>` });

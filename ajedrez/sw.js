@@ -1,15 +1,18 @@
 /* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
-const CACHE = "ajedrez-3267b1afa6";
+const CACHE = "ajedrez-1f27df4d78";
 const ARCHIVOS = [
 "./",
 "css/app.css",
+"css/gran.css",
 "img/icono.svg",
 "index.html",
 "js/app.js",
 "js/catalogo.js",
 "js/componentes.js",
+"js/escaparate.js",
 "js/explicacion.js",
 "js/guardadas.js",
+"js/historicas.js",
 "js/partida.js",
 "js/profesor.js",
 "js/ranking.js",
@@ -20,6 +23,7 @@ const ARCHIVOS = [
 "js/ui.js",
 "js/vendor/chess.js",
 "js/visor.js",
+"js/zip.js",
 "manifest.webmanifest",
 "piezas/anarcandy/bB.svg",
 "piezas/anarcandy/bK.svg",

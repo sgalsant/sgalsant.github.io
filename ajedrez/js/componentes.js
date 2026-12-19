@@ -127,14 +127,14 @@
   }
 
   /* Ventana de promoción: devuelve "q", "r", "b" o "n" (o null si se cancela). */
-  function elegirPromocion(color, set) {
+  function elegirPromocion(color, set, rotar = 0) {
     const cont = el("div", { class: "promocion" });
     let elegir;
     ["Q", "R", "B", "N"].forEach(p => cont.append(el("button", { onclick: () => { UI.modal.cerrarActual(); elegir(p.toLowerCase()); } },
       el("img", { alt: { Q: "Dama", R: "Torre", B: "Alfil", N: "Caballo" }[p], src: rutaPieza(set, color + p) }))));
     return new Promise(res => {
       elegir = res;
-      modal({ titulo: "¿En qué pieza se convierte el peón?", contenido: cont, botones: [{ texto: "Cancelar", valor: null }] }).then(v => res(v));
+      modal({ titulo: "¿En qué pieza se convierte el peón?", contenido: cont, rotar, botones: [{ texto: "Cancelar", valor: null }] }).then(v => res(v));
     });
   }
 

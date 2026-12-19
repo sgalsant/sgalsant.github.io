@@ -34,7 +34,19 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
   - Cambiar el PIN.
   - Copias de seguridad.
 
-Pendiente: modo torneo (fase 2) y tutorial (fase 3).
+- **Diseño de gran pantalla** (65 pulgadas o más):
+  - Tema oscuro, con todas las medidas proporcionales a la altura de la pantalla: se ve igual en 1080p y en 4K.
+  - Relojes enormes y portada con la clasificación.
+  - Se activa automáticamente a partir de 1600 × 880 píxeles, o desde «Ajustes».
+- **Tres disposiciones de jugadores:**
+  - Lado a lado.
+  - Uno en cada extremo (pantalla de pared): el tablero gira y los textos quedan derechos.
+  - Cara a cara (pantalla tumbada en una mesa): cada panel mira hacia su jugador.
+- **Adaptada a móviles y tabletas.**
+- **Escaparate:** cuando nadie usa la pantalla, se reproducen partidas históricas y se muestra el ranking.
+- **Descargar todo (ZIP)** desde el modo profesor: copia completa, partidas en PGN y hojas de cálculo del ranking, las partidas, los jugadores y los torneos. Las copias de varias pantallas se pueden reunir en una con «Importar y fusionar».
+
+Pendiente: modo torneo (fase 2), reloj de torneo para gran pantalla (en diseño) y tutorial (fase 3).
 
 ## Puesta en marcha
 
