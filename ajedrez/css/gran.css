@@ -427,3 +427,15 @@ body.gran .lista-pausadas .retomar { color: #1f2328; background: rgba(255, 255, 
 body.gran .lista-pausadas .nombres { font-size: calc(32 * var(--u)); color: #1f2328; }
 body.gran .lista-pausadas .detalle { font-size: calc(21 * var(--u)); color: #5b616a; }
 body.gran .lista-pausadas .fila-pausada > .btn { min-height: calc(100 * var(--u)); }
+/* Menú en gran pantalla: filas de altura fija para que quepan las tres sin desplazarse */
+body.gran .inicio { grid-auto-rows: calc(232 * var(--u)); }
+body.gran .inicio .tarjeta { min-height: 0; height: 100%; padding: calc(22 * var(--u)) calc(26 * var(--u)); overflow: hidden; }
+body.gran .inicio .tarjeta .ico { font-size: calc(60 * var(--u)); }
+body.gran .inicio .tarjeta b { font-size: calc(32 * var(--u)); line-height: 1.1; }
+body.gran .inicio .tarjeta small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: calc(4 * var(--u)); }
+body.gran .inicio .tarjeta.principal small { white-space: normal; }
+body.gran .inicio .tarjeta.principal b { font-size: calc(60 * var(--u)); }
+body.gran .portada h2 { font-size: calc(60 * var(--u)); }
+body.gran .portada p { font-size: calc(26 * var(--u)); margin-top: calc(6 * var(--u)); }
+body.gran .inicio-envoltura { gap: calc(28 * var(--u)) calc(40 * var(--u)); }
+body.mitad .inicio { grid-auto-rows: calc(170 * var(--u)); }

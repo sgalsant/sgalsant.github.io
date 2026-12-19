@@ -194,18 +194,19 @@
           el("span", { class: "ico" }, ico), el("div", {}, el("b", {}, titulo), el("small", {}, sub)));
       rejilla.append(...[
         tarjeta("♞", "Jugar", "Partida entre dos jugadores", "#1f7a3d", () => App.ir("nueva"), "principal"),
-        tarjeta("✎", "Explicación", "Coloca piezas y explica jugadas", "#6a4c9c", () => App.ir("explicacion")),
-        tarjeta("📂", "Partidas guardadas", "Ver partidas y explicaciones", "#1d4f8c", () => App.ir("guardadas")),
-        tarjeta("🏆", "Ranking", "Clasificación de jugadores", "#b07a00", () => App.ir("ranking")),
+        tarjeta("✎", "Explicación", "Explica jugadas en el tablero", "#6a4c9c", () => App.ir("explicacion")),
+        tarjeta("📂", "Partidas guardadas", "Repasa las partidas", "#1d4f8c", () => App.ir("guardadas")),
+        tarjeta("🏆", "Ranking", "Los mejores del instituto", "#b07a00", () => App.ir("ranking")),
         enCurso.length
-          ? tarjeta("⏯", "Continuar partida", `${enCurso.length} ${enCurso.length === 1 ? "partida" : "partidas"} en pausa`, "#b36a00", () => App.ir("continuar"), "continuar")
-          : tarjeta("⏯", "Continuar partida", "No hay partidas en pausa", "#b36a00", null, "deshabilitada"),
+          ? tarjeta("⏯", "Continuar partida", `${enCurso.length} en pausa`, "#b36a00", () => App.ir("continuar"), "continuar")
+          : tarjeta("⏯", "Continuar partida", "Ninguna en pausa", "#b36a00", null, "deshabilitada"),
+        tarjeta("✨", "Partidas históricas", "Las más famosas", "#7a3fa0", () => App.ir("escaparate"), "historicas"),
         tarjeta("🏁", "Torneo", "Próximamente", "#b5473a", null, "deshabilitada"),
         tarjeta("🎓", "Tutorial", "Próximamente", "#2a8c8c", null, "deshabilitada"),
-        ofrecer2 ? tarjeta("◫", "Dos tableros", "Dos partidas a la vez en esta pantalla", "#0f6e74", async () => {
+        ofrecer2 ? tarjeta("◫", "Dos tableros", "Dos partidas a la vez", "#0f6e74", async () => {
           await Store.guardarAjustes({ modoDos: true }); location.href = "dos.html"; }, "dos") : null,
         MESA ? tarjeta("▣", "Un solo tablero", "Volver a toda la pantalla", "#0f6e74", () => parent.postMessage({ ajedrez: "uno" }, "*"), "dos") : null,
-        tarjeta("🔒", "Profesor", "Gestión y ajustes (contraseña)", "#555b63", async () => { if (await UI.pedirPIN()) App.ir("profesor"); })
+        tarjeta("🔒", "Profesor", "Gestión y ajustes", "#555b63", async () => { if (await UI.pedirPIN()) App.ir("profesor"); })
       ].filter(Boolean));
       // Portada y panel lateral (solo visibles en gran pantalla)
       const portada = el("div", { class: "portada" }, el("h2", {}, "♞ Ajedrez en el aula"), el("p", {}, "Juega, aprende y sube en el ranking del instituto"));
@@ -222,7 +223,7 @@
           el("div", {}, el("b", {}, terminadas.length), el("span", {}, "partidas jugadas")),
           el("div", {}, el("b", {}, semana), el("span", {}, "esta semana")),
           el("div", {}, el("b", {}, Store.todos("jugadores").filter(j => j.activo !== false).length), el("span", {}, "jugadores"))),
-        el("button", { class: "btn", onclick: () => App.ir("escaparate") }, "✨ Ver partidas históricas"));
+        null);
       cuerpo.append(el("div", { class: "inicio-envoltura" }, portada, rejilla, panel),
         el("div", { class: "pie" }, el("button", { onclick: () => App.ir("creditos") }, "Créditos y licencias"), " · ",
           el("button", { onclick: () => { location.href = "presentacion.html"; } }, "Presentación de la aplicación")));
