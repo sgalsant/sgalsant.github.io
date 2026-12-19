@@ -93,15 +93,17 @@
     },
     /* Ajustes: un único registro con id "general". */
     ajustes() {
-      return Object.assign({
+      const a = Object.assign({
         id: "general",
-        pin: "1234",
+        pin: "02468",
         pinCambiado: false,
         comentarios: false,
         inactividadMin: 5,
         corteRanking: null,
         ultimaConfig: Object.assign({}, window.CONFIG_INICIAL)
       }, cache.ajustes.get("general") || {});
+      if (!a.pinCambiado) a.pin = "02468";   // contraseña de fábrica (también para instalaciones anteriores)
+      return a;
     },
     guardarAjustes(a) { return this.guardar("ajustes", Object.assign(this.ajustes(), a, { id: "general" })); },
 

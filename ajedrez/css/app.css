@@ -451,3 +451,16 @@ body.barra-oculta .juego.extremos .extremo:first-child, body.barra-oculta .juego
 .sello-oficial { border-color: #1f7a3d; box-shadow: 0 0 0 3px rgba(31, 122, 61, .15); }
 .casilla-aviso { display: flex; align-items: center; gap: 10px; font-size: .95em; color: var(--suave); cursor: pointer; margin-top: 6px; }
 .casilla-aviso input { width: 26px; height: 26px; }
+
+/* ---------- Indicador de sesión de profesor (junto al nombre del instituto) ---------- */
+#marca-profesor { display: inline-flex; align-items: center; gap: 8px; margin-left: 6px; padding: 4px 6px 4px 12px; border-radius: 999px;
+  background: #f2c14e; color: #1b1b1b; font-size: .72em; font-weight: 800; pointer-events: auto; white-space: nowrap;
+  box-shadow: 0 0 0 3px rgba(242, 193, 78, .35); animation: profe-latido 2s ease-in-out infinite; }
+#marca-profesor[hidden] { display: none; }
+#marca-profesor .tiempo { font-variant-numeric: tabular-nums; opacity: .7; min-width: 2.6em; }
+#marca-profesor button { border: none; border-radius: 999px; background: #1b1b1b; color: #fff; font-weight: 700; font-size: 1em; padding: 6px 14px; cursor: pointer; min-height: 34px; }
+@keyframes profe-latido { 50% { box-shadow: 0 0 0 7px rgba(242, 193, 78, .15); } }
+body.sesion-profesor #marca { background: linear-gradient(135deg, #1d4f8c, #8a5a00); }
+@media (max-width: 760px) { #marca-profesor > span:first-child { display: none; } #marca-profesor { margin-left: 2px; } }
+@media (prefers-reduced-motion: reduce) { #marca-profesor { animation: none; } }
+.aviso-fabrica { border-color: var(--aviso); background: #fff7ea; color: #1f2328; }

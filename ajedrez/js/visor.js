@@ -149,7 +149,7 @@
   }
 
   async function comentarProfesor() {
-    if (!V.profesor) { if (!(await UI.pedirPIN("Comentario del profesor"))) return; V.profesor = true; }
+    if (!(await UI.pedirPIN("Comentario del profesor"))) return;
     const p = V.pasos[V.i];
     const t = await UI.pedirTexto(V.i === 0 ? "Comentario de la posición inicial" : `Comentario para ${p.etiqueta}`, { valor: p.comentario || "", multilinea: true });
     if (t === null) return;

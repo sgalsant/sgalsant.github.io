@@ -7,8 +7,8 @@
     montar(raiz) {
       const { cuerpo } = App.pantalla(raiz, "Modo profesor");
       const aj = Store.ajustes();
-      if (!aj.pinCambiado) cuerpo.append(el("div", { class: "seccion", style: "border-color:var(--aviso);background:#fff7ea" },
-        el("b", {}, "⚠ El PIN es el de fábrica (1234). "), "Cámbialo en «Ajustes» para que los alumnos no puedan entrar aquí."));
+      if (!aj.pinCambiado) cuerpo.append(el("div", { class: "seccion aviso-fabrica" },
+        el("b", {}, "⚠ La contraseña es la de fábrica (02468). "), "Cámbiala en «Ajustes» para que los alumnos no puedan entrar aquí."));
       const tabs = el("div", { class: "chips", style: "margin-bottom:16px" });
       const cont = el("div");
       cuerpo.append(tabs, cont);
@@ -194,23 +194,27 @@
       el("div", { class: "seccion" }, el("h2", {}, "Aspecto por defecto"),
         el("div", { class: "fila", style: "justify-content:space-between" }, Comp.resumenAspecto(aj.ultimaConfig),
           el("button", { class: "btn", onclick: async () => { const c = await Comp.editarAspecto(aj.ultimaConfig); if (c) { await Store.guardarAjustes({ ultimaConfig: c }); repintar(); } } }, "Cambiar"))),
-      el("div", { class: "seccion" }, el("h2", {}, "PIN del profesor"),
-        el("button", { class: "btn", onclick: cambiarPIN }, "Cambiar PIN")));
+      el("div", { class: "seccion" }, el("h2", {}, "Contraseña del profesor"),
+        el("p", { class: "nota" }, "La de fábrica es 02468. La sesión de profesor se cierra sola tras 60 segundos sin tocar la pantalla, o con «Salir» junto al nombre del instituto."),
+        el("button", { class: "btn", onclick: cambiarPIN }, "Cambiar contraseña")));
   }
 
   async function cambiarPIN() {
-    const a = el("input", { type: "password", inputmode: "numeric", class: "pin", maxlength: 12 });
-    const b = el("input", { type: "password", inputmode: "numeric", class: "pin", maxlength: 12 });
-    const nuevo = await UI.modal({ titulo: "Cambiar PIN", contenido: el("div", {},
-      el("label", { class: "campo" }, el("span", {}, "PIN nuevo (de 4 a 12 cifras)"), a),
-      el("label", { class: "campo" }, el("span", {}, "Repite el PIN"), b)),
+    const actual = el("input", { type: "password", class: "pin", maxlength: 20, autocomplete: "off" });
+    const a = el("input", { type: "password", class: "pin", maxlength: 20, autocomplete: "off" });
+    const b = el("input", { type: "password", class: "pin", maxlength: 20, autocomplete: "off" });
+    const nuevo = await UI.modal({ titulo: "Cambiar la contraseña del profesor", contenido: el("div", {},
+      el("label", { class: "campo" }, el("span", {}, "Contraseña actual"), actual),
+      el("label", { class: "campo" }, el("span", {}, "Contraseña nueva (de 5 a 20 cifras o letras)"), a),
+      el("label", { class: "campo" }, el("span", {}, "Repite la contraseña nueva"), b)),
       botones: [{ texto: "Cancelar", valor: null }, { texto: "Guardar", clase: "prim", valor: () => a.value, antes: () => {
-        if (!/^\d{4,12}$/.test(a.value)) { UI.aviso("El PIN debe tener entre 4 y 12 cifras"); return false; }
-        if (a.value !== b.value) { UI.aviso("Los PIN no coinciden"); return false; }
+        if (actual.value !== Store.ajustes().pin) { Sonido.tocar("error"); UI.aviso("La contraseña actual no es correcta"); return false; }
+        if (!/^[0-9A-Za-zÑñ]{5,20}$/.test(a.value)) { UI.aviso("Debe tener entre 5 y 20 cifras o letras, sin espacios"); return false; }
+        if (a.value !== b.value) { UI.aviso("Las contraseñas nuevas no coinciden"); return false; }
       } }] });
     if (!nuevo) return;
     await Store.guardarAjustes({ pin: nuevo, pinCambiado: true });
-    UI.aviso("PIN cambiado");
+    UI.aviso("Contraseña cambiada");
     App.ir("profesor");
   }
 

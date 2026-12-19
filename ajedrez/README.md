@@ -93,7 +93,7 @@ Crea un acceso directo con:
 
 ## Primeros pasos del profesor
 
-1. Entra en **Profesor** con el PIN `1234` y **cámbialo** en «Ajustes».
+1. Entra en **Profesor** con la contraseña de fábrica `02468` y **cámbiala** en «Ajustes». Mientras la sesión de profesor está abierta, aparece «🔓 Modo profesor» junto al nombre del instituto, con un botón «Salir». La sesión se cierra sola tras 60 segundos sin tocar la aplicación.
 2. Decide si activas los comentarios en las partidas (vienen desactivados).
 3. **Descarga una copia de seguridad cada cierto tiempo.** Los datos solo están en el navegador de la pantalla, y si alguien borra los datos del navegador se pierden.
 

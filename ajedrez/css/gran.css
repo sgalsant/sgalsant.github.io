@@ -284,3 +284,6 @@ body.gran .modal .etiqueta.aviso { background: #fde9c8; color: #8a4d00; font-siz
 body.gran .modal .etiqueta { background: #eee; color: #5b616a; }
 body.gran .jugador-sel.anonimo { border-color: rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .06); }
 body.gran .sello-oficial { border-color: #39d353; box-shadow: 0 0 0 calc(3 * var(--u)) rgba(57, 211, 83, .2); }
+body.gran #marca-profesor { font-size: calc(22 * var(--u)); gap: calc(10 * var(--u)); padding: calc(6 * var(--u)) calc(8 * var(--u)) calc(6 * var(--u)) calc(16 * var(--u)); margin-left: calc(10 * var(--u)); }
+body.gran #marca-profesor button { min-height: calc(48 * var(--u)); padding: 0 calc(20 * var(--u)); }
+body.gran .aviso-fabrica { background: rgba(242, 193, 78, .14); border-color: rgba(242, 193, 78, .55); color: #ffe6a6; }

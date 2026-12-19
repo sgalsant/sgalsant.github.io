@@ -2,6 +2,7 @@
 (function () {
   const { el, esc } = UI;
   const pantallas = {};
+  const SESION_MS = 60000;
   let actual = null;
 
   const App = {
@@ -19,6 +20,10 @@
       this.aplicarDiseno();
       document.body.classList.toggle("barra-oculta", !!Store.ajustes().barraOculta);
       document.body.append(el("button", { id: "mostrar-barra", title: "Mostrar la barra", onclick: () => App.mostrarBarra(true) }, "▾ Menú"));
+      // Indicador de modo profesor, junto al nombre del instituto
+      document.getElementById("marca").append(el("span", { id: "marca-profesor", hidden: true },
+        el("span", {}, "🔓 Modo profesor"), el("span", { class: "tiempo" }),
+        el("button", { onclick: ev => { ev.stopPropagation(); App.cerrarSesion(); UI.aviso("Has salido del modo profesor"); } }, "Salir")));
       window.addEventListener("resize", () => this.aplicarDiseno());
       this.vigilarInactividad();
       if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
@@ -81,6 +86,42 @@
       if (m) document.documentElement.style.setProperty("--ancho-marca", m.offsetWidth + "px");
     },
 
+    /* ---------- Sesión de profesor: caduca tras 60 s sin tocar la aplicación ---------- */
+    sesionFin: 0,
+    profesorActivo() { return Date.now() < App.sesionFin; },
+    iniciarSesion() {
+      App.sesionFin = Date.now() + SESION_MS;
+      clearInterval(App.sesionReloj);
+      App.sesionReloj = setInterval(App.pintarSesion, 500);
+      App.pintarSesion();
+    },
+    renovarSesion() { if (App.profesorActivo()) App.sesionFin = Date.now() + SESION_MS; },
+    cerrarSesion(porTiempo = false) {
+      const estaba = App.sesionFin > 0;
+      App.sesionFin = 0;
+      clearInterval(App.sesionReloj);
+      App.pintarSesion();
+      if (!estaba) return;
+      if (porTiempo) UI.aviso("Sesión de profesor cerrada por inactividad", 3500);
+      if (actual && actual.nombre === "profesor") {
+        document.querySelectorAll(".modal-fondo").forEach(m => m.remove());
+        App.ir("inicio");
+      }
+    },
+    pintarSesion() {
+      const ind = document.getElementById("marca-profesor");
+      if (!ind) return;
+      const resto = App.sesionFin - Date.now();
+      if (App.sesionFin && resto <= 0) { App.cerrarSesion(true); return; }
+      const activo = resto > 0;
+      if (ind.hidden === activo) {
+        ind.hidden = !activo;
+        document.body.classList.toggle("sesion-profesor", activo);
+        document.documentElement.style.setProperty("--ancho-marca", document.getElementById("marca").offsetWidth + "px");
+      }
+      if (activo) ind.querySelector(".tiempo").textContent = Math.ceil(resto / 1000) + " s";
+    },
+
     vigilarInactividad() {
       let t;
       const reiniciar = () => {
@@ -95,7 +136,7 @@
           else if (Store.ajustes().escaparate !== false) App.ir("escaparate");
         }, min * 60000);
       };
-      ["pointerdown", "keydown"].forEach(ev => window.addEventListener(ev, reiniciar, true));
+      ["pointerdown", "keydown"].forEach(ev => window.addEventListener(ev, () => { reiniciar(); App.renovarSesion(); }, true));
       reiniciar();
     }
   };
@@ -133,7 +174,7 @@
         tarjeta("🏆", "Ranking", "Clasificación de jugadores", "#b07a00", () => App.ir("ranking")),
         tarjeta("🏁", "Torneo", "Próximamente", "#b5473a", null, "deshabilitada"),
         tarjeta("🎓", "Tutorial", "Próximamente", "#2a8c8c", null, "deshabilitada"),
-        tarjeta("🔒", "Profesor", "Gestión y ajustes (PIN)", "#555b63", async () => { if (await UI.pedirPIN()) App.ir("profesor"); })
+        tarjeta("🔒", "Profesor", "Gestión y ajustes (contraseña)", "#555b63", async () => { if (await UI.pedirPIN()) App.ir("profesor"); })
       );
       // Portada y panel lateral (solo visibles en gran pantalla)
       const portada = el("div", { class: "portada" }, el("h2", {}, "♞ Ajedrez en el aula"), el("p", {}, "Juega, aprende y sube en el ranking del instituto"));
