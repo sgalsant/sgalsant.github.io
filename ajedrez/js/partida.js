@@ -36,7 +36,9 @@
       estado.ladoBlancas = params.ladoBlancas || "a";
       estado.estiloReloj = params.estiloReloj || aj.ultimoEstiloReloj || "paneles";
       estado.pulsar = params.pulsar !== undefined ? params.pulsar : (aj.ultimoPulsar !== undefined ? aj.ultimoPulsar : true);
-      const { cuerpo } = App.pantalla(raiz, "Nueva partida");
+      estado.avanzado = !!params.avanzado || estado.oficial;
+      const { cuerpo, barra } = App.pantalla(raiz, "Jugar");
+      const tituloEl = barra.querySelector("h1");
 
       const selector = color => {
         const j = estado[color];
@@ -52,6 +54,42 @@
       };
 
       const pintar = () => {
+        tituloEl.textContent = estado.avanzado ? "Configurar la partida" : "Jugar";
+        if (estado.avanzado) pintarAvanzado(); else pintarSencillo();
+      };
+
+      /* Vista sencilla: se elige el tiempo y se juega enseguida con la configuración de siempre. */
+      const pintarSencillo = () => {
+        cuerpo.innerHTML = "";
+        const etiqueta = r => r ? { 3: "Blitz", 5: "Blitz", 10: "Rápida", 15: "Rápida", 30: "Larga" }[r.min] || "Rápida" : "Sin límite";
+        const resumen = [
+          `Deshacer: ${textoLimite(estado.limite).toLowerCase()}`,
+          `disposición: ${({ lado: "lado a lado", extremos: "uno en cada extremo", mesa: "cara a cara en mesa" })[disposicionDe(estado)]}`,
+          `reloj: ${estado.estiloReloj === "led" ? "LED" : "pulsadores"}${estado.pulsar ? ", hay que pulsar tras mover" : ", cambia solo"}`,
+          `piezas: ${infoPiezas(estado.config.piezas).nombre}`
+        ].join(" · ");
+        const rejilla = el("div", { class: "tiempos" });
+        RITMOS.forEach(r => rejilla.append(el("button", { class: "tiempo" + (mismoRitmo(r, estado.ritmo) ? " ultimo" : ""), onclick: () => { estado.ritmo = r; empezar(); } },
+          el("b", {}, r ? `${r.min}${r.inc ? "+" + r.inc : ""}` : "∞"),
+          el("span", {}, r ? `${r.min} min${r.inc ? ` + ${r.inc} s por jugada` : ""}` : "Sin reloj"),
+          el("small", {}, etiqueta(r)))));
+        rejilla.append(el("button", { class: "tiempo otro", onclick: async () => { const r = await pedirRitmo(estado.ritmo); if (r) { estado.ritmo = r; empezar(); } } },
+          el("b", {}, "…"), el("span", {}, "Otro tiempo"), el("small", {}, "Personalizado")));
+        cuerpo.append(
+          el("div", { class: "jugar-sencillo" },
+            el("h2", {}, "Elige el tiempo y empieza a jugar"),
+            el("p", { class: "nota" }, "Partida libre: se guarda, pero no cuenta para el ranking."),
+            rejilla,
+            el("p", { class: "nota resumen-config" }, resumen),
+            el("div", { class: "fila acciones-jugar" },
+              el("button", { class: "btn", onclick: () => { estado.avanzado = true; pintar(); } }, "⚙ Configurar la partida"),
+              el("button", { class: "btn", onclick: () => sortearLibre(estado) }, "🎲 Sortear quién lleva blancas"),
+              el("button", { class: "btn prim", onclick: async () => {
+                if (await UI.pedirPIN("Partida para el ranking")) { estado.oficial = true; estado.avanzado = true; pintar(); }
+              } }, "🔒 Partida para el ranking (profesor)"))));
+      };
+
+      const pintarAvanzado = () => {
         cuerpo.innerHTML = "";
         const listo = !estado.oficial || (estado.blancas && estado.negras);
         const ritmos = el("div", { class: "chips" });
@@ -104,6 +142,7 @@
               el("button", { class: "btn", onclick: async () => { const c = await Comp.editarAspecto(estado.config); if (c) { estado.config = c; pintar(); } } }, "Cambiar aspecto"))),
           el("div", { class: "fila", style: "justify-content:flex-end" },
             el("p", { class: "nota", style: "flex:1" }, `La partida puntúa en el ranking si cada jugador hace al menos ${Reglas.MIN_MOVIMIENTOS} movimientos.`),
+            el("button", { class: "btn", onclick: () => { estado.avanzado = false; if (!estado.oficial) pintar(); else { estado.oficial = false; estado.blancas = estado.negras = null; pintar(); } } }, "← Vista sencilla"),
             el("button", { class: "btn prim", style: "min-width:260px;min-height:70px;font-size:22px", disabled: !listo, onclick: empezar }, "▶ Empezar partida")));
       };
 

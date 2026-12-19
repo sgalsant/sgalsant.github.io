@@ -343,3 +343,17 @@ body.mitad .reloj-led { font-size: calc(10 * var(--u)); }
 body.mitad.barra-oculta .juego.extremos .extremo:first-child { padding-top: var(--marca-h) !important; }
 body.mitad .modal { width: min(calc(900 * var(--u)), 96vw); }
 body.mitad .escaparate { padding: calc(100 * var(--u)) calc(30 * var(--u)) calc(90 * var(--u)); }
+body.gran .jugar-sencillo { max-width: none; }
+body.gran .jugar-sencillo h2 { font-size: calc(52 * var(--u)); }
+body.gran .tiempos { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(24 * var(--u)); margin: calc(26 * var(--u)) 0; }
+body.gran .tiempo { min-height: calc(230 * var(--u)); border-radius: calc(28 * var(--u)); background: rgba(255, 255, 255, .08); border: calc(3 * var(--u)) solid rgba(255, 255, 255, .16); color: #fff;
+  box-shadow: 0 calc(12 * var(--u)) calc(30 * var(--u)) rgba(0, 0, 0, .3); gap: calc(8 * var(--u)); }
+body.gran .tiempo b { font-size: calc(96 * var(--u)); }
+body.gran .tiempo span { font-size: calc(24 * var(--u)); color: rgba(255, 255, 255, .7); }
+body.gran .tiempo small { font-size: calc(19 * var(--u)); color: #f2c14e; }
+body.gran .tiempo.ultimo { border-color: #39d353; box-shadow: 0 0 calc(30 * var(--u)) rgba(57, 211, 83, .35); }
+body.gran .acciones-jugar { gap: calc(16 * var(--u)); }
+body.mitad .tiempos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(16 * var(--u)); }
+body.mitad .tiempo { min-height: calc(170 * var(--u)); }
+body.mitad .tiempo b { font-size: calc(70 * var(--u)); }
+body.mitad .jugar-sencillo h2 { font-size: calc(38 * var(--u)); }

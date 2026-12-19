@@ -504,3 +504,31 @@ body.sesion-profesor #marca { background: linear-gradient(135deg, #1d4f8c, #8a5a
 .fila-pausada > .btn { min-width: 52px; }
 .ver-todas { align-self: flex-start; }
 .inicio .tarjeta.principal .ico { font-size: 96px; }
+
+/* ---------- Jugar: vista sencilla con los tiempos ---------- */
+.jugar-sencillo { max-width: 1300px; margin: 0 auto; }
+.jugar-sencillo h2 { font-size: 30px; margin: 4px 0 2px; }
+.tiempos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin: 18px 0; }
+.tiempo { min-height: 150px; border-radius: 20px; border: 2px solid var(--linea); background: #fff; cursor: pointer; color: var(--tinta);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, .06); }
+.tiempo:active { transform: scale(.97); }
+.tiempo b { font-size: 54px; line-height: 1; font-variant-numeric: tabular-nums; }
+.tiempo span { font-size: 16px; color: var(--suave); }
+.tiempo small { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--acento); }
+.tiempo.ultimo { border-color: var(--ok); box-shadow: 0 0 0 4px rgba(31, 122, 61, .15); }
+.tiempo.otro b { color: var(--suave); }
+.resumen-config { margin: 6px 0 14px; }
+.acciones-jugar { gap: 12px; }
+@media (max-width: 760px), (max-height: 560px) {
+  .tiempos { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+  .tiempo { min-height: 104px; border-radius: 16px; }
+  .tiempo b { font-size: 38px; }
+  .jugar-sencillo h2 { font-size: 22px; }
+}
+@media (max-width: 520px) {
+  .tiempos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+  .tiempo { min-height: 86px; padding: 8px; border-radius: 14px; }
+  .tiempo span { display: none; }
+  .tiempo b { font-size: 30px; }
+  .tiempo small { font-size: 11px; }
+}

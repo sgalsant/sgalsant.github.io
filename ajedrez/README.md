@@ -4,6 +4,7 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
 
 ## Qué incluye (fase 1)
 
+- **Jugar en un toque:** al pulsar «Jugar» se elige el tiempo (3+2, 5, 5+3, 10, 10+5, 15+10, 30, sin reloj u otro) y la partida empieza con la configuración de siempre. «⚙ Configurar la partida» abre todos los parámetros y «🔒 Partida para el ranking» pide la contraseña del profesor para elegir a los jugadores.
 - **Partidas entre dos jugadores:**
   - No permite movimientos ilegales.
   - Reloj configurable con incremento por jugada.
