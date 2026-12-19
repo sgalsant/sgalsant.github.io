@@ -28,7 +28,7 @@
         ritmo: params.ritmo !== undefined ? params.ritmo : (aj.ultimoRitmo !== undefined ? aj.ultimoRitmo : { min: 10, inc: 0 }),
         limite: params.limite !== undefined ? params.limite : (aj.ultimoLimite !== undefined ? aj.ultimoLimite : 1),
         config: Object.assign({}, CONFIG_INICIAL, params.config || aj.ultimaConfig),
-        disposicion: params.disposicion || aj.ultimaDisposicion || (document.body.classList.contains("gran") ? "extremos" : "lado")
+        disposicion: params.disposicion || (App.mesa ? "extremos" : aj.ultimaDisposicion) || (document.body.classList.contains("gran") ? "extremos" : "lado")
       };
       if (estado.disposicion === "cara") estado.disposicion = "mesa";
       estado.oficial = !!params.oficial;
@@ -155,6 +155,7 @@
       jugadas: [], deshechas: [], relojes: { w: ms, b: ms },
       resultado: null, causa: null, puntua: false,
       pantalla: Store.ajustes().nombrePantalla || "",
+      mesa: App.mesa,
       torneoId: n.torneoId || null, ronda: n.ronda || null, torneoNombre: n.torneoNombre || null,
       config: Object.assign({}, n.config),
       disposicion: n.disposicion || "lado", ladoBlancas: n.ladoBlancas || "a", clavePausa: null,

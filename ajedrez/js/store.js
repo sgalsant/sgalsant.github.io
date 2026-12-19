@@ -60,6 +60,14 @@
     return Promise.resolve();
   }
 
+  /* Con dos tableros, cada mitad es una copia de la aplicación: este canal mantiene sus datos al día. */
+  const canal = window.BroadcastChannel ? new BroadcastChannel("ajedrez-ies") : null;
+  if (canal) canal.onmessage = ({ data }) => {
+    if (!data || !cache[data.col]) return;
+    if (data.tipo === "guardar") cache[data.col].set(data.obj.id, data.obj);
+    if (data.tipo === "borrar") cache[data.col].delete(data.id);
+  };
+
   const uuid = () =>
     (crypto.randomUUID ? crypto.randomUUID() :
       "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
@@ -85,10 +93,13 @@
       if (!obj.id) obj.id = uuid();
       obj.modificado = new Date().toISOString();
       cache[col].set(obj.id, obj);
-      return escribir(col, JSON.parse(JSON.stringify(obj))).then(() => obj);
+      const copia = JSON.parse(JSON.stringify(obj));
+      if (canal) canal.postMessage({ tipo: "guardar", col, obj: copia });
+      return escribir(col, copia).then(() => obj);
     },
     borrar(col, id) {
       cache[col].delete(id);
+      if (canal) canal.postMessage({ tipo: "borrar", col, id });
       return borrarBD(col, id);
     },
     /* Ajustes: un único registro con id "general". */

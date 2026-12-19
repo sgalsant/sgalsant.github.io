@@ -3,19 +3,32 @@
   const { el, esc } = UI;
   const pantallas = {};
   const SESION_MS = 60000;
+  const PARAMS = new URLSearchParams(location.search);
+  const MESA = /^[12]$/.test(PARAMS.get("mesa") || "") ? PARAMS.get("mesa") : null;   // mitad de la pantalla de dos tableros
   let actual = null;
 
   const App = {
     pantallas,
     actual: () => actual,
 
+    mesa: MESA,
+    /* ¿Pantalla suficientemente grande para dos tableros? (el navegador no conoce las pulgadas:
+       se usa la resolución, como en el diseño de gran pantalla) */
+    caben2: () => window.innerWidth >= 1600 && window.innerHeight >= 880 && window.innerWidth > window.innerHeight,
     async arrancar() {
+      if (MESA) {
+        document.body.classList.add("mitad");
+        const nombre = document.querySelector(".marca-nombre");
+        if (nombre) nombre.textContent = "Tablero " + MESA;
+      }
       const medirMarca = () => document.documentElement.style.setProperty("--ancho-marca", document.getElementById("marca").offsetWidth + "px");
       medirMarca();
       window.addEventListener("resize", medirMarca);
       const logo = document.getElementById("marca-logo");
       if (logo) logo.addEventListener("load", medirMarca);
       await Store.iniciar();
+      // Si se dejó activado el modo de dos tableros y la pantalla es grande, se vuelve a él
+      if (!MESA && Store.ajustes().modoDos && Store.ajustes().dosTableros !== "nunca" && App.caben2()) { location.replace("dos.html"); return; }
       Sonido.activo = Store.ajustes().ultimaConfig.sonido !== false;
       this.aplicarDiseno();
       document.body.classList.toggle("barra-oculta", !!Store.ajustes().barraOculta);
@@ -28,6 +41,7 @@
       this.vigilarInactividad();
       // Pantalla completa automática: al primer toque (los navegadores exigen un gesto de la persona)
       window.addEventListener("pointerdown", () => {
+        if (MESA) { try { parent.postMessage({ ajedrez: "gesto" }, location.origin === "null" ? "*" : location.origin); } catch (e) {} return; }
         if (App.puedeCompleta() && !App.enCompleta() && !App.completaApagada && Store.ajustes().pantallaCompleta !== false) App.entrarCompleta();
       }, true);
       const alCambiar = () => document.querySelectorAll(".boton-completa").forEach(b => (b.textContent = App.enCompleta() ? "🗗" : "⛶"));
@@ -67,7 +81,7 @@
         volver ? el("button", { class: "btn peq", onclick: () => App.ir(volver) }, "← Volver") : null,
         el("h1", {}, titulo),
         el("div", { class: "acciones" }, acciones),
-        App.puedeCompleta() ? el("button", { class: "btn peq boton-completa", title: "Pantalla completa (sin la barra del navegador)", onclick: () => App.alternarCompleta() }, App.enCompleta() ? "🗗" : "⛶") : null,
+        App.puedeCompleta() && !MESA ? el("button", { class: "btn peq boton-completa", title: "Pantalla completa (sin la barra del navegador)", onclick: () => App.alternarCompleta() }, App.enCompleta() ? "🗗" : "⛶") : null,
         el("button", { class: "btn peq ocultar-barra", title: "Ocultar la barra (el nombre del instituto sigue visible)", onclick: () => App.mostrarBarra(false) }, "▴"));
       const cuerpo = el("div", { class: "contenido" });
       const p = el("div", { class: "pantalla" }, barra, cuerpo);
@@ -102,7 +116,7 @@
     /* Diseño de gran pantalla: automático (pantallas de 1600×880 px o más), forzado o desactivado en Ajustes. */
     aplicarDiseno() {
       const d = Store.ajustes().diseno || "auto";
-      const gran = d === "gran" || (d === "auto" && window.innerWidth >= 1600 && window.innerHeight >= 880);
+      const gran = !!MESA || d === "gran" || (d === "auto" && window.innerWidth >= 1600 && window.innerHeight >= 880);
       if (document.body.classList.contains("gran") !== gran) {
         document.body.classList.toggle("gran", gran);
         window.dispatchEvent(new Event("resize"));
@@ -171,7 +185,7 @@
     montar(raiz) {
       const { cuerpo, pantalla } = App.pantalla(raiz, "Ajedrez en el aula", { volver: null });
       pantalla.classList.add("pantalla-inicio");
-      const enCurso = Store.todos("partidas").filter(p => p.estado === "en_curso").sort((a, b) => (b.modificado || "").localeCompare(a.modificado || ""));
+      const enCurso = Store.todos("partidas").filter(p => p.estado === "en_curso" && (!MESA || (p.mesa || null) === MESA)).sort((a, b) => (b.modificado || "").localeCompare(a.modificado || ""));
       const rejilla = el("div", { class: "inicio" });
       if (enCurso.length) {
         // Todas las partidas en pausa: se puede retomar o dejar sin terminar cualquiera
@@ -198,18 +212,22 @@
           `Ver las ${enCurso.length} partidas en pausa`));
         App.cajaPausadas = caja;
       } else App.cajaPausadas = null;
+      const ofrecer2 = !MESA && App.caben2() && Store.ajustes().dosTableros !== "nunca";
       const tarjeta = (ico, titulo, sub, color, accion, clase = "") =>
         el("button", { class: "tarjeta " + clase, style: `background:${color}`, onclick: accion, disabled: clase.includes("deshabilitada"), "aria-disabled": clase.includes("deshabilitada") ? "true" : null },
           el("span", { class: "ico" }, ico), el("div", {}, el("b", {}, titulo), el("small", {}, sub)));
-      rejilla.append(
+      rejilla.append(...[
         tarjeta("♞", "Jugar", "Partida entre dos jugadores", "#1f7a3d", () => App.ir("nueva"), "principal"),
         tarjeta("✎", "Explicación", "Coloca piezas y explica jugadas", "#6a4c9c", () => App.ir("explicacion")),
         tarjeta("📂", "Partidas guardadas", "Ver partidas y explicaciones", "#1d4f8c", () => App.ir("guardadas")),
         tarjeta("🏆", "Ranking", "Clasificación de jugadores", "#b07a00", () => App.ir("ranking")),
         tarjeta("🏁", "Torneo", "Próximamente", "#b5473a", null, "deshabilitada"),
         tarjeta("🎓", "Tutorial", "Próximamente", "#2a8c8c", null, "deshabilitada"),
+        ofrecer2 ? tarjeta("◫", "Dos tableros", "Dos partidas a la vez en esta pantalla", "#0f6e74", async () => {
+          await Store.guardarAjustes({ modoDos: true }); location.href = "dos.html"; }, "dos") : null,
+        MESA ? tarjeta("▣", "Un solo tablero", "Volver a toda la pantalla", "#0f6e74", () => parent.postMessage({ ajedrez: "uno" }, "*"), "dos") : null,
         tarjeta("🔒", "Profesor", "Gestión y ajustes (contraseña)", "#555b63", async () => { if (await UI.pedirPIN()) App.ir("profesor"); })
-      );
+      ].filter(Boolean));
       // Portada y panel lateral (solo visibles en gran pantalla)
       const portada = el("div", { class: "portada" }, el("h2", {}, "♞ Ajedrez en el aula"), el("p", {}, "Juega, aprende y sube en el ranking del instituto"));
       const top = Ranking.calcular().slice(0, 5);

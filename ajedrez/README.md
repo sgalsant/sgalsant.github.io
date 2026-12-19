@@ -48,6 +48,7 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
   - Lado a lado.
   - Uno en cada extremo (pantalla de pared): el tablero gira y los textos quedan derechos.
   - Cara a cara (pantalla tumbada en una mesa): cada panel mira hacia su jugador.
+- **Dos tableros a la vez** en pantallas grandes (a partir de 1600 × 880 píxeles): la pantalla se divide en dos partidas independientes que comparten jugadores y ranking. Se activa desde el inicio con «Dos tableros» y se sale con «Volver a un tablero». Se puede desactivar en Profesor → Ajustes. El navegador no conoce las pulgadas de la pantalla, así que se usa la resolución.
 - **Adaptada a móviles y tabletas.** El nombre del instituto cambia de tamaño con la pantalla para no tapar nada.
 - **Pantalla completa:** al primer toque, la aplicación ocupa toda la pantalla, sin la barra del navegador. Se puede activar o quitar con ⛶ en la barra, o hacer que solo funcione con el botón (Profesor → Ajustes).
 - **Barra superior ocultable** con «▴»: el nombre del instituto sigue siempre visible, el tablero gana altura y «▾ Menú» vuelve a mostrar la barra.
@@ -119,6 +120,7 @@ Guarda el logo como `img/logo.png`. Aparecerá automáticamente junto al nombre 
 | `js/tablero.js` | Tablero táctil, animaciones, flechas |
 | `js/partida.js`, `js/visor.js`, `js/explicacion.js`, `js/ranking.js`, `js/guardadas.js`, `js/profesor.js` | Pantallas |
 | `piezas/` | Juegos de piezas, con sus licencias en «Créditos» |
+| `dos.html` | Pantalla de dos tableros: dos copias de la aplicación (`index.html?mesa=1` y `?mesa=2`) que comparten datos |
 | `muestrario-piezas.html` | Muestrario independiente de piezas y animaciones |
 
 ## Licencias

@@ -300,3 +300,46 @@ body.gran .panel-inicio .fila-pausada .retomar .btn { display: none; }
 body.gran .panel-inicio .cabecera-pausadas small { display: none; }
 body.gran .reanudar.pausadas { background: rgba(255, 255, 255, .96); color: #1f2328; }
 body.gran .reanudar.pausadas .nombres, body.gran .reanudar.pausadas b { color: #1f2328; }
+
+/* =====================================================================
+   Dos tableros: cada mitad de la pantalla (body.mitad) es una partida independiente
+   ===================================================================== */
+body.mitad { --barra: calc(78 * var(--u)); --marca-h: calc(78 * var(--u)); }
+body.mitad #marca { font-size: calc(24 * var(--u)); padding: calc(8 * var(--u)) calc(20 * var(--u)) calc(8 * var(--u)) calc(16 * var(--u)); background: linear-gradient(135deg, #0f6e74, #1d8a8f); }
+body.mitad #marca img { display: none; }
+body.mitad .barra h1 { font-size: calc(28 * var(--u)); }
+body.mitad .barra .btn.peq { min-height: calc(48 * var(--u)); font-size: calc(18 * var(--u)); padding: 0 calc(12 * var(--u)); }
+body.mitad .barra { gap: calc(10 * var(--u)); }
+/* Inicio en media pantalla */
+body.mitad .inicio-envoltura { grid-template-columns: 1fr; gap: calc(20 * var(--u)); }
+body.mitad .portada h2 { font-size: calc(54 * var(--u)); }
+body.mitad .portada p { font-size: calc(24 * var(--u)); }
+body.mitad .inicio { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(16 * var(--u)); }
+body.mitad .inicio .tarjeta { min-height: calc(170 * var(--u)); padding: calc(20 * var(--u)); }
+body.mitad .inicio .tarjeta.principal { grid-row: auto; }
+body.mitad .inicio .tarjeta.principal .ico, body.mitad .inicio .tarjeta .ico { font-size: calc(60 * var(--u)); }
+body.mitad .inicio .tarjeta b, body.mitad .inicio .tarjeta.principal b { font-size: calc(32 * var(--u)); }
+body.mitad .inicio .tarjeta small { font-size: calc(18 * var(--u)); }
+body.mitad .inicio-envoltura .panel-inicio { grid-row: auto; display: grid; grid-template-columns: 1fr 1fr; gap: calc(16 * var(--u)); align-items: start; }
+body.mitad .panel-inicio .reanudar.pausadas { grid-column: 1 / -1; }
+body.mitad .panel-inicio > .btn { grid-column: 1 / -1; }
+/* Partida: tarjetas compactas arriba y abajo del tablero, textos derechos */
+body.mitad .juego.extremos.vertical, body.mitad .juego.enfrentado.vertical { padding: calc(10 * var(--u)) calc(16 * var(--u)); gap: calc(10 * var(--u)); align-content: space-between; }
+body.mitad .juego.extremos.vertical .extremo { width: 100%; padding-top: 0 !important; }
+body.mitad .juego.extremos .jugador { grid-template-columns: minmax(0, 1fr) auto; justify-items: start; text-align: left; align-content: center;
+  padding: calc(12 * var(--u)) calc(18 * var(--u)); gap: calc(6 * var(--u)) calc(18 * var(--u)); }
+body.mitad .juego.extremos .jugador .nombre { font-size: calc(32 * var(--u)); flex-direction: row; justify-content: flex-start; }
+body.mitad .juego.extremos .jugador .nombre img { width: calc(58 * var(--u)); height: calc(58 * var(--u)); }
+body.mitad .juego.extremos .jugador .reloj { grid-column: 2; grid-row: 1 / span 2; font-size: calc(88 * var(--u)); min-width: calc(290 * var(--u)); width: auto; }
+body.mitad .juego.extremos .jugador .capturas { grid-column: 1; justify-content: flex-start; min-height: calc(34 * var(--u)); }
+body.mitad .juego.extremos .jugador .capturas img { width: calc(36 * var(--u)); height: calc(36 * var(--u)); }
+body.mitad .juego.extremos .jugador .pulsa { grid-column: 1 / -1; font-size: calc(24 * var(--u)); text-align: left; }
+body.mitad .juego.extremos .jugador .botones { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; max-width: none; width: auto; }
+body.mitad .juego.extremos .jugador .botones .btn { min-height: calc(48 * var(--u)); font-size: calc(19 * var(--u)); }
+body.mitad .juego.extremos.vertical .zona-tablero { width: min(calc(100vw - 32 * var(--u)), calc(1080 * var(--u) - var(--barra) - 400 * var(--u))); }
+body.mitad.barra-oculta .juego.extremos.vertical .zona-tablero { width: min(calc(100vw - 32 * var(--u)), calc(1080 * var(--u) - 400 * var(--u))); }
+body.mitad .juego.reloj-led.extremos.vertical .zona-tablero { width: min(calc(100vw - 32 * var(--u)), calc(1080 * var(--u) - var(--barra) - 560 * var(--u))); }
+body.mitad .reloj-led { font-size: calc(10 * var(--u)); }
+body.mitad.barra-oculta .juego.extremos .extremo:first-child { padding-top: var(--marca-h) !important; }
+body.mitad .modal { width: min(calc(900 * var(--u)), 96vw); }
+body.mitad .escaparate { padding: calc(100 * var(--u)) calc(30 * var(--u)) calc(90 * var(--u)); }
