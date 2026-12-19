@@ -1,0 +1,121 @@
+/* Utilidades de interfaz: pantallas, ventanas modales, avisos y formato. */
+(function () {
+  const $ = (sel, raiz = document) => raiz.querySelector(sel);
+  const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function el(tag, attrs = {}, ...hijos) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") e.className = v;
+      else if (k === "html") e.innerHTML = v;
+      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? "" : v);
+    }
+    for (const h of hijos.flat()) if (h != null && h !== false) e.append(h.nodeType ? h : document.createTextNode(h));
+    return e;
+  }
+
+  /* Ventana modal. botones: [{texto, valor, clase}] — devuelve una promesa con el valor elegido. */
+  function modal({ titulo, contenido, botones = [{ texto: "Aceptar", valor: true, clase: "prim" }], cerrable = true, clase = "" }) {
+    return new Promise(resolver => {
+      const fondo = el("div", { class: "modal-fondo" });
+      const caja = el("div", { class: "modal " + clase, role: "dialog", "aria-modal": "true" });
+      if (titulo) caja.append(el("h2", {}, titulo));
+      const cuerpo = el("div", { class: "modal-cuerpo" });
+      if (typeof contenido === "string") cuerpo.innerHTML = contenido; else if (contenido) cuerpo.append(contenido);
+      caja.append(cuerpo);
+      const fila = el("div", { class: "modal-botones" });
+      const cerrar = v => { fondo.remove(); document.removeEventListener("keydown", tecla); resolver(v); };
+      botones.forEach(b => fila.append(el("button", { class: "btn " + (b.clase || ""), onclick: () => {
+        if (b.antes && b.antes(cuerpo) === false) return;
+        cerrar(typeof b.valor === "function" ? b.valor(cuerpo) : b.valor);
+      } }, b.texto)));
+      if (botones.length) caja.append(fila);
+      fondo.append(caja);
+      if (cerrable) fondo.addEventListener("pointerdown", e => { if (e.target === fondo) cerrar(null); });
+      const tecla = e => { if (e.key === "Escape" && cerrable) cerrar(null); };
+      document.addEventListener("keydown", tecla);
+      document.body.append(fondo);
+      const primero = $("input,textarea,select", caja);
+      if (primero) setTimeout(() => primero.focus(), 50);
+      modal.cerrarActual = () => cerrar(null);
+    });
+  }
+
+  const confirmar = (titulo, texto, si = "Sí", no = "No") =>
+    modal({ titulo, contenido: `<p>${texto}</p>`, botones: [{ texto: no, valor: false }, { texto: si, valor: true, clase: "prim" }] });
+
+  async function pedirTexto(titulo, { valor = "", etiqueta = "", multilinea = false, max = 500 } = {}) {
+    const campo = multilinea
+      ? el("textarea", { rows: 4, maxlength: max })
+      : el("input", { type: "text", maxlength: max });
+    campo.value = valor;
+    const cont = el("label", { class: "campo" }, etiqueta ? el("span", {}, etiqueta) : null, campo);
+    const r = await modal({ titulo, contenido: cont, botones: [
+      { texto: "Cancelar", valor: null },
+      { texto: "Aceptar", valor: () => campo.value.trim(), clase: "prim" }
+    ] });
+    return r;
+  }
+
+  async function pedirPIN(titulo = "Modo profesor") {
+    const campo = el("input", { type: "password", inputmode: "numeric", autocomplete: "off", maxlength: 12, class: "pin" });
+    const cont = el("div", {}, el("p", {}, "Introduce el PIN del profesor."), campo);
+    const valor = await modal({ titulo, contenido: cont, botones: [
+      { texto: "Cancelar", valor: null },
+      { texto: "Entrar", valor: () => campo.value, clase: "prim" }
+    ] });
+    if (valor == null) return false;
+    if (valor === Store.ajustes().pin) return true;
+    Sonido.tocar("error");
+    aviso("PIN incorrecto");
+    return false;
+  }
+
+  let temporizadorAviso;
+  function aviso(texto, ms = 2600) {
+    let t = $("#aviso");
+    if (!t) { t = el("div", { id: "aviso", role: "status" }); document.body.append(t); }
+    t.textContent = texto;
+    t.classList.add("visible");
+    clearTimeout(temporizadorAviso);
+    temporizadorAviso = setTimeout(() => t.classList.remove("visible"), ms);
+  }
+
+  const fecha = iso => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    return d.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" }) + " " +
+      d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+  };
+  const reloj = ms => {
+    if (ms == null) return "∞";
+    ms = Math.max(0, ms);
+    const s = ms / 1000;
+    if (s < 10) return `0:0${s.toFixed(1)}`.replace(/^0:0(\d\d)/, "0:$1");
+    const m = Math.floor(s / 60), r = Math.floor(s % 60);
+    return `${m}:${String(r).padStart(2, "0")}`;
+  };
+
+  function descargar(nombre, texto, tipo = "application/json") {
+    const blob = new Blob([texto], { type: tipo + ";charset=utf-8" });
+    const a = el("a", { href: URL.createObjectURL(blob), download: nombre });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+
+  function leerArchivo(accept) {
+    return new Promise(ok => {
+      const i = el("input", { type: "file", accept });
+      i.onchange = () => {
+        const f = i.files[0]; if (!f) return ok(null);
+        const r = new FileReader(); r.onload = () => ok(r.result); r.readAsText(f);
+      };
+      i.click();
+    });
+  }
+
+  window.UI = { $, $$, esc, el, modal, confirmar, pedirTexto, pedirPIN, aviso, fecha, reloj, descargar, leerArchivo };
+})();

@@ -1,0 +1,190 @@
+/* Reglas del ajedrez (sobre chess.js) y utilidades de partidas: pasos, PGN, resultados y puntos. */
+(function () {
+  const { Chess, validateFen, DEFAULT_POSITION } = window.ChessJS;
+  const PUNTOS = { victoria: 4, tablas: 2, derrota: 1 };
+  const MIN_MOVIMIENTOS = 10;   // por jugador, para que la partida puntúe (no se aplica en torneos)
+
+  const CAUSAS = {
+    mate: "jaque mate", rendicion: "rendición", tiempo: "tiempo agotado",
+    ahogado: "rey ahogado", repeticion: "triple repetición", cincuenta: "regla de los 50 movimientos",
+    material: "material insuficiente", acuerdo: "tablas de mutuo acuerdo", tiempo_material: "tiempo agotado sin material para ganar",
+    abandonada: "partida abandonada"
+  };
+
+  function destinos(juego, sq) {
+    return juego.moves({ square: sq, verbose: true })
+      .filter((m, i, arr) => arr.findIndex(x => x.to === m.to) === i)
+      .map(m => ({ a: m.to, captura: !!m.captured }));
+  }
+
+  function casillaRey(juego, color) {
+    const tablero = juego.board();
+    for (const fila of tablero) for (const c of fila) if (c && c.type === "k" && c.color === color) return c.square;
+    return null;
+  }
+  const reyEnJaque = juego => (juego.inCheck() ? casillaRey(juego, juego.turn()) : null);
+
+  /* ¿Puede el bando `color` dar mate con su material? (aproximación de la regla FIDE 6.9) */
+  function puedeGanar(juego, color) {
+    const piezas = [];
+    for (const fila of juego.board()) for (const c of fila) if (c && c.color === color && c.type !== "k") piezas.push(c.type);
+    if (!piezas.length) return false;
+    if (piezas.length === 1 && (piezas[0] === "n" || piezas[0] === "b")) return false;
+    return true;
+  }
+
+  /* Estado de final tras una jugada: null si la partida sigue. */
+  function finalAutomatico(juego) {
+    if (juego.isCheckmate()) return { resultado: juego.turn() === "w" ? "0-1" : "1-0", causa: "mate" };
+    if (juego.isStalemate()) return { resultado: "1/2-1/2", causa: "ahogado" };
+    if (juego.isInsufficientMaterial()) return { resultado: "1/2-1/2", causa: "material" };
+    if (juego.isThreefoldRepetition()) return { resultado: "1/2-1/2", causa: "repeticion" };
+    if (juego.isDrawByFiftyMoves()) return { resultado: "1/2-1/2", causa: "cincuenta" };
+    return null;
+  }
+
+  /* Reproduce las jugadas de una partida y devuelve los pasos para el visor. */
+  function pasosDePartida(partida) {
+    const juego = new Chess(partida.fenInicial || DEFAULT_POSITION);
+    const pasos = [{ fen: juego.fen(), etiqueta: "Inicio", comentario: partida.comentarioInicial || "" }];
+    (partida.jugadas || []).forEach((j, i) => {
+      const color = juego.turn();
+      const num = juego.moveNumber();
+      const m = juego.move({ from: j.de, to: j.a, promotion: j.promocion || undefined });
+      pasos.push({
+        fen: juego.fen(), san: m.san, color, num,
+        etiqueta: color === "w" ? `${num}. ${sanES(m.san)}` : `${num}… ${sanES(m.san)}`,
+        pista: { de: m.from, a: m.to, promocion: m.promotion },
+        jaque: juego.inCheck() ? casillaRey(juego, juego.turn()) : null,
+        mate: juego.isCheckmate() ? casillaRey(juego, juego.turn()) : null,
+        comentario: j.comentario || "", flechas: j.flechas || [], marcas: j.marcas || [], tiempo: j.tiempo
+      });
+    });
+    return pasos;
+  }
+
+  function fechaPGN(iso) {
+    const d = iso ? new Date(iso) : new Date();
+    return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function pgnDePartida(partida) {
+    const juego = new Chess(partida.fenInicial || DEFAULT_POSITION);
+    const cab = {
+      Event: partida.torneoNombre || "Partida en el aula",
+      Site: "IES Ana Luisa Benítez",
+      Date: fechaPGN(partida.inicio),
+      Round: partida.ronda ? String(partida.ronda) : "-",
+      White: partida.blancas ? partida.blancas.nombre : "?",
+      Black: partida.negras ? partida.negras.nombre : "?",
+      Result: partida.resultado || "*"
+    };
+    if (partida.ritmo) cab.TimeControl = `${partida.ritmo.min * 60}+${partida.ritmo.inc}`;
+    if (partida.causa) cab.Termination = CAUSAS[partida.causa] || partida.causa;
+    if (partida.config) {
+      cab.PieceSet = partida.config.piezas;
+      cab.BoardTheme = partida.config.tablero;
+      cab.Animations = partida.config.animacion;
+    }
+    if (partida.fenInicial && partida.fenInicial !== DEFAULT_POSITION) { cab.SetUp = "1"; cab.FEN = partida.fenInicial; }
+    for (const [k, v] of Object.entries(cab)) juego.setHeader(k, v);
+    if (partida.comentarioInicial) juego.setComment(partida.comentarioInicial);
+    (partida.jugadas || []).forEach(j => {
+      juego.move({ from: j.de, to: j.a, promotion: j.promocion || undefined });
+      if (j.comentario) juego.setComment(j.comentario);
+    });
+    let pgn = juego.pgn();
+    if (partida.resultado && !pgn.trim().endsWith(partida.resultado)) pgn = pgn.replace(/\*\s*$/, "") + " " + partida.resultado;
+    return pgn + "\n";
+  }
+
+  /* Lee un PGN y lo convierte en una partida para el visor. */
+  function partidaDePGN(texto) {
+    const juego = new Chess();
+    juego.loadPgn(texto);
+    const cab = juego.getHeaders ? juego.getHeaders() : juego.header();
+    const comentarios = new Map(juego.getComments().map(c => [c.fen, c.comment]));
+    const historia = juego.history({ verbose: true });
+    const inicial = historia.length ? historia[0].before : juego.fen();
+    const jugadas = historia.map(m => ({ san: m.san, de: m.from, a: m.to, promocion: m.promotion || null, comentario: comentarios.get(m.after) || "" }));
+    return {
+      tipo: "partida", estado: "terminada", importada: true,
+      blancas: { id: null, nombre: cab.White || "?" }, negras: { id: null, nombre: cab.Black || "?" },
+      inicio: new Date().toISOString(), resultado: cab.Result || "*", fenInicial: inicial !== DEFAULT_POSITION ? inicial : null,
+      jugadas, puntua: false,
+      config: cab.PieceSet ? { piezas: cab.PieceSet, tablero: cab.BoardTheme || "madera", animacion: cab.Animations || "sutil", velocidad: 1, sonido: true } : null
+    };
+  }
+
+  /* Comprueba si una posición se puede jugar con reglas. Devuelve la lista de problemas. */
+  function problemasPosicion(mapa, turno) {
+    const p = [];
+    const cuenta = c => Object.values(mapa).filter(x => x === c).length;
+    if (cuenta("wK") !== 1) p.push("Tiene que haber exactamente un rey blanco.");
+    if (cuenta("bK") !== 1) p.push("Tiene que haber exactamente un rey negro.");
+    for (const [sq, c] of Object.entries(mapa)) if (c[1] === "P" && (sq[1] === "1" || sq[1] === "8")) { p.push("No puede haber peones en la primera ni en la última fila."); break; }
+    if (cuenta("wP") > 8 || cuenta("bP") > 8) p.push("No puede haber más de 8 peones de un color.");
+    if (!p.length) {
+      const fen = fenDeMapa(mapa, turno);
+      const r = validateFen(fen);
+      if (!r.ok) p.push("La posición no es válida.");
+      else {
+        const otro = new Chess(fenDeMapa(mapa, turno === "w" ? "b" : "w"), { skipValidation: true });
+        if (otro.inCheck()) p.push(`El rey ${turno === "w" ? "negro" : "blanco"} está en jaque y no es su turno.`);
+      }
+    }
+    return p;
+  }
+
+  /* FEN a partir de las piezas. Los enroques se deducen de si rey y torres están en su casilla inicial. */
+  function fenDeMapa(mapa, turno = "w", alPaso = "-") {
+    const COL = "abcdefgh";
+    const filas = [];
+    for (let r = 8; r >= 1; r--) {
+      let fila = "", vacias = 0;
+      for (let c = 0; c < 8; c++) {
+        const p = mapa[COL[c] + r];
+        if (!p) { vacias++; continue; }
+        if (vacias) { fila += vacias; vacias = 0; }
+        fila += p[0] === "w" ? p[1] : p[1].toLowerCase();
+      }
+      if (vacias) fila += vacias;
+      filas.push(fila);
+    }
+    let enroque = "";
+    if (mapa.e1 === "wK") { if (mapa.h1 === "wR") enroque += "K"; if (mapa.a1 === "wR") enroque += "Q"; }
+    if (mapa.e8 === "bK") { if (mapa.h8 === "bR") enroque += "k"; if (mapa.a8 === "bR") enroque += "q"; }
+    return `${filas.join("/")} ${turno} ${enroque || "-"} ${alPaso} 0 1`;
+  }
+
+  /* Puntos de una partida terminada para cada color: {w, b} o null si no puntúa. */
+  function puntosPartida(p) {
+    if (p.estado !== "terminada" || !p.puntua || p.anulada) return null;
+    if (p.resultado === "1-0") return { w: PUNTOS.victoria, b: PUNTOS.derrota };
+    if (p.resultado === "0-1") return { w: PUNTOS.derrota, b: PUNTOS.victoria };
+    if (p.resultado === "1/2-1/2") return { w: PUNTOS.tablas, b: PUNTOS.tablas };
+    return null;
+  }
+  const cumpleMinimo = numJugadas => numJugadas >= MIN_MOVIMIENTOS * 2;
+
+  function textoResultado(p) {
+    if (p.estado === "en_curso") return "En juego";
+    if (p.estado === "abandonada") return "Sin terminar";
+    if (p.resultado === "1-0") return `Ganan blancas (${p.blancas.nombre})`;
+    if (p.resultado === "0-1") return `Ganan negras (${p.negras.nombre})`;
+    if (p.resultado === "1/2-1/2") return "Tablas";
+    return "—";
+  }
+  const resultadoCorto = r => ({ "1-0": "1-0", "0-1": "0-1", "1/2-1/2": "½-½" }[r] || "*");
+
+  /* Notación algebraica en español: R rey, D dama, T torre, A alfil, C caballo. */
+  const sanES = san => String(san || "").replace(/[KQRBN]/g, c => ({ K: "R", Q: "D", R: "T", B: "A", N: "C" }[c]));
+
+  window.Reglas = {
+    sanES,
+    Chess, DEFAULT_POSITION, PUNTOS, MIN_MOVIMIENTOS, CAUSAS,
+    destinos, casillaRey, reyEnJaque, puedeGanar, finalAutomatico,
+    pasosDePartida, pgnDePartida, partidaDePGN, problemasPosicion, fenDeMapa,
+    puntosPartida, cumpleMinimo, textoResultado, resultadoCorto
+  };
+})();

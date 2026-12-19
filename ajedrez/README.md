@@ -1,0 +1,97 @@
+# Ajedrez en el aula · IES Ana Luisa Benítez
+
+Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el navegador, sin instalación y sin Internet. El diseño completo está en [DISENO.md](DISENO.md).
+
+## Qué incluye (fase 1)
+
+- **Partidas entre dos jugadores:**
+  - No permite movimientos ilegales.
+  - Reloj configurable con incremento por jugada.
+  - Deshacer con permiso del rival y con un límite que se fija al empezar.
+  - Ofrecer tablas y rendirse.
+  - Todos los finales: mate, ahogado, triple repetición, regla de los 50 movimientos, material insuficiente y tiempo.
+  - Guardado automático tras cada jugada, y reanudación desde el inicio.
+- **Registro de jugadores** con nombre de pila y grupo.
+- **Ranking:** victoria 4 puntos, tablas 2 y derrota 1. Solo cuentan las partidas con al menos 10 movimientos por jugador.
+- **Partidas guardadas y visor:**
+  - Botones de avanzar, retroceder y reproducción automática.
+  - Muestra los comentarios.
+  - Exporta en PGN e importa archivos PGN.
+- **Modo explicación:**
+  - Paleta para colocar y quitar piezas.
+  - Dos modos: con reglas y libre.
+  - Flechas y casillas marcadas en cuatro colores.
+  - Pasos con comentario, navegación y guardado.
+  - Se puede empezar desde cualquier jugada de una partida guardada.
+- **Librería visual:**
+  - 20 juegos de piezas, 6 colores de tablero y 3 estilos de animación, con velocidad y sonido ajustables.
+  - Cada pareja elige el aspecto al empezar y se guarda con la partida.
+- **Modo profesor (PIN):**
+  - Gestión de jugadores (editar, fusionar duplicados, desactivar).
+  - Borrar partidas o marcarlas como «no puntúa».
+  - Reiniciar el ranking.
+  - Activar los comentarios y fijar el tiempo de inactividad.
+  - Cambiar el PIN.
+  - Copias de seguridad.
+
+Pendiente: modo torneo (fase 2) y tutorial (fase 3).
+
+## Puesta en marcha
+
+### Opción A: abrir el archivo (lo más sencillo)
+
+1. Copia la carpeta `ajedrez-ies` a la pantalla, por ejemplo con un USB.
+2. Abre `index.html` con Chrome o Edge.
+3. Pulsa **F11** para verla a pantalla completa.
+
+Los datos se guardan en el navegador de esa pantalla.
+
+### Opción B: desde un servidor web (recomendada si hay varias pantallas)
+
+1. Sube la carpeta a cualquier servidor web del centro, o a uno gratuito de páginas estáticas.
+2. Abre la dirección en cada pantalla.
+3. Usa **«Instalar aplicación»** del navegador. Así queda como una aplicación a pantalla completa que funciona también sin conexión.
+
+Cada pantalla sigue guardando sus propios datos.
+
+### Modo quiosco (opcional, Windows)
+
+Crea un acceso directo con:
+
+```
+"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk "file:///C:/ajedrez-ies/index.html"
+```
+
+## Primeros pasos del profesor
+
+1. Entra en **Profesor** con el PIN `1234` y **cámbialo** en «Ajustes».
+2. Decide si activas los comentarios en las partidas (vienen desactivados).
+3. **Descarga una copia de seguridad cada cierto tiempo.** Los datos solo están en el navegador de la pantalla, y si alguien borra los datos del navegador se pierden.
+
+Con «Importar y fusionar» se pueden juntar en una pantalla los datos de varias.
+
+## Logo del centro
+
+Guarda el logo como `img/logo.png`. Aparecerá automáticamente junto al nombre del centro, en la esquina superior izquierda. Si se usa con un servidor web, ejecuta después `python3 generar-sw.py`.
+
+## Añadir un juego de piezas
+
+1. Crea la carpeta `piezas/<nombre>/` con los 12 archivos SVG: `wK.svg`, `wQ.svg`, `wR.svg`, `wB.svg`, `wN.svg`, `wP.svg`, `bK.svg`, `bQ.svg`, `bR.svg`, `bB.svg`, `bN.svg` y `bP.svg`.
+2. Añádelo a la lista de `js/catalogo.js` con su autor y licencia.
+
+## Estructura
+
+| Archivo | Para qué sirve |
+|---|---|
+| `index.html`, `css/app.css` | Página y estilos |
+| `js/store.js` | Todos los datos (IndexedDB). Es el único módulo que habría que cambiar para usar un servidor |
+| `js/reglas.js` | Reglas, PGN y puntuación (sobre `chess.js`) |
+| `js/tablero.js` | Tablero táctil, animaciones, flechas |
+| `js/partida.js`, `js/visor.js`, `js/explicacion.js`, `js/ranking.js`, `js/guardadas.js`, `js/profesor.js` | Pantallas |
+| `piezas/` | Juegos de piezas, con sus licencias en «Créditos» |
+| `muestrario-piezas.html` | Muestrario independiente de piezas y animaciones |
+
+## Licencias
+
+- `chess.js`: BSD-2.
+- Juegos de piezas: cada uno con su licencia, visible en «Créditos y licencias» dentro de la aplicación. Algunos son de uso no comercial y se usan solo con fines educativos.

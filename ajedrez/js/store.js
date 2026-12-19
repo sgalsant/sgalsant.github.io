@@ -1,0 +1,134 @@
+/* Almacenamiento local (IndexedDB).
+ * Todo el acceso a datos de la aplicación pasa por aquí, para poder sustituirlo
+ * o sincronizarlo con un servidor en el futuro.
+ * Los datos se cargan en memoria al arrancar (son pocos) y cada cambio se escribe en disco.
+ */
+(function () {
+  const NOMBRE_BD = "ajedrez-ies";
+  const VERSION_BD = 1;
+  const COLECCIONES = ["jugadores", "partidas", "explicaciones", "torneos", "ajustes"];
+  let bd = null;
+  const cache = {};
+  COLECCIONES.forEach(c => (cache[c] = new Map()));
+
+  function abrir() {
+    return new Promise((ok, mal) => {
+      if (!window.indexedDB) return ok(null);
+      const pet = indexedDB.open(NOMBRE_BD, VERSION_BD);
+      pet.onupgradeneeded = () => {
+        const b = pet.result;
+        COLECCIONES.forEach(c => { if (!b.objectStoreNames.contains(c)) b.createObjectStore(c, { keyPath: "id" }); });
+      };
+      pet.onsuccess = () => ok(pet.result);
+      pet.onerror = () => mal(pet.error);
+    });
+  }
+
+  function leerTodo(col) {
+    return new Promise((ok, mal) => {
+      const pet = bd.transaction(col, "readonly").objectStore(col).getAll();
+      pet.onsuccess = () => ok(pet.result);
+      pet.onerror = () => mal(pet.error);
+    });
+  }
+
+  function escribir(col, obj) {
+    if (!bd) return guardarRespaldo();
+    return new Promise((ok, mal) => {
+      const tx = bd.transaction(col, "readwrite");
+      tx.objectStore(col).put(obj);
+      tx.oncomplete = () => ok();
+      tx.onerror = () => mal(tx.error);
+    });
+  }
+
+  function borrarBD(col, id) {
+    if (!bd) return guardarRespaldo();
+    return new Promise((ok, mal) => {
+      const tx = bd.transaction(col, "readwrite");
+      tx.objectStore(col).delete(id);
+      tx.oncomplete = () => ok();
+      tx.onerror = () => mal(tx.error);
+    });
+  }
+
+  /* Si el navegador no tiene IndexedDB, se usa localStorage. */
+  function guardarRespaldo() {
+    const datos = {};
+    COLECCIONES.forEach(c => (datos[c] = [...cache[c].values()]));
+    try { localStorage.setItem(NOMBRE_BD, JSON.stringify(datos)); } catch (e) { console.error(e); }
+    return Promise.resolve();
+  }
+
+  const uuid = () =>
+    (crypto.randomUUID ? crypto.randomUUID() :
+      "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+        const r = (Math.random() * 16) | 0;
+        return (c === "x" ? r : (r & 3) | 8).toString(16);
+      }));
+
+  window.Store = {
+    uuid,
+    async iniciar() {
+      try { bd = await abrir(); } catch (e) { console.warn("IndexedDB no disponible", e); bd = null; }
+      if (bd) {
+        for (const c of COLECCIONES) (await leerTodo(c)).forEach(o => cache[c].set(o.id, o));
+      } else {
+        const datos = JSON.parse(localStorage.getItem(NOMBRE_BD) || "{}");
+        COLECCIONES.forEach(c => (datos[c] || []).forEach(o => cache[c].set(o.id, o)));
+      }
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    },
+    todos: col => [...cache[col].values()],
+    obtener: (col, id) => cache[col].get(id) || null,
+    guardar(col, obj) {
+      if (!obj.id) obj.id = uuid();
+      obj.modificado = new Date().toISOString();
+      cache[col].set(obj.id, obj);
+      return escribir(col, JSON.parse(JSON.stringify(obj))).then(() => obj);
+    },
+    borrar(col, id) {
+      cache[col].delete(id);
+      return borrarBD(col, id);
+    },
+    /* Ajustes: un único registro con id "general". */
+    ajustes() {
+      return Object.assign({
+        id: "general",
+        pin: "1234",
+        pinCambiado: false,
+        comentarios: false,
+        inactividadMin: 5,
+        corteRanking: null,
+        ultimaConfig: Object.assign({}, window.CONFIG_INICIAL)
+      }, cache.ajustes.get("general") || {});
+    },
+    guardarAjustes(a) { return this.guardar("ajustes", Object.assign(this.ajustes(), a, { id: "general" })); },
+
+    exportar() {
+      const datos = { app: "ajedrez-ies", version: 1, exportado: new Date().toISOString() };
+      COLECCIONES.forEach(c => (datos[c] = [...cache[c].values()]));
+      return datos;
+    },
+    /* Importar: "fusionar" conserva lo que hay y gana el registro modificado más tarde;
+       "reemplazar" borra todo antes. */
+    async importar(datos, modo) {
+      if (!datos || datos.app !== "ajedrez-ies") throw new Error("El archivo no es una copia de esta aplicación.");
+      if (modo === "reemplazar") {
+        for (const c of COLECCIONES) for (const id of [...cache[c].keys()]) await this.borrar(c, id);
+      }
+      let n = 0;
+      for (const c of COLECCIONES) {
+        for (const o of datos[c] || []) {
+          const actual = cache[c].get(o.id);
+          if (!actual || (o.modificado || "") >= (actual.modificado || "")) {
+            cache[c].set(o.id, o);
+            await escribir(c, o);
+            n++;
+          }
+        }
+      }
+      return n;
+    }
+  };
+})();

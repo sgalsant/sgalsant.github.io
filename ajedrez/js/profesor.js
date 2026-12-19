@@ -1,0 +1,215 @@
+/* Modo profesor: jugadores, partidas, ranking, ajustes y copias de seguridad. */
+(function () {
+  const { el, esc } = UI;
+  let seccion = "jugadores";
+
+  App.pantallas.profesor = {
+    montar(raiz) {
+      const { cuerpo } = App.pantalla(raiz, "Modo profesor");
+      const aj = Store.ajustes();
+      if (!aj.pinCambiado) cuerpo.append(el("div", { class: "seccion", style: "border-color:var(--aviso);background:#fff7ea" },
+        el("b", {}, "⚠ El PIN es el de fábrica (1234). "), "Cámbialo en «Ajustes» para que los alumnos no puedan entrar aquí."));
+      const tabs = el("div", { class: "chips", style: "margin-bottom:16px" });
+      const cont = el("div");
+      cuerpo.append(tabs, cont);
+      const SECCIONES = [["jugadores", "👥 Jugadores"], ["partidas", "♟ Partidas"], ["explicaciones", "✎ Explicaciones"], ["ranking", "🏆 Ranking"], ["ajustes", "⚙ Ajustes"], ["copias", "💾 Copias de seguridad"], ["torneos", "🏁 Torneos"]];
+      const pintar = () => {
+        tabs.innerHTML = "";
+        SECCIONES.forEach(([id, n]) => tabs.append(el("button", { class: "chip", "aria-pressed": String(seccion === id), onclick: () => { seccion = id; pintar(); } }, n)));
+        cont.innerHTML = "";
+        ({ jugadores, partidas, explicaciones, ranking, ajustes, copias, torneos })[seccion](cont, pintar);
+      };
+      pintar();
+    }
+  };
+
+  /* ---------- Jugadores ---------- */
+  function jugadores(cont, repintar) {
+    const js = Store.todos("jugadores").sort((a, b) => (a.activo === false) - (b.activo === false) || a.nombre.localeCompare(b.nombre, "es"));
+    const partidasDe = id => Store.todos("partidas").filter(p => p.blancas.id === id || p.negras.id === id).length;
+    cont.append(el("div", { class: "fila", style: "margin-bottom:12px" },
+      el("button", { class: "btn prim", onclick: async () => { await Comp.elegirJugador({ titulo: "Nuevo jugador" }); repintar(); } }, "+ Nuevo jugador"),
+      el("span", { class: "nota" }, "Desactivar oculta al jugador de las listas, pero conserva sus partidas y puntos. «Fusionar» junta dos fichas de la misma persona.")));
+    if (!js.length) { cont.append(el("div", { class: "vacio" }, "No hay jugadores.")); return; }
+    const t = el("table", { class: "tabla" }, el("tr", {}, ...["Nombre", "Grupo", "Partidas", ""].map(h => el("th", {}, h))));
+    js.forEach(j => t.append(el("tr", { style: j.activo === false ? "opacity:.5" : "" },
+      el("td", {}, el("b", {}, j.nombre)), el("td", {}, j.grupo || "—"), el("td", { class: "n" }, partidasDe(j.id)),
+      el("td", {}, el("div", { class: "fila" },
+        el("button", { class: "btn peq", onclick: () => editarJugador(j).then(repintar) }, "Editar"),
+        el("button", { class: "btn peq", onclick: () => fusionar(j).then(repintar) }, "Fusionar con…"),
+        el("button", { class: "btn peq", onclick: async () => { j.activo = j.activo === false; await Store.guardar("jugadores", j); repintar(); } }, j.activo === false ? "Activar" : "Desactivar"),
+        partidasDe(j.id) === 0 ? el("button", { class: "btn peq borde-peligro", onclick: async () => {
+          if (await UI.confirmar("Borrar jugador", `¿Borrar a ${esc(j.nombre)}? No tiene partidas.`)) { await Store.borrar("jugadores", j.id); repintar(); }
+        } }, "Borrar") : null)))));
+    cont.append(t);
+  }
+
+  async function editarJugador(j) {
+    const nombre = el("input", { type: "text", maxlength: 30, value: j.nombre });
+    const grupo = el("input", { type: "text", maxlength: 10, value: j.grupo || "" });
+    const ok = await UI.modal({ titulo: "Editar jugador", contenido: el("div", { class: "rejilla-2" },
+      el("label", { class: "campo" }, el("span", {}, "Nombre"), nombre), el("label", { class: "campo" }, el("span", {}, "Grupo"), grupo)),
+      botones: [{ texto: "Cancelar", valor: false }, { texto: "Guardar", valor: true, clase: "prim" }] });
+    if (!ok || !nombre.value.trim()) return;
+    j.nombre = nombre.value.trim();
+    j.grupo = grupo.value.trim().toUpperCase();
+    await Store.guardar("jugadores", j);
+    // Actualiza el nombre guardado en sus partidas
+    for (const p of Store.todos("partidas")) {
+      let cambia = false;
+      for (const lado of ["blancas", "negras"]) if (p[lado].id === j.id) { p[lado].nombre = j.nombre; p[lado].grupo = j.grupo; cambia = true; }
+      if (cambia) await Store.guardar("partidas", p);
+    }
+  }
+
+  async function fusionar(j) {
+    const destino = await Comp.elegirJugador({ titulo: `Fusionar «${j.nombre}» con…`, excluir: [j.id] });
+    if (!destino) return;
+    if (!(await UI.confirmar("Fusionar jugadores", `Las partidas de <b>${esc(Comp.nombreCompleto(j))}</b> pasarán a <b>${esc(Comp.nombreCompleto(destino))}</b> y se borrará la primera ficha. ¿Continuar?`))) return;
+    for (const p of Store.todos("partidas")) {
+      let cambia = false;
+      for (const lado of ["blancas", "negras"]) if (p[lado].id === j.id) { p[lado] = { id: destino.id, nombre: destino.nombre, grupo: destino.grupo || "" }; cambia = true; }
+      if (cambia) await Store.guardar("partidas", p);
+    }
+    await Store.borrar("jugadores", j.id);
+    UI.aviso("Jugadores fusionados");
+  }
+
+  /* ---------- Partidas ---------- */
+  function partidas(cont, repintar) {
+    const ps = Store.todos("partidas").sort((a, b) => (b.inicio || "").localeCompare(a.inicio || ""));
+    cont.append(el("p", { class: "nota" }, "«No puntúa» saca una partida del ranking sin borrarla (por ejemplo, si se jugó de broma)."));
+    if (!ps.length) { cont.append(el("div", { class: "vacio" }, "No hay partidas.")); return; }
+    const t = el("table", { class: "tabla" }, el("tr", {}, ...["Fecha", "Partida", "Resultado", "Ranking", ""].map(h => el("th", {}, h))));
+    ps.forEach(p => {
+      const cuenta = !!Reglas.puntosPartida(p);
+      t.append(el("tr", {},
+        el("td", {}, UI.fecha(p.inicio)),
+        el("td", {}, el("b", {}, `${p.blancas.nombre} – ${p.negras.nombre}`), p.torneoNombre ? el("span", { class: "etiqueta ok" }, p.torneoNombre) : null),
+        el("td", {}, Reglas.textoResultado(p)),
+        el("td", {}, p.estado !== "terminada" || p.importada ? "—" : cuenta ? el("span", { class: "etiqueta ok" }, "puntúa") : el("span", { class: "etiqueta aviso" }, p.anulada ? "anulada" : "no puntúa")),
+        el("td", {}, el("div", { class: "fila" },
+          el("button", { class: "btn peq", onclick: () => App.ir("visor", { id: p.id, volver: "profesor" }) }, "Ver"),
+          p.estado === "terminada" && p.puntua && !p.importada ? el("button", { class: "btn peq", onclick: async () => { p.anulada = !p.anulada; await Store.guardar("partidas", p); repintar(); } }, p.anulada ? "Volver a puntuar" : "No puntúa") : null,
+          el("button", { class: "btn peq borde-peligro", onclick: async () => {
+            if (await UI.confirmar("Borrar partida", `¿Borrar la partida ${esc(p.blancas.nombre)} – ${esc(p.negras.nombre)}? Sus puntos desaparecerán del ranking.`, "Borrar", "Cancelar")) { await Store.borrar("partidas", p.id); repintar(); }
+          } }, "Borrar")))));
+    });
+    cont.append(t);
+  }
+
+  /* ---------- Explicaciones ---------- */
+  function explicaciones(cont, repintar) {
+    const xs = Store.todos("explicaciones").sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
+    if (!xs.length) { cont.append(el("div", { class: "vacio" }, "No hay explicaciones.")); return; }
+    const t = el("table", { class: "tabla" }, el("tr", {}, ...["Título", "Autor", "Fecha", ""].map(h => el("th", {}, h))));
+    xs.forEach(x => t.append(el("tr", {},
+      el("td", {}, el("b", {}, x.titulo)), el("td", {}, x.autor || "—"), el("td", {}, UI.fecha(x.fecha)),
+      el("td", {}, el("div", { class: "fila" },
+        el("button", { class: "btn peq", onclick: () => App.ir("visor", { id: x.id, tipo: "explicacion", volver: "profesor" }) }, "Ver"),
+        el("button", { class: "btn peq borde-peligro", onclick: async () => {
+          if (await UI.confirmar("Borrar explicación", `¿Borrar «${esc(x.titulo)}»?`, "Borrar", "Cancelar")) { await Store.borrar("explicaciones", x.id); repintar(); }
+        } }, "Borrar"))))));
+    cont.append(t);
+  }
+
+  /* ---------- Ranking ---------- */
+  function ranking(cont, repintar) {
+    const aj = Store.ajustes();
+    cont.append(el("div", { class: "seccion" }, el("h2", {}, "Reiniciar el ranking"),
+      el("p", {}, aj.corteRanking ? `El ranking cuenta desde el ${UI.fecha(aj.corteRanking)}.` : "El ranking cuenta todas las partidas desde el principio."),
+      el("p", { class: "nota" }, "Al reiniciar, las partidas anteriores se conservan (se pueden ver), pero dejan de sumar puntos. Antes se descarga una copia del ranking actual."),
+      el("div", { class: "fila" },
+        el("button", { class: "btn peligro", onclick: async () => {
+          if (!(await UI.confirmar("Reiniciar ranking", "Todos los jugadores volverán a 0 puntos. ¿Seguro?", "Reiniciar", "Cancelar"))) return;
+          descargarRanking();
+          await Store.guardarAjustes({ corteRanking: new Date().toISOString() });
+          UI.aviso("Ranking reiniciado"); repintar();
+        } }, "Reiniciar ranking"),
+        aj.corteRanking ? el("button", { class: "btn", onclick: async () => {
+          if (await UI.confirmar("Recuperar ranking", "Se volverán a contar todas las partidas desde el principio. ¿Continuar?")) { await Store.guardarAjustes({ corteRanking: null }); repintar(); }
+        } }, "Deshacer el reinicio") : null,
+        el("button", { class: "btn", onclick: descargarRanking }, "⬇ Descargar ranking (CSV)"))));
+  }
+
+  function descargarRanking() {
+    const filas = Ranking.calcular();
+    const csv = ["Posición;Jugador;Grupo;Puntos;Partidas;Ganadas;Tablas;Perdidas"]
+      .concat(filas.map((f, i) => [i + 1, f.nombre, f.grupo, f.pts, f.pj, f.g, f.e, f.p].join(";"))).join("\n");
+    UI.descargar(`ranking_${new Date().toISOString().slice(0, 10)}.csv`, "\ufeff" + csv, "text/csv");
+  }
+
+  /* ---------- Ajustes ---------- */
+  function ajustes(cont, repintar) {
+    const aj = Store.ajustes();
+    const chips = (opciones, actual, alElegir) => el("div", { class: "chips" }, ...opciones.map(([v, n]) =>
+      el("button", { class: "chip", "aria-pressed": String(v === actual), onclick: async () => { await alElegir(v); repintar(); } }, n)));
+    cont.append(
+      el("div", { class: "seccion" }, el("h2", {}, "Comentarios en las partidas"),
+        el("p", { class: "nota" }, "Si se activan, los alumnos pueden comentar jugadas durante la partida y el profesor puede comentar después en el visor. En el modo explicación los comentarios están siempre disponibles."),
+        chips([[false, "Desactivados"], [true, "Activados"]], aj.comentarios, v => Store.guardarAjustes({ comentarios: v }))),
+      el("div", { class: "seccion" }, el("h2", {}, "Volver al inicio si nadie toca la pantalla"),
+        el("p", { class: "nota" }, "Si hay una partida en juego, se pone en pausa y se guarda."),
+        chips([[0, "Nunca"], [2, "2 min"], [5, "5 min"], [10, "10 min"], [20, "20 min"]], aj.inactividadMin, v => Store.guardarAjustes({ inactividadMin: v }))),
+      el("div", { class: "seccion" }, el("h2", {}, "Aspecto por defecto"),
+        el("div", { class: "fila", style: "justify-content:space-between" }, Comp.resumenAspecto(aj.ultimaConfig),
+          el("button", { class: "btn", onclick: async () => { const c = await Comp.editarAspecto(aj.ultimaConfig); if (c) { await Store.guardarAjustes({ ultimaConfig: c }); repintar(); } } }, "Cambiar"))),
+      el("div", { class: "seccion" }, el("h2", {}, "PIN del profesor"),
+        el("button", { class: "btn", onclick: cambiarPIN }, "Cambiar PIN")));
+  }
+
+  async function cambiarPIN() {
+    const a = el("input", { type: "password", inputmode: "numeric", class: "pin", maxlength: 12 });
+    const b = el("input", { type: "password", inputmode: "numeric", class: "pin", maxlength: 12 });
+    const nuevo = await UI.modal({ titulo: "Cambiar PIN", contenido: el("div", {},
+      el("label", { class: "campo" }, el("span", {}, "PIN nuevo (de 4 a 12 cifras)"), a),
+      el("label", { class: "campo" }, el("span", {}, "Repite el PIN"), b)),
+      botones: [{ texto: "Cancelar", valor: null }, { texto: "Guardar", clase: "prim", valor: () => a.value, antes: () => {
+        if (!/^\d{4,12}$/.test(a.value)) { UI.aviso("El PIN debe tener entre 4 y 12 cifras"); return false; }
+        if (a.value !== b.value) { UI.aviso("Los PIN no coinciden"); return false; }
+      } }] });
+    if (!nuevo) return;
+    await Store.guardarAjustes({ pin: nuevo, pinCambiado: true });
+    UI.aviso("PIN cambiado");
+    App.ir("profesor");
+  }
+
+  /* ---------- Copias de seguridad ---------- */
+  function copias(cont) {
+    const n = c => Store.todos(c).length;
+    cont.append(
+      el("div", { class: "seccion" }, el("h2", {}, "Exportar"),
+        el("p", {}, `Esta pantalla guarda ${n("jugadores")} jugadores, ${n("partidas")} partidas y ${n("explicaciones")} explicaciones.`),
+        el("p", { class: "nota" }, "Los datos solo están en este navegador. Descarga una copia de vez en cuando (por ejemplo, cada semana) y guárdala en un lugar seguro."),
+        el("button", { class: "btn prim", onclick: () => UI.descargar(`ajedrez_copia_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(Store.exportar())) }, "⬇ Descargar copia completa"),
+        " ",
+        el("button", { class: "btn", onclick: () => {
+          const pgn = Store.todos("partidas").filter(p => p.estado === "terminada").sort((a, b) => (a.inicio || "").localeCompare(b.inicio || "")).map(Reglas.pgnDePartida).join("\n");
+          UI.descargar(`partidas_${new Date().toISOString().slice(0, 10)}.pgn`, pgn, "application/x-chess-pgn");
+        } }, "⬇ Todas las partidas en PGN")),
+      el("div", { class: "seccion" }, el("h2", {}, "Importar una copia"),
+        el("p", { class: "nota" }, "«Fusionar» añade lo que no hay y actualiza lo que haya cambiado; sirve para juntar los datos de varias pantallas. «Reemplazar» borra todo lo de esta pantalla y deja solo la copia."),
+        el("div", { class: "fila" },
+          el("button", { class: "btn", onclick: () => importar("fusionar") }, "⬆ Importar y fusionar"),
+          el("button", { class: "btn borde-peligro", onclick: () => importar("reemplazar") }, "⬆ Importar y reemplazar"))));
+  }
+
+  async function importar(modo) {
+    const texto = await UI.leerArchivo(".json,application/json");
+    if (!texto) return;
+    try {
+      const datos = JSON.parse(texto);
+      if (modo === "reemplazar" && !(await UI.confirmar("Reemplazar datos", "Se borrarán todos los datos de esta pantalla y se sustituirán por los de la copia. ¿Seguro?", "Reemplazar", "Cancelar"))) return;
+      const n = await Store.importar(datos, modo);
+      UI.aviso(`Copia importada (${n} registros)`, 4000);
+      App.ir("profesor");
+    } catch (e) {
+      UI.modal({ titulo: "No se pudo importar", contenido: `<p>${esc(e.message)}</p>` });
+    }
+  }
+
+  /* ---------- Torneos ---------- */
+  function torneos(cont) {
+    cont.append(el("div", { class: "vacio" }, "El modo torneo (liguilla y sistema suizo) llegará en la fase 2."));
+  }
+})();

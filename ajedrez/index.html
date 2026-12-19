@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1d4f8c">
+<title>Ajedrez · IES Ana Luisa Benítez</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <!-- Marca del centro: siempre visible en la esquina superior izquierda -->
+  <div id="marca" aria-label="IES Ana Luisa Benítez">
+    <img id="marca-logo" src="img/logo.png" alt="" onerror="this.remove()">
+    <span>IES Ana Luisa Benítez</span>
+  </div>
+  <main id="app"></main>
+
+  <script src="js/vendor/chess.js"></script>
+  <script src="js/catalogo.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/sonido.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/reglas.js"></script>
+  <script src="js/tablero.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/componentes.js"></script>
+  <script src="js/partida.js"></script>
+  <script src="js/visor.js"></script>
+  <script src="js/explicacion.js"></script>
+  <script src="js/ranking.js"></script>
+  <script src="js/guardadas.js"></script>
+  <script src="js/profesor.js"></script>
+  <script>App.arrancar();</script>
+</body>
+</html>
