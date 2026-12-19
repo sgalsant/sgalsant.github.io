@@ -276,7 +276,7 @@
       const contenido = el("div", {},
         el("p", {}, "La partida queda guardada en pausa y se puede retomar desde la pantalla de inicio."),
         tieneClave
-          ? el("p", { class: "nota" }, "🔒 Ya está protegida con contraseña: hará falta para continuarla.")
+          ? el("p", { class: "nota" }, "🔒 Está protegida con contraseña: hará falta para continuarla. Solo el profesor puede quitarla.")
           : el("div", {},
               el("p", { class: "nota" }, "Si queréis que nadie más la continúe, poned una contraseña de 5 cifras (opcional). Si se olvida, el profesor puede quitarla."),
               el("label", { class: "campo" }, el("span", {}, "Contraseña (opcional, 5 cifras)"), campo)));
@@ -660,6 +660,7 @@
   async function pedirParada() {
     if (!S || S.terminada) return;
     if (S.pausada) return intentarContinuar();
+    if (S.reg.clavePausa) { pausar(true, "Partida parada (protegida con contraseña)"); return; }
     const estaba = S.corriendo;
     pararReloj();
     const campo = el("input", { type: "password", inputmode: "numeric", autocomplete: "off", maxlength: 5, class: "pin", placeholder: "•••••" });
@@ -690,7 +691,7 @@
       if (await UI.pedirPIN("Quitar la contraseña de la partida")) { S.reg.clavePausa = null; UI.aviso("Contraseña quitada"); pausar(false); }
       return;
     }
-    if (UI.huella(S.reg.id + ":" + r) === S.reg.clavePausa) { S.reg.clavePausa = null; pausar(false); }
+    if (UI.huella(S.reg.id + ":" + r) === S.reg.clavePausa) pausar(false);   // la contraseña se mantiene durante toda la partida
     else { Sonido.tocar("error"); UI.aviso("Contraseña incorrecta"); }
   }
   function quitarPausa() { if (S.capaPausa) { S.capaPausa.remove(); S.capaPausa = null; } }
