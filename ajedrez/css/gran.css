@@ -415,3 +415,10 @@ body:has(.presentacion) #mostrar-barra { display: none !important; }
   .pres-tablero { width: min(56vw, 27vh); }
   .pres-tablero .tablero-marco { transform: rotate(-2deg); }
 }
+/* Inicio en gran pantalla: que quepan todas las tarjetas (incluida «Dos tableros») sin desplazarse */
+body.gran .inicio .tarjeta { min-height: calc(200 * var(--u)); padding: calc(26 * var(--u)); }
+body.gran .inicio .tarjeta .ico { font-size: calc(68 * var(--u)); }
+body.gran .inicio .tarjeta b { font-size: calc(34 * var(--u)); }
+body.gran .inicio .tarjeta small { font-size: calc(20 * var(--u)); }
+body.gran .portada h2 { font-size: calc(66 * var(--u)); }
+body.gran .contenido { padding-top: calc(22 * var(--u)); }

@@ -35,7 +35,7 @@
       document.body.append(el("button", { id: "mostrar-barra", title: "Mostrar la barra", onclick: () => App.mostrarBarra(true) }, "▾ Menú"));
       // Indicador de modo profesor, junto al nombre del instituto
       document.getElementById("marca").append(el("span", { id: "marca-profesor", hidden: true },
-        el("span", {}, "🔓 Modo profesor"), el("span", { class: "tiempo" }),
+        el("span", {}, "🔓 Modo profesor"), el("span", { class: "sesion-tiempo" }),
         el("button", { onclick: ev => { ev.stopPropagation(); App.cerrarSesion(); UI.aviso("Has salido del modo profesor"); } }, "Salir")));
       window.addEventListener("resize", () => this.aplicarDiseno());
       this.vigilarInactividad();
@@ -159,7 +159,7 @@
         document.body.classList.toggle("sesion-profesor", activo);
         document.documentElement.style.setProperty("--ancho-marca", document.getElementById("marca").offsetWidth + "px");
       }
-      if (activo) ind.querySelector(".tiempo").textContent = Math.ceil(resto / 1000) + " s";
+      if (activo) ind.querySelector(".sesion-tiempo").textContent = Math.ceil(resto / 1000) + " s";
     },
 
     vigilarInactividad() {

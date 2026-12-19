@@ -457,7 +457,7 @@ body.barra-oculta .juego.extremos .extremo:first-child, body.barra-oculta .juego
   background: #f2c14e; color: #1b1b1b; font-size: .72em; font-weight: 800; pointer-events: auto; white-space: nowrap;
   box-shadow: 0 0 0 3px rgba(242, 193, 78, .35); animation: profe-latido 2s ease-in-out infinite; }
 #marca-profesor[hidden] { display: none; }
-#marca-profesor .tiempo { font-variant-numeric: tabular-nums; opacity: .7; min-width: 2.6em; }
+#marca-profesor .sesion-tiempo { font-variant-numeric: tabular-nums; opacity: .7; min-width: 2.6em; }
 #marca-profesor button { border: none; border-radius: 999px; background: #1b1b1b; color: #fff; font-weight: 700; font-size: 1em; padding: 6px 14px; cursor: pointer; min-height: 34px; }
 @keyframes profe-latido { 50% { box-shadow: 0 0 0 7px rgba(242, 193, 78, .15); } }
 body.sesion-profesor #marca { background: linear-gradient(135deg, #1d4f8c, #8a5a00); }
