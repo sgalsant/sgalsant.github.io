@@ -36,7 +36,9 @@
       const salir = ev => { ev.preventDefault(); App.ir("inicio"); };
       setTimeout(() => {
         if (!P) return;
-        cont.addEventListener("pointerdown", salir);
+        // "click" y no "pointerdown": si se cambia de pantalla al apoyar el dedo, el "click" posterior
+        // cae sobre el menú recién montado y abre la casilla que haya debajo (normalmente «Jugar»).
+        cont.addEventListener("click", salir);
         cont.addEventListener("keydown", salir);
         cont.focus();
       }, 350);
