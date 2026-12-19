@@ -15,8 +15,10 @@
         el("div", { class: "esc-llamada" }, "👆 Toca la pantalla para jugar"));
       raiz.append(cont);
       X = { tablero: new Tablero(zonaTablero, { config }), info, temporizadores: [], vivo: true, orden: barajar(HISTORICAS.map((_, i) => i)), n: 0 };
+      // Se sale con un toque (no al desplazarse para leer, que en el móvil no dispara «click») o con el botón
       X.salir = ev => { ev.preventDefault(); ev.stopPropagation(); App.ir("inicio"); };
-      setTimeout(() => X && cont.addEventListener("pointerdown", X.salir), 400);
+      cont.append(el("button", { class: "esc-cerrar", onclick: X.salir }, "✕ Volver al menú"));
+      setTimeout(() => X && cont.addEventListener("click", X.salir), 400);
       siguientePartida();
     },
     desmontar() {
