@@ -22,7 +22,13 @@
       window.addEventListener("resize", () => this.aplicarDiseno());
       this.vigilarInactividad();
       if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-        navigator.serviceWorker.register("sw.js").catch(() => {});
+        const habiaVersion = !!navigator.serviceWorker.controller;
+        navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});
+        // Si llega una versión nueva, se recarga (en el inicio enseguida; en otra pantalla, al volver al inicio)
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (!habiaVersion) return;
+          if (actual && actual.nombre === "inicio") location.reload(); else App.recargarAlVolver = true;
+        });
       }
       this.ir("inicio");
     },
@@ -34,6 +40,7 @@
         if (seguir === false) return;
       }
       if (actual && actual.def.desmontar) actual.def.desmontar();
+      if (nombre === "inicio" && App.recargarAlVolver) { location.reload(); return; }
       const raiz = document.getElementById("app");
       raiz.innerHTML = "";
       const def = pantallas[nombre];

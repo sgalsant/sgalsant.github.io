@@ -18,9 +18,13 @@ const CACHE = "ajedrez-{version}";
 const ARCHIVOS = {json.dumps(["./"] + archivos, indent=0)};
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+/* Primero la red (para tener siempre la última versión); la copia guardada solo se usa sin conexión. */
 self.addEventListener("fetch", e => {{
-  if (e.request.method !== "GET") return;
-  e.respondWith(caches.match(e.request, {{ ignoreSearch: true }}).then(r => r || fetch(e.request).catch(() => caches.match("./index.html"))));
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(fetch(e.request, {{ cache: "no-cache" }}).then(r => {{
+    if (r.ok) {{ const copia = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copia)); }}
+    return r;
+  }}).catch(() => caches.match(e.request, {{ ignoreSearch: true }}).then(r => r || caches.match("./index.html"))));
 }});
 """
 open(os.path.join(raiz, "sw.js"), "w").write(sw)
