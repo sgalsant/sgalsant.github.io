@@ -537,3 +537,19 @@ body.sesion-profesor #marca { background: linear-gradient(135deg, #1d4f8c, #8a5a
 /* ---------- Continuar partida ---------- */
 .lista-pausadas { display: flex; flex-direction: column; gap: 10px; max-width: 1400px; }
 .lista-pausadas .fila-pausada > .btn { min-width: 0; white-space: nowrap; }
+
+/* ---------- Visor en móvil y pantallas estrechas: tablero grande primero, jugadas compactas ---------- */
+@media (orientation: portrait), (max-width: 900px) {
+  .juego.visor { display: flex; flex-direction: column; gap: 10px; }
+  .juego.visor .zona-tablero { width: 100%; max-width: calc(100dvh - var(--barra) - 150px); align-self: center; }
+  .juego.visor .lateral { gap: 8px; }
+  .juego.visor .navegacion { order: 1; }
+  .juego.visor .comentario-paso { order: 2; min-height: 0; font-size: 15px; padding: 8px 12px; }
+  .juego.visor .jugadas { order: 3; min-height: 0; max-height: 18vh; padding: 4px; }
+  .juego.visor .jugadas table { font-size: 14px; }
+  .juego.visor .jugadas td { padding: 3px 6px; }
+  .juego.visor .info-partida { order: 4; padding: 8px 12px; }
+  .juego.visor .info-partida b { font-size: 16px; }
+  .juego.visor .lateral > .fila { order: 5; }
+  .juego.visor .navegacion .btn { min-height: 46px; }
+}

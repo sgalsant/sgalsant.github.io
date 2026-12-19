@@ -158,7 +158,7 @@
     if (pasos.length <= 1) cont.append(el("p", { class: "nota", style: "padding:8px" }, "Todavía no hay jugadas."));
     else cont.append(tabla);
     const act = cont.querySelector(".actual");
-    if (act) act.scrollIntoView({ block: "nearest" });
+    if (act) UI.verEnLista(cont, act);
     else cont.scrollTop = cont.scrollHeight;
   }
 

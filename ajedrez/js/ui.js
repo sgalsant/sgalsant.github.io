@@ -162,5 +162,12 @@
     const a = new Date(ini), b = new Date(fin);
     return a.toDateString() === b.toDateString() ? b.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) : fecha(fin);
   };
-  window.UI = { huella, duracion, finCorto, $, $$, esc, el, modal, confirmar, pedirTexto, pedirPIN, aviso, fecha, reloj, descargar, descargarBlob, leerArchivo, leerArchivoBinario };
+  /* Desplaza solo la lista para que se vea el elemento, sin mover la página (en el móvil la página saltaba). */
+  const verEnLista = (cont, item) => {
+    if (!cont || !item) return;
+    const c = cont.getBoundingClientRect(), r = item.getBoundingClientRect();
+    if (r.top < c.top) cont.scrollTop -= c.top - r.top + 6;
+    else if (r.bottom > c.bottom) cont.scrollTop += r.bottom - c.bottom + 6;
+  };
+  window.UI = { verEnLista, huella, duracion, finCorto, $, $$, esc, el, modal, confirmar, pedirTexto, pedirPIN, aviso, fecha, reloj, descargar, descargarBlob, leerArchivo, leerArchivoBinario };
 })();

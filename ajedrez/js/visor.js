@@ -37,7 +37,7 @@
       cuerpo.remove();
       const zona = el("div", { class: "zona-tablero" });
       const lateral = el("div", { class: "lateral" });
-      pantalla.append(el("div", { class: "juego" }, zona, lateral));
+      pantalla.append(el("div", { class: "juego visor" }, zona, lateral));
       V.tablero = new Tablero(zona, { config: guardada });
 
       // Información
@@ -114,7 +114,7 @@
     V.lista.innerHTML = "";
     V.lista.append(tabla);
     const act = V.lista.querySelector(".actual");
-    if (act) act.scrollIntoView({ block: "nearest" });
+    if (act) UI.verEnLista(V.lista, act);
   }
 
   function alternarAuto() {

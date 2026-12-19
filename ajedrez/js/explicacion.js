@@ -205,7 +205,7 @@
     E.listaEl.innerHTML = "";
     E.listaEl.append(tabla);
     const act = E.listaEl.querySelector(".actual");
-    if (act) act.scrollIntoView({ block: "nearest" });
+    if (act) UI.verEnLista(E.listaEl, act);
     return prom;
   }
 
