@@ -188,31 +188,6 @@
       pantalla.classList.add("pantalla-inicio");
       const enCurso = Store.todos("partidas").filter(p => p.estado === "en_curso" && (!MESA || (p.mesa || null) === MESA)).sort((a, b) => (b.modificado || "").localeCompare(a.modificado || ""));
       const rejilla = el("div", { class: "inicio" });
-      if (enCurso.length) {
-        // Todas las partidas en pausa: se puede retomar o dejar sin terminar cualquiera
-        const MAX = 4;
-        const caja = el("div", { class: "tarjeta reanudar pausadas" },
-          el("div", { class: "cabecera-pausadas" }, el("span", { class: "ico" }, "⏯"),
-            el("b", {}, enCurso.length === 1 ? "Partida en pausa" : `Partidas en pausa (${enCurso.length})`),
-            el("small", {}, "Toca una para retomarla")));
-        enCurso.slice(0, MAX).forEach(p => caja.append(el("div", { class: "fila-pausada" },
-          el("button", { class: "retomar", onclick: () => App.ir("partida", { reanudar: p.id }) },
-            el("span", { class: "nombres" }, (p.clavePausa ? "🔒 " : "") + (p.oficial === false ? "Partida libre" : `${p.blancas.nombre} – ${p.negras.nombre}`)),
-            el("span", { class: "detalle" }, `empezada ${UI.fecha(p.inicio)} · parada a las ${new Date(p.modificado || p.inicio).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}` +
-              ` · ${Math.ceil(p.jugadas.length / 2)} ${Math.ceil(p.jugadas.length / 2) === 1 ? "jugada" : "jugadas"}` + (p.jugadas.length ? ` · última: ${Reglas.sanES(p.jugadas[p.jugadas.length - 1].san)}` : "") +
-              (p.ritmo ? ` · ${UI.reloj(p.relojes.w)} / ${UI.reloj(p.relojes.b)}` : "")),
-            el("span", { class: "btn prim peq" }, "▶ Retomar")),
-          el("button", { class: "btn borde-peligro peq", title: "Dejar sin terminar", onclick: async () => {
-            if (p.clavePausa && !(await UI.pedirPIN("La partida está protegida con contraseña"))) return;
-            if (await UI.confirmar("Dejar sin terminar", "La partida se guardará como «sin terminar» y no puntuará. ¿Continuar?")) {
-              p.estado = "abandonada"; p.fin = new Date().toISOString(); p.causa = "abandonada";
-              await Store.guardar("partidas", p); App.ir("inicio");
-            }
-          } }, "✕"))));
-        if (enCurso.length > MAX) caja.append(el("button", { class: "btn peq ver-todas", onclick: () => App.ir("guardadas", { pestaña: "partidas", estado: "en_curso" }) },
-          `Ver las ${enCurso.length} partidas en pausa`));
-        App.cajaPausadas = caja;
-      } else App.cajaPausadas = null;
       const ofrecer2 = !MESA && App.caben2() && Store.ajustes().dosTableros !== "nunca";
       const tarjeta = (ico, titulo, sub, color, accion, clase = "") =>
         el("button", { class: "tarjeta " + clase, style: `background:${color}`, onclick: accion, disabled: clase.includes("deshabilitada"), "aria-disabled": clase.includes("deshabilitada") ? "true" : null },
@@ -222,6 +197,9 @@
         tarjeta("✎", "Explicación", "Coloca piezas y explica jugadas", "#6a4c9c", () => App.ir("explicacion")),
         tarjeta("📂", "Partidas guardadas", "Ver partidas y explicaciones", "#1d4f8c", () => App.ir("guardadas")),
         tarjeta("🏆", "Ranking", "Clasificación de jugadores", "#b07a00", () => App.ir("ranking")),
+        enCurso.length
+          ? tarjeta("⏯", "Continuar partida", `${enCurso.length} ${enCurso.length === 1 ? "partida" : "partidas"} en pausa`, "#b36a00", () => App.ir("continuar"), "continuar")
+          : tarjeta("⏯", "Continuar partida", "No hay partidas en pausa", "#b36a00", null, "deshabilitada"),
         tarjeta("🏁", "Torneo", "Próximamente", "#b5473a", null, "deshabilitada"),
         tarjeta("🎓", "Tutorial", "Próximamente", "#2a8c8c", null, "deshabilitada"),
         ofrecer2 ? tarjeta("◫", "Dos tableros", "Dos partidas a la vez en esta pantalla", "#0f6e74", async () => {
@@ -245,14 +223,59 @@
           el("div", {}, el("b", {}, semana), el("span", {}, "esta semana")),
           el("div", {}, el("b", {}, Store.todos("jugadores").filter(j => j.activo !== false).length), el("span", {}, "jugadores"))),
         el("button", { class: "btn", onclick: () => App.ir("escaparate") }, "✨ Ver partidas históricas"));
-      // En gran pantalla las partidas en pausa van en el panel lateral para no empujar el menú
-      if (App.cajaPausadas) {
-        if (document.body.classList.contains("gran")) panel.prepend(App.cajaPausadas);
-        else rejilla.prepend(App.cajaPausadas);
-      }
       cuerpo.append(el("div", { class: "inicio-envoltura" }, portada, rejilla, panel),
         el("div", { class: "pie" }, el("button", { onclick: () => App.ir("creditos") }, "Créditos y licencias"), " · ",
           el("button", { onclick: () => { location.href = "presentacion.html"; } }, "Presentación de la aplicación")));
+    }
+  };
+
+  /* ---------- Continuar partida: todas las partidas en pausa ---------- */
+  /* Dar por terminada una partida en pausa. Si está protegida, hace falta su contraseña o la del profesor. */
+  async function dejarSinTerminar(p) {
+    if (p.clavePausa && !App.profesorActivo()) {
+      const campo = el("input", { type: "password", inputmode: "numeric", autocomplete: "off", maxlength: 5, class: "pin", placeholder: "•••••" });
+      const r = await UI.modal({ titulo: "🔒 Partida protegida", contenido: el("div", {},
+        el("p", {}, "Para dar por terminada esta partida hace falta su contraseña o la del profesor."), campo),
+        botones: [{ texto: "Cancelar", valor: null }, { texto: "Soy el profesor", valor: "profesor" },
+          { texto: "Aceptar", clase: "prim", valor: "clave", antes: () => {
+            if (UI.huella(p.id + ":" + campo.value.trim()) === p.clavePausa) return true;
+            Sonido.tocar("error"); UI.aviso("Contraseña incorrecta"); campo.value = ""; campo.focus(); return false;
+          } }] });
+      if (r === null) return false;
+      if (r === "profesor" && !(await UI.pedirPIN("Dar por terminada una partida protegida"))) return false;
+    }
+    if (!(await UI.confirmar("Dejar sin terminar", "La partida se guardará como «sin terminar» y no puntuará. ¿Continuar?"))) return false;
+    p.estado = "abandonada"; p.fin = new Date().toISOString(); p.causa = "abandonada";
+    await Store.guardar("partidas", p);
+    UI.aviso("Partida guardada como «sin terminar»");
+    return true;
+  }
+  App.dejarSinTerminar = dejarSinTerminar;
+
+  pantallas.continuar = {
+    montar(raiz) {
+      const { cuerpo } = App.pantalla(raiz, "Continuar partida");
+      const pintar = () => {
+        cuerpo.innerHTML = "";
+        const enCurso = Store.todos("partidas").filter(p => p.estado === "en_curso" && (!MESA || (p.mesa || null) === MESA))
+          .sort((a, b) => (b.modificado || "").localeCompare(a.modificado || ""));
+        if (!enCurso.length) {
+          cuerpo.append(el("div", { class: "vacio" }, "No hay partidas en pausa."),
+            el("div", { style: "text-align:center" }, el("button", { class: "btn prim", onclick: () => App.ir("nueva") }, "♞ Jugar una partida")));
+          return;
+        }
+        const lista = el("div", { class: "lista-pausadas" });
+        enCurso.forEach(p => lista.append(el("div", { class: "fila-pausada" },
+          el("button", { class: "retomar", onclick: () => App.ir("partida", { reanudar: p.id }) },
+            el("span", { class: "nombres" }, (p.clavePausa ? "🔒 " : "") + (p.oficial === false ? "Partida libre" : `${p.blancas.nombre} – ${p.negras.nombre}`)),
+            el("span", { class: "detalle" }, `empezada ${UI.fecha(p.inicio)} · parada a las ${new Date(p.modificado || p.inicio).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}` +
+              ` · ${Math.ceil(p.jugadas.length / 2)} ${Math.ceil(p.jugadas.length / 2) === 1 ? "jugada" : "jugadas"}` + (p.jugadas.length ? ` · última: ${Reglas.sanES(p.jugadas[p.jugadas.length - 1].san)}` : "") +
+              (p.ritmo ? ` · relojes ${UI.reloj(p.relojes.w)} / ${UI.reloj(p.relojes.b)}` : "")),
+            el("span", { class: "btn prim peq" }, "▶ Continuar")),
+          el("button", { class: "btn borde-peligro peq", title: "Dejar sin terminar", onclick: async () => { if (await dejarSinTerminar(p)) pintar(); } }, "✕ Dejar sin terminar"))));
+        cuerpo.append(el("p", { class: "nota" }, "Toca una partida para continuarla donde se quedó. Las que tienen 🔒 piden su contraseña."), lista);
+      };
+      pintar();
     }
   };
 

@@ -18,6 +18,7 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
   - Sin el profesor, los alumnos no escriben nombres: juegan como «Blancas» y «Negras» (con sorteo opcional de quién lleva cada color). La partida se guarda, pero no cuenta para el ranking.
   - Con el PIN del profesor, se eligen o crean los jugadores y la partida queda validada para el ranking.
 - **Inicio y fin de cada partida** con fecha y hora, visibles en el visor, la lista, el PGN (etiquetas Time, EndDate y EndTime) y las hojas de cálculo.
+- **Continuar partida:** las partidas en pausa ya no aparecen en el menú principal; están en «⏯ Continuar partida», que indica cuántas hay. Una partida protegida solo se puede dar por terminada con su contraseña o con la del profesor.
 - **Contraseña al salir:** al salir de una partida a medias se puede poner una contraseña de 5 cifras (opcional), que hará falta para continuarla. Si la partida ya tenía contraseña, no se vuelve a pedir.
 - **La contraseña se mantiene hasta el final de la partida:** se pide cada vez que se quiere continuar, no se borra al continuar y no se pide otra al parar o salir. Solo el profesor puede quitarla.
 - **Contraseña al parar:** al parar los relojes se puede poner una contraseña de 5 cifras, que hará falta para continuar. El profesor la quita con su PIN («La ha olvidado») o desde Profesor → Partidas.

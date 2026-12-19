@@ -274,7 +274,7 @@
       const tieneClave = !!S.reg.clavePausa;
       const campo = el("input", { type: "password", inputmode: "numeric", autocomplete: "off", maxlength: 5, class: "pin", placeholder: "•••••" });
       const contenido = el("div", {},
-        el("p", {}, "La partida queda guardada en pausa y se puede retomar desde la pantalla de inicio."),
+        el("p", {}, "La partida queda guardada en pausa y se puede continuar más tarde desde «Continuar partida», en el menú de inicio."),
         tieneClave
           ? el("p", { class: "nota" }, "🔒 Está protegida con contraseña: hará falta para continuarla. Solo el profesor puede quitarla.")
           : el("div", {},

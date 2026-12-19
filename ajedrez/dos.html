@@ -58,7 +58,7 @@
     });
   }
   async function volverAUno() {
-    if (!confirm("¿Volver a un solo tablero? Si hay partidas en juego, quedan en pausa y se pueden retomar desde el inicio.")) return;
+    if (!confirm("¿Volver a un solo tablero? Si hay partidas en juego, quedan en pausa y se pueden retomar desde «Continuar partida».")) return;
     await guardarModoUno();
     location.href = "index.html";
   }

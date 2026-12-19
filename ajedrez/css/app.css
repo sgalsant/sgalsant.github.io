@@ -534,3 +534,6 @@ body.sesion-profesor #marca { background: linear-gradient(135deg, #1d4f8c, #8a5a
 }
 /* Pieza marcada más visible (sobre todo en el modo explicación) */
 .t-resalte.seleccion { background: rgba(20, 120, 255, .45); box-shadow: inset 0 0 0 4px rgba(20, 90, 220, .9); }
+/* ---------- Continuar partida ---------- */
+.lista-pausadas { display: flex; flex-direction: column; gap: 10px; max-width: 1400px; }
+.lista-pausadas .fila-pausada > .btn { min-width: 0; white-space: nowrap; }

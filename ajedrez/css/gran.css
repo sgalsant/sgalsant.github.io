@@ -422,3 +422,8 @@ body.gran .inicio .tarjeta b { font-size: calc(34 * var(--u)); }
 body.gran .inicio .tarjeta small { font-size: calc(20 * var(--u)); }
 body.gran .portada h2 { font-size: calc(66 * var(--u)); }
 body.gran .contenido { padding-top: calc(22 * var(--u)); }
+body.gran .lista-pausadas { gap: calc(16 * var(--u)); max-width: none; }
+body.gran .lista-pausadas .retomar { color: #1f2328; background: rgba(255, 255, 255, .95); min-height: calc(100 * var(--u)); border-radius: calc(20 * var(--u)); }
+body.gran .lista-pausadas .nombres { font-size: calc(32 * var(--u)); color: #1f2328; }
+body.gran .lista-pausadas .detalle { font-size: calc(21 * var(--u)); color: #5b616a; }
+body.gran .lista-pausadas .fila-pausada > .btn { min-height: calc(100 * var(--u)); }

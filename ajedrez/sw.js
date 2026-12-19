@@ -1,5 +1,5 @@
 /* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
-const CACHE = "ajedrez-5c48e0fde7";
+const CACHE = "ajedrez-dcfa5582d3";
 const ARCHIVOS = [
 "./",
 "css/app.css",
@@ -14,7 +14,6 @@ const ARCHIVOS = [
 "img/presentacion/06-reloj-led.webp",
 "img/presentacion/07-parar-contrasena.webp",
 "img/presentacion/08-parada.webp",
-"img/presentacion/09-inicio-pausadas.webp",
 "img/presentacion/10-fin-valoracion.webp",
 "img/presentacion/11-explicacion.webp",
 "img/presentacion/12-visor.webp",
@@ -26,6 +25,9 @@ const ARCHIVOS = [
 "img/presentacion/18-escaparate.webp",
 "img/presentacion/19-dos-tableros.webp",
 "img/presentacion/20-movil.webp",
+"img/presentacion/21-salir-protegida.webp",
+"img/presentacion/22-continuar.webp",
+"img/presentacion/23-pedir-contrasena.webp",
 "img/presentacion/qr.svg",
 "index.html",
 "js/app.js",

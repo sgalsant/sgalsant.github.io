@@ -49,6 +49,11 @@
   .cierre h1 { font-size: 110px !important; }
   .cierre .dos { grid-template-columns: 1.4fr .8fr; }
   .centrada { justify-content: center; }
+  .pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; flex: 1; align-items: start; margin-top: 10px; }
+  .paso { display: flex; flex-direction: column; gap: 34px; }
+  .paso .explica { display: grid; grid-template-columns: 64px 1fr; gap: 18px; align-items: start; font-size: 28px; line-height: 1.35; color: var(--suave); }
+  .paso .explica b { color: #fff; }
+  .paso .n { width: 64px; height: 64px; border-radius: 50%; background: var(--oro); color: #1b1b1b; font-weight: 900; font-size: 34px; display: grid; place-items: center; }
   .esquema { display: grid; gap: 34px; justify-items: center; position: relative; }
   .esquema .nodo { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 48px; text-align: center;
     background: rgba(255, 255, 255, .07); border: 2px solid var(--borde); border-radius: 24px; padding: 18px 22px; min-width: 190px; }
@@ -140,7 +145,7 @@
           <li><span class="i">✎</span><div><b>Explicación</b>: el tablero como pizarra.</div></li>
           <li><span class="i">📂</span><div><b>Partidas guardadas</b> para repasarlas.</div></li>
           <li><span class="i">🏆</span><div><b>Ranking</b> del instituto, siempre a la vista.</div></li>
-          <li><span class="i">⏯</span><div>Las <b>partidas en pausa</b> esperan a que alguien las retome.</div></li>
+          <li><span class="i">⏯</span><div><b>Continuar partida</b>: las partidas en pausa esperan a sus jugadores.</div></li>
         </ul>
       </div>
       <div class="pantalla"><img src="img/presentacion/02-inicio.webp" alt="Menú de inicio"></div>
@@ -205,15 +210,36 @@
     </div>
   </section>
 
-  <!-- 9. Guardar y continuar -->
+  <!-- 9. Pausar y continuar más tarde -->
   <section class="diapo">
     <div class="marca">IES Ana Luisa Benítez</div>
     <h2><span class="pre">Guardar y continuar</span>¿Ha sonado el timbre? La partida espera</h2>
-    <div class="pareja" style="flex:1;align-items:center">
-      <div class="pantalla"><img src="img/presentacion/07-parar-contrasena.webp" alt="Parar la partida con contraseña"><div class="pie">Al parar o salir: contraseña opcional de 5 cifras</div></div>
-      <div class="pantalla"><img src="img/presentacion/09-inicio-pausadas.webp" alt="Lista de partidas en pausa"><div class="pie">Varias partidas en pausa: se retoma cualquiera</div></div>
+    <div class="pasos">
+      <div class="paso"><div class="pantalla"><img src="img/presentacion/07-parar-contrasena.webp" alt="Parar la partida y poner una contraseña"></div>
+        <div class="explica"><span class="n">1</span><div><b>Parar o salir.</b> Los relojes se detienen y la partida queda guardada. Se puede poner una <b>contraseña de 5 cifras</b> (opcional).</div></div></div>
+      <div class="paso"><div class="pantalla"><img src="img/presentacion/22-continuar.webp" alt="Página Continuar partida"></div>
+        <div class="explica"><span class="n">2</span><div><b>Otro día, «⏯ Continuar partida».</b> En el menú aparecen todas las partidas en pausa; se elige la que se quiere seguir.</div></div></div>
+      <div class="paso"><div class="pantalla"><img src="img/presentacion/23-pedir-contrasena.webp" alt="Pedir la contraseña para continuar"></div>
+        <div class="explica"><span class="n">3</span><div><b>Si tiene 🔒, se pide la contraseña.</b> La partida sigue exactamente donde se quedó, con el tiempo que le quedaba a cada uno.</div></div></div>
     </div>
-    <p style="color:var(--suave);margin:70px 0 0;text-align:center">Cada jugada se guarda sola. Con contraseña, solo esos dos alumnos pueden continuar; si la olvidan, el profesor la quita.</p>
+  </section>
+
+  <!-- 9b. La contraseña de la partida -->
+  <section class="diapo">
+    <div class="marca">IES Ana Luisa Benítez</div>
+    <div class="dos">
+      <div class="texto">
+        <h2><span class="pre">Partidas protegidas</span>Solo sus jugadores pueden continuarla</h2>
+        <ul class="lista">
+          <li><span class="i">🔒</span><div>Los dos jugadores eligen una <b>contraseña de 5 cifras</b> al parar o al salir de la partida.</div></li>
+          <li><span class="i">🔁</span><div>Se pide <b>cada vez que se quiere continuar</b> y se mantiene hasta que la partida termina.</div></li>
+          <li><span class="i">✋</span><div>Nadie más puede <b>dar por terminada</b> una partida protegida: hace falta su contraseña o la del profesor.</div></li>
+          <li><span class="i">🧑‍🏫</span><div>Si la olvidan, el <b>profesor la quita</b> con su contraseña.</div></li>
+          <li><span class="i">⏯</span><div>Puede haber <b>varias partidas en pausa a la vez</b>, protegidas o no.</div></li>
+        </ul>
+      </div>
+      <div class="pantalla"><img src="img/presentacion/21-salir-protegida.webp" alt="Salir de una partida protegida"></div>
+    </div>
   </section>
 
   <!-- 10. Explicación -->
