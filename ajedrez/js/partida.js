@@ -270,10 +270,28 @@
       if (!S || S.terminada) return true;
       const estabaCorriendo = S.corriendo;
       pararReloj();
-      const ok = await UI.confirmar("Salir de la partida", "La partida queda guardada en pausa y se puede reanudar desde la pantalla de inicio. ¿Salir?", "Salir", "Seguir jugando");
-      if (!ok && estabaCorriendo && !S.pausada) arrancarReloj();
-      if (ok) await guardar();
-      return ok;
+      // Al salir se puede proteger la partida con una contraseña de 5 cifras (si no la tiene ya)
+      const tieneClave = !!S.reg.clavePausa;
+      const campo = el("input", { type: "password", inputmode: "numeric", autocomplete: "off", maxlength: 5, class: "pin", placeholder: "•••••" });
+      const contenido = el("div", {},
+        el("p", {}, "La partida queda guardada en pausa y se puede retomar desde la pantalla de inicio."),
+        tieneClave
+          ? el("p", { class: "nota" }, "🔒 Ya está protegida con contraseña: hará falta para continuarla.")
+          : el("div", {},
+              el("p", { class: "nota" }, "Si queréis que nadie más la continúe, poned una contraseña de 5 cifras (opcional). Si se olvida, el profesor puede quitarla."),
+              el("label", { class: "campo" }, el("span", {}, "Contraseña (opcional, 5 cifras)"), campo)));
+      const ok = await UI.modal({ titulo: "Salir de la partida", contenido, botones: [
+        { texto: "Seguir jugando", valor: false },
+        { texto: "Salir", valor: true, clase: "prim", antes: () => {
+          const v = campo.value.trim();
+          if (!tieneClave && v && !/^\d{5}$/.test(v)) { UI.aviso("La contraseña debe tener exactamente 5 cifras"); return false; }
+        } }] });
+      if (!ok) { if (estabaCorriendo && !S.pausada) arrancarReloj(); return false; }
+      const v = campo.value.trim();
+      if (!tieneClave && v) S.reg.clavePausa = UI.huella(S.reg.id + ":" + v);
+      await guardar();
+      if (!tieneClave && v) UI.aviso("Partida guardada con contraseña");
+      return true;
     },
     desmontar() {
       if (S) { clearInterval(S.intervalo); window.removeEventListener("resize", S.alRedimensionar); S.tablero.destruir(); }
