@@ -24,7 +24,8 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
   - Exporta en PGN e importa archivos PGN.
 - **Modo explicación:**
   - Paleta para colocar y quitar piezas.
-  - Dos modos: con reglas y libre.
+  - Máximo de piezas como en un juego real: por color, 1 rey, 1 dama, 2 torres, 2 alfiles, 2 caballos y 8 peones.
+  - Cualquier pieza se mueve tocándola. Las jugadas válidas se marcan en el tablero. Si un movimiento no es válido, se avisa con el motivo (por ejemplo, «el alfil solo se mueve en diagonal») y se pide confirmación. El aviso se puede desactivar («No volver a avisar» o el interruptor de Herramientas).
   - Flechas y casillas marcadas en cuatro colores.
   - Pasos con comentario, navegación y guardado.
   - Se puede empezar desde cualquier jugada de una partida guardada.

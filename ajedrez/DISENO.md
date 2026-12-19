@@ -70,7 +70,7 @@ Versión del diseño: 19-12-2026. Estado: **fase 1 implementada** (ver README.md
   - Paleta con las 12 piezas y una goma. Se toca la pieza y luego la casilla, o se arrastra.
   - Botones para empezar desde la posición inicial, desde el tablero vacío o desde cualquier jugada de una partida guardada ("Explicar desde aquí").
   - Se elige el bando que mueve y se puede girar el tablero.
-- **Dos modos**, que se pueden cambiar en cualquier momento:
+- **Actualización (19-12-2026):** los dos modos se han unificado. Cualquier pieza se mueve tocándola; si el movimiento no es válido, se avisa con el motivo y se pide confirmación, y el aviso se puede desactivar. La paleta no permite superar las piezas de un juego real (1 rey, 1 dama, 2 torres, 2 alfiles, 2 caballos y 8 peones por color). Diseño original:
   - **Con reglas:** solo se permiten jugadas legales. Antes comprueba que la posición sea válida (un rey por bando, ningún peón en la primera ni en la última fila, el bando que no mueve no está en jaque, etc.).
   - **Libre:** cualquier pieza a cualquier casilla, y se pueden añadir o quitar piezas en mitad de la explicación.
 - **Flechas y casillas marcadas** en varios colores. Se dibujan arrastrando de una casilla a otra con la herramienta Flecha y se borran tocándolas.

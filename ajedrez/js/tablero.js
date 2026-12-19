@@ -406,7 +406,7 @@
 
     seleccionar(sq) {
       const destinos = this.op.destinos(sq);
-      this.seleccion = { sq, destinos: destinos === null ? null : destinos, libre: destinos === null };
+      this.seleccion = { sq, destinos: destinos || [], libre: destinos === null || !!this.op.cualquierDestino };
       this.redibujarResaltes();
     }
     esDestino(sq) {

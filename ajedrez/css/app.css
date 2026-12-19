@@ -449,3 +449,5 @@ body.barra-oculta .juego.extremos .extremo:first-child, body.barra-oculta .juego
 }
 .jugador-sel.anonimo { cursor: default; border-style: solid; border-color: var(--linea); }
 .sello-oficial { border-color: #1f7a3d; box-shadow: 0 0 0 3px rgba(31, 122, 61, .15); }
+.casilla-aviso { display: flex; align-items: center; gap: 10px; font-size: .95em; color: var(--suave); cursor: pointer; margin-top: 6px; }
+.casilla-aviso input { width: 26px; height: 26px; }

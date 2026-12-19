@@ -15,11 +15,58 @@
       pasos: [{ fen, etiqueta: "Posición inicial", tipo: "inicio", comentario: "", flechas: [], marcas: [] }] };
   }
 
-  /* Juego con reglas para la posición actual, o null si la posición no es válida. */
-  function juegoActual() {
-    const fen = pasoActual().fen;
-    if (Reglas.problemasPosicion(mapaDe(fen), turnoDe(fen)).length) return null;
-    try { return new Reglas.Chess(fen); } catch (e) { return null; }
+  /* Juego para comprobar movimientos en la posición actual. Admite posiciones incompletas
+     (por ejemplo, solo una torre para explicar cómo se mueve). */
+  function juegoDe(fen) { try { return new Reglas.Chess(fen, { skipValidation: true }); } catch (e) { return null; } }
+  const juegoActual = () => juegoDe(pasoActual().fen);
+  const hayDosReyes = mapa => Object.values(mapa).includes("wK") && Object.values(mapa).includes("bK");
+
+  /* Máximo de piezas de cada tipo y color, como en un juego de ajedrez. */
+  const MAXIMO = { K: 1, Q: 1, R: 2, B: 2, N: 2, P: 8 };
+  const NOMBRE = { K: "rey", Q: "dama", R: "torre", B: "alfil", N: "caballo", P: "peón" };
+  const PLURAL = { K: "reyes", Q: "damas", R: "torres", B: "alfiles", N: "caballos", P: "peones" };
+  const avisoActivo = () => Store.ajustes().avisoExplicacion !== false;
+
+  /* Si el bando al que le toca no tiene piezas (por ejemplo, para explicar cómo se mueve una sola pieza),
+     el turno no cuenta: se comprueba como si le tocara a la pieza que se mueve. */
+  function fenParaMover(fen, color) {
+    const mapa = mapaDe(fen), turno = turnoDe(fen);
+    if (color === turno || Object.values(mapa).some(c => c[0] === turno)) return fen;
+    const partes = fen.split(" ");
+    partes[1] = color; partes[3] = "-";
+    return partes.join(" ");
+  }
+
+  /* Explica por qué un movimiento no es válido (o null si es válido). */
+  function razonInvalida(fenOriginal, de, a) {
+    const fen = fenParaMover(fenOriginal, mapaDe(fenOriginal)[de][0]);
+    const mapa = mapaDe(fen), cod = mapa[de], turno = turnoDe(fen);
+    const color = cod[0] === "w" ? "blancas" : "negras", tipo = cod[1];
+    if (cod[0] !== turno) return `ahora le toca mover a las ${turno === "w" ? "blancas" : "negras"}`;
+    const destino = mapa[a];
+    if (destino && destino[0] === cod[0]) return "en esa casilla ya hay una pieza de tu color";
+    if (destino && destino[1] === "K") return "el rey no se puede capturar";
+    const g = juegoDe(fen);
+    if (g && g.moves({ square: de, verbose: true }).some(m => m.to === a)) return null;
+    // ¿Sería posible si no importara el jaque? Se prueba quitando el rey propio.
+    if (tipo !== "K") {
+      const sinRey = Object.assign({}, mapa);
+      for (const [s, c] of Object.entries(sinRey)) if (c === cod[0] + "K") delete sinRey[s];
+      const g2 = juegoDe(Reglas.fenDeMapa(sinRey, turno));
+      if (g2 && g2.moves({ square: de, verbose: true }).some(m => m.to === a)) return "tu rey quedaría en jaque";
+    }
+    const dx = Math.abs(a.charCodeAt(0) - de.charCodeAt(0)), dy = Math.abs(+a[1] - +de[1]);
+    const recto = dx === 0 || dy === 0, diagonal = dx === dy;
+    const bloqueado = "hay piezas en medio del camino";
+    switch (tipo) {
+      case "R": return recto ? bloqueado : "la torre solo se mueve en línea recta (horizontal o vertical)";
+      case "B": return diagonal ? bloqueado : "el alfil solo se mueve en diagonal";
+      case "Q": return recto || diagonal ? bloqueado : "la dama se mueve en línea recta o en diagonal";
+      case "N": return "el caballo se mueve en forma de L: dos casillas en una dirección y una hacia un lado";
+      case "K": return dx <= 1 && dy <= 1 ? "el rey quedaría en jaque" : "el rey solo se mueve una casilla (salvo al enrocar, si se puede)";
+      case "P": return "el peón avanza una casilla hacia delante (dos en su primer movimiento) y solo captura en diagonal";
+    }
+    return `ese movimiento no está permitido para ${color}`;
   }
 
   App.pantallas.explicacion = {
@@ -30,9 +77,8 @@
       else if (params.registro) rec = params.registro;
       else rec = nuevaExplicacion(params.fen || Reglas.DEFAULT_POSITION, params.titulo || "");
       const config = Object.assign({}, CONFIG_INICIAL, rec.config || params.config || aj.ultimaConfig);
-      E = { rec, i: rec.pasos.length - 1, modo: "reglas", herramienta: "mover", pieza: "wQ", colorFlecha: "verde", config, sucio: false };
+      E = { rec, i: rec.pasos.length - 1, herramienta: "mover", pieza: "wQ", colorFlecha: "verde", config, sucio: false };
       if (rec.pasos.length === 1 && rec.pasos[0].fen !== Reglas.DEFAULT_POSITION) E.i = 0;
-      if (!juegoActual()) E.modo = "libre";
 
       const { pantalla, cuerpo } = App.pantalla(raiz, "Explicación", { acciones: [
         el("button", { class: "btn peq", onclick: nueva }, "📄 Nueva"),
@@ -47,11 +93,14 @@
       pantalla.append(el("div", { class: "juego" }, zona, E.lateral));
 
       E.tablero = new Tablero(zona, {
-        config, interactivo: true,
-        puedeMover: (sq, cod) => E.herramienta === "mover" && (E.modo === "libre" || cod[0] === turnoDe(pasoActual().fen)),
+        config, interactivo: true, cualquierDestino: true,   // se muestran las jugadas válidas, pero se puede mover a cualquier casilla
+        puedeMover: () => E.herramienta === "mover",
         destinos: sq => {
-          if (E.modo === "libre") return null;
-          const j = juegoActual();
+          const cod = mapaDe(pasoActual().fen)[sq];
+          if (!cod) return [];
+          const fen = fenParaMover(pasoActual().fen, cod[0]);
+          if (cod[0] !== turnoDe(fen)) return [];
+          const j = juegoDe(fen);
           return j ? Reglas.destinos(j, sq) : [];
         },
         alMover: (de, a) => mover(de, a),
@@ -108,8 +157,9 @@
 
   function pintarHerramientas() {
     E.modoEl.innerHTML = "";
-    [["reglas", "Con reglas"], ["libre", "Libre"]].forEach(([m, n]) => E.modoEl.append(
-      el("button", { class: "chip", "aria-pressed": String(E.modo === m), onclick: () => cambiarModo(m) }, n)));
+    E.modoEl.append(el("button", { class: "chip", "aria-pressed": String(avisoActivo()), title: "Avisar antes de hacer un movimiento que no permiten las reglas",
+      onclick: async () => { await Store.guardarAjustes({ avisoExplicacion: !avisoActivo() }); pintarHerramientas(); } },
+      avisoActivo() ? "⚠ Aviso de movimientos no válidos: sí" : "⚠ Aviso de movimientos no válidos: no"));
     E.paleta.innerHTML = "";
     const boton = (herr, pieza, contenido, titulo) => el("button", {
       title: titulo, "aria-pressed": String(E.herramienta === herr && (herr !== "pieza" || E.pieza === pieza)),
@@ -140,7 +190,7 @@
     E.tablero.setFlechas(p.flechas || [], p.marcas || []);
     E.tablero.marcarUltima(p.pista ? p.pista.de : null, p.pista ? p.pista.a : null);
     let jaque = null;
-    if (E.modo === "reglas") { const j = juegoActual(); if (j) jaque = Reglas.reyEnJaque(j); }
+    if (hayDosReyes(mapaDe(p.fen))) { const j = juegoActual(); if (j) jaque = Reglas.reyEnJaque(j); }
     E.tablero.marcarJaque(jaque);
     const prom = E.tablero.ponerPosicion(p.fen, { animar, pista });
     E.turnoEl.textContent = turnoDe(p.fen) === "w" ? "Mueven: blancas" : "Mueven: negras";
@@ -167,7 +217,6 @@
     if (j === de + 1) pista = E.rec.pasos[j].pista || null;
     else if (j === de - 1 && E.rec.pasos[de].pista) pista = { de: E.rec.pasos[de].pista.a, a: E.rec.pasos[de].pista.de };
     E.i = j;
-    if (E.modo === "reglas" && !juegoActual()) { E.modo = "libre"; pintarHerramientas(); }
     mostrarPaso(true, pista);
   }
 
@@ -194,8 +243,9 @@
   /* ---------- Acciones sobre el tablero ---------- */
   async function mover(de, a) {
     const fen = pasoActual().fen;
-    if (E.modo === "reglas") {
-      const j = juegoActual();
+    const razon = razonInvalida(fen, de, a);
+    if (!razon) {
+      const j = juegoDe(fenParaMover(fen, mapaDe(fen)[de][0]));
       if (!j) { E.tablero.recolocar(); return; }
       const pieza = j.get(de);
       let promocion;
@@ -209,11 +259,21 @@
       const etiqueta = (m.color === "w" ? `${num}. ` : `${num}… `) + Reglas.sanES(m.san);
       if (!(await anadirPaso({ fen: j.fen(), etiqueta, tipo: "jugada", legal: true, san: m.san, pista: { de: m.from, a: m.to, promocion: m.promotion || null } }))) return;
       await mostrarPaso(true, { de: m.from, a: m.to });
-      if (j.isCheckmate()) E.tablero.efectoMate(Reglas.casillaRey(j, j.turn()), { ocultarTras: 2500 });
-      else if (j.inCheck()) Sonido.tocar("jaque");
+      if (hayDosReyes(mapaDe(j.fen())) && j.isCheckmate()) E.tablero.efectoMate(Reglas.casillaRey(j, j.turn()), { ocultarTras: 2500 });
+      else if (hayDosReyes(mapaDe(j.fen())) && j.inCheck()) Sonido.tocar("jaque");
       return;
     }
-    // Modo libre
+    // Movimiento no válido: se avisa y se pide confirmación (salvo que se haya desactivado el aviso)
+    if (avisoActivo()) {
+      const noAvisar = el("input", { type: "checkbox" });
+      const ok = await UI.modal({ titulo: "Movimiento no válido", contenido: el("div", {},
+        el("p", {}, `Según las reglas del ajedrez este movimiento no es válido: ${razon}.`),
+        el("p", {}, "¿Quieres hacerlo igualmente para la explicación?"),
+        el("label", { class: "casilla-aviso" }, noAvisar, " No volver a avisar")),
+        botones: [{ texto: "Cancelar", valor: false }, { texto: "Mover igualmente", valor: true, clase: "prim" }] });
+      if (noAvisar.checked) { await Store.guardarAjustes({ avisoExplicacion: false }); pintarHerramientas(); }
+      if (!ok) { E.tablero.recolocar(); return; }
+    }
     const mapa = mapaDe(fen);
     const codigo = mapa[de];
     const capturada = mapa[a];
@@ -221,13 +281,6 @@
     delete mapa[de];
     const turno = codigo[0] === "w" ? "b" : "w";
     const etiqueta = `${SIMBOLO[codigo]} ${de}${capturada ? "×" : "→"}${a}`;
-    if (preparando()) {
-      // Mientras se prepara la posición, mover piezas modifica la posición de partida
-      E.rec.pasos[0].fen = Reglas.fenDeMapa(mapa, turnoDe(fen));
-      E.sucio = true;
-      mostrarPaso(true, { de, a });
-      return;
-    }
     if (!(await anadirPaso({ fen: Reglas.fenDeMapa(mapa, turno), etiqueta, tipo: "libre", legal: false, pista: { de, a } }))) return;
     mostrarPaso(true, { de, a });
   }
@@ -247,18 +300,25 @@
       if (E.pieza[1] === "K") {
         // Solo un rey de cada color: si ya hay uno, se traslada
         for (const [s, c] of Object.entries(mapa)) if (c === E.pieza) delete mapa[s];
+      } else {
+        // No más piezas de las que tiene un juego de ajedrez (la que se sustituye en esa casilla no cuenta)
+        const hay = Object.entries(mapa).filter(([s, c]) => c === E.pieza && s !== sq).length;
+        const max = MAXIMO[E.pieza[1]];
+        if (hay >= max) {
+          Sonido.tocar("error");
+          const fem = E.pieza[1] === "Q" || E.pieza[1] === "R";
+          const col = (E.pieza[0] === "w" ? "blanc" : "negr") + (max === 1 ? (fem ? "a" : "o") : (fem ? "as" : "os"));
+          UI.aviso(max === 1
+            ? `Ya está la ${NOMBRE[E.pieza[1]]} ${col}: un juego de ajedrez solo tiene una`
+            : `Ya hay ${max} ${PLURAL[E.pieza[1]]} ${col}: es el máximo de un juego de ajedrez`, 3500);
+          return true;
+        }
       }
       etiqueta = `+ ${SIMBOLO[E.pieza]} ${sq}`;
       mapa[sq] = E.pieza;
     }
     const nuevoFen = Reglas.fenDeMapa(mapa, turnoDe(fen));
-    const despues = () => {
-      if (E.modo === "reglas" && !juegoActual()) {
-        E.modo = "libre"; pintarHerramientas();
-        UI.aviso("La posición no se puede jugar con reglas: se pasa al modo libre");
-      }
-      mostrarPaso(true);
-    };
+    const despues = () => mostrarPaso(true);
     if (preparando()) { E.rec.pasos[0].fen = nuevoFen; E.sucio = true; despues(); return true; }
     anadirPaso({ fen: nuevoFen, etiqueta, tipo: E.herramienta === "borrar" ? "quitar" : "poner", legal: false }).then(ok => ok && despues());
     return true;
@@ -281,22 +341,6 @@
   }
 
   /* ---------- Botones ---------- */
-  async function cambiarModo(m) {
-    if (m === E.modo) return;
-    if (m === "reglas") {
-      const fen = pasoActual().fen;
-      const problemas = Reglas.problemasPosicion(mapaDe(fen), turnoDe(fen));
-      if (problemas.length) {
-        await UI.modal({ titulo: "No se puede jugar con reglas", contenido: "<p>Para usar el modo con reglas, corrige esto:</p><ul>" + problemas.map(p => `<li>${esc(p)}</li>`).join("") + "</ul>" });
-        return;
-      }
-    }
-    E.modo = m;
-    E.herramienta = "mover";
-    aplicarHerramienta();
-    mostrarPaso(false);
-  }
-
   async function cambiarBase(fen, texto) {
     if (E.rec.pasos.length > 1) {
       const ok = await UI.confirmar(texto, "Se empezará una explicación nueva desde esta posición y se borrarán los pasos actuales. ¿Continuar?", "Sí", "Cancelar");
@@ -305,7 +349,6 @@
     E.rec.pasos = [{ fen, etiqueta: "Posición inicial", tipo: "inicio", comentario: E.rec.pasos[0].comentario || "", flechas: [], marcas: [] }];
     E.i = 0;
     E.sucio = true;
-    E.modo = fen === VACIO ? "libre" : E.modo;
     if (fen === VACIO) { E.herramienta = "pieza"; UI.aviso("Elige una pieza de la paleta y toca una casilla para colocarla"); }
     pintarHerramientas();
     E.tablero.op.herramienta = "mover";
@@ -319,7 +362,6 @@
     partes[3] = "-";
     p.fen = partes.join(" ");
     E.sucio = true;
-    if (E.modo === "reglas" && !juegoActual()) { E.modo = "libre"; pintarHerramientas(); UI.aviso("Con ese turno la posición no es válida: se pasa al modo libre"); }
     mostrarPaso(false);
   }
 
