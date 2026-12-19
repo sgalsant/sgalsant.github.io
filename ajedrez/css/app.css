@@ -286,7 +286,7 @@ input.pin { font-size: 32px; letter-spacing: 10px; text-align: center; }
   .juego.enfrentado.vertical .zona-tablero { width: min(calc(100vw - 16px), calc(100dvh - var(--barra) - 250px)); }
 }
 @media (max-width: 480px) {
-  #marca span { max-width: 120px; white-space: normal; line-height: 1.1; }
+  .marca-nombre { max-width: 7.5em; white-space: normal; line-height: 1.05; }
   .inicio { grid-template-columns: 1fr 1fr; }
   .inicio .tarjeta { min-height: 104px; padding: 12px; }
   .inicio .tarjeta small { display: none; }
@@ -464,3 +464,26 @@ body.sesion-profesor #marca { background: linear-gradient(135deg, #1d4f8c, #8a5a
 @media (max-width: 760px) { #marca-profesor > span:first-child { display: none; } #marca-profesor { margin-left: 2px; } }
 @media (prefers-reduced-motion: reduce) { #marca-profesor { animation: none; } }
 .aviso-fabrica { border-color: var(--aviso); background: #fff7ea; color: #1f2328; }
+
+/* ---------- Nombre del instituto: tamaño proporcional a la pantalla para no tapar nada ---------- */
+#marca { font-size: clamp(12px, 1.3vw, 19px); gap: clamp(6px, .6vw, 10px); padding: 6px clamp(10px, 1vw, 18px) 6px clamp(8px, .8vw, 14px); }
+#marca img { height: calc(var(--marca-h) - 16px); }
+.marca-nombre { white-space: nowrap; }
+@media (max-width: 760px), (max-height: 560px) {
+  #marca { font-size: clamp(10px, 2.6vw, 14px); padding: 3px 9px 3px 7px; gap: 5px; }
+  #marca img { height: calc(var(--marca-h) - 12px); }
+}
+@media (max-width: 520px) {
+  :root { --marca-h: 44px; }
+  .marca-nombre { white-space: normal; max-width: 7.2em; line-height: 1.05; }
+  #marca { font-size: clamp(10px, 3vw, 13px); }
+}
+@media (max-width: 360px) { #marca { font-size: 10px; } }
+.barra .boton-completa { flex: none; }
+@media (orientation: portrait), (max-width: 900px) {
+  .zona-tablero { width: min(100%, calc(100dvh - var(--barra) - 210px)); }
+}
+@media (max-width: 1100px) and (min-width: 761px) {
+  .jugador .reloj { font-size: 36px; min-width: 130px; padding: 2px 12px; }
+  .jugador .nombre { font-size: 20px; }
+}

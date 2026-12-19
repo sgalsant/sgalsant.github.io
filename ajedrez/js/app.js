@@ -26,6 +26,13 @@
         el("button", { onclick: ev => { ev.stopPropagation(); App.cerrarSesion(); UI.aviso("Has salido del modo profesor"); } }, "Salir")));
       window.addEventListener("resize", () => this.aplicarDiseno());
       this.vigilarInactividad();
+      // Pantalla completa automática: al primer toque (los navegadores exigen un gesto de la persona)
+      window.addEventListener("pointerdown", () => {
+        if (App.puedeCompleta() && !App.enCompleta() && !App.completaApagada && Store.ajustes().pantallaCompleta !== false) App.entrarCompleta();
+      }, true);
+      const alCambiar = () => document.querySelectorAll(".boton-completa").forEach(b => (b.textContent = App.enCompleta() ? "🗗" : "⛶"));
+      document.addEventListener("fullscreenchange", alCambiar);
+      document.addEventListener("webkitfullscreenchange", alCambiar);
       if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
         const habiaVersion = !!navigator.serviceWorker.controller;
         navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});
@@ -60,11 +67,29 @@
         volver ? el("button", { class: "btn peq", onclick: () => App.ir(volver) }, "← Volver") : null,
         el("h1", {}, titulo),
         el("div", { class: "acciones" }, acciones),
+        App.puedeCompleta() ? el("button", { class: "btn peq boton-completa", title: "Pantalla completa (sin la barra del navegador)", onclick: () => App.alternarCompleta() }, App.enCompleta() ? "🗗" : "⛶") : null,
         el("button", { class: "btn peq ocultar-barra", title: "Ocultar la barra (el nombre del instituto sigue visible)", onclick: () => App.mostrarBarra(false) }, "▴"));
       const cuerpo = el("div", { class: "contenido" });
       const p = el("div", { class: "pantalla" }, barra, cuerpo);
       raiz.append(p);
       return { pantalla: p, barra, cuerpo };
+    },
+
+    /* ---------- Pantalla completa (solo se ve la aplicación, sin la barra del navegador) ---------- */
+    puedeCompleta: () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled),
+    enCompleta: () => !!(document.fullscreenElement || document.webkitFullscreenElement),
+    entrarCompleta() {
+      const d = document.documentElement;
+      try {
+        const r = d.requestFullscreen ? d.requestFullscreen({ navigationUI: "hide" }) : d.webkitRequestFullscreen && d.webkitRequestFullscreen();
+        if (r && r.catch) r.catch(() => {});
+      } catch (e) {}
+    },
+    alternarCompleta() {
+      if (App.enCompleta()) {
+        App.completaApagada = true;   // no se vuelve a activar sola hasta recargar
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else { App.completaApagada = false; App.entrarCompleta(); }
     },
 
     /* Oculta o muestra la barra superior. La marca del instituto siempre queda a la vista. */
