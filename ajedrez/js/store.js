@@ -5,8 +5,8 @@
  */
 (function () {
   const NOMBRE_BD = "ajedrez-ies";
-  const VERSION_BD = 1;
-  const COLECCIONES = ["jugadores", "partidas", "explicaciones", "torneos", "ajustes"];
+  const VERSION_BD = 2;
+  const COLECCIONES = ["jugadores", "partidas", "explicaciones", "torneos", "valoraciones", "ajustes"];
   let bd = null;
   const cache = {};
   COLECCIONES.forEach(c => (cache[c] = new Map()));

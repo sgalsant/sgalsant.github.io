@@ -116,13 +116,14 @@
           } }, "Dejar sin terminar")));
       }
       const tarjeta = (ico, titulo, sub, color, accion, clase = "") =>
-        el("button", { class: "tarjeta " + clase, style: `background:${color}`, onclick: accion },
+        el("button", { class: "tarjeta " + clase, style: `background:${color}`, onclick: accion, disabled: clase.includes("deshabilitada"), "aria-disabled": clase.includes("deshabilitada") ? "true" : null },
           el("span", { class: "ico" }, ico), el("div", {}, el("b", {}, titulo), el("small", {}, sub)));
       rejilla.append(
-        tarjeta("♞", "Jugar", "Partida entre dos jugadores", "#1f7a3d", () => App.ir("nueva")),
+        tarjeta("♞", "Jugar", "Partida entre dos jugadores", "#1f7a3d", () => App.ir("nueva"), "principal"),
         tarjeta("✎", "Explicación", "Coloca piezas y explica jugadas", "#6a4c9c", () => App.ir("explicacion")),
         tarjeta("📂", "Partidas guardadas", "Ver partidas y explicaciones", "#1d4f8c", () => App.ir("guardadas")),
         tarjeta("🏆", "Ranking", "Clasificación de jugadores", "#b07a00", () => App.ir("ranking")),
+        tarjeta("🏁", "Torneo", "Próximamente", "#b5473a", null, "deshabilitada"),
         tarjeta("🎓", "Tutorial", "Próximamente", "#2a8c8c", null, "deshabilitada"),
         tarjeta("🔒", "Profesor", "Gestión y ajustes (PIN)", "#555b63", async () => { if (await UI.pedirPIN()) App.ir("profesor"); })
       );

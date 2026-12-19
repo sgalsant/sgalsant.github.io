@@ -54,6 +54,9 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
   - Se puede cambiar a «el reloj cambia solo».
   - «Parar relojes» detiene los dos y deja el tablero a la vista; «Continuar» los reanuda.
 
+- **Valoración de la experiencia:** al terminar cada partida, cada jugador puede dar de 1 a 5 estrellas. En el modo profesor, «Valoraciones» muestra la media y el reparto; también van en la descarga completa.
+- **Menú:** Torneo y Tutorial ya aparecen, desactivados, hasta que estén listos.
+
 Pendiente: modo torneo (fase 2) y tutorial (fase 3).
 
 ## Puesta en marcha

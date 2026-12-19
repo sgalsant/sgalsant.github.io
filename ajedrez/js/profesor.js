@@ -12,12 +12,12 @@
       const tabs = el("div", { class: "chips", style: "margin-bottom:16px" });
       const cont = el("div");
       cuerpo.append(tabs, cont);
-      const SECCIONES = [["jugadores", "👥 Jugadores"], ["partidas", "♟ Partidas"], ["explicaciones", "✎ Explicaciones"], ["ranking", "🏆 Ranking"], ["ajustes", "⚙ Ajustes"], ["copias", "💾 Copias de seguridad"], ["torneos", "🏁 Torneos"]];
+      const SECCIONES = [["jugadores", "👥 Jugadores"], ["partidas", "♟ Partidas"], ["explicaciones", "✎ Explicaciones"], ["ranking", "🏆 Ranking"], ["ajustes", "⚙ Ajustes"], ["valoraciones", "⭐ Valoraciones"], ["copias", "💾 Copias de seguridad"], ["torneos", "🏁 Torneos"]];
       const pintar = () => {
         tabs.innerHTML = "";
         SECCIONES.forEach(([id, n]) => tabs.append(el("button", { class: "chip", "aria-pressed": String(seccion === id), onclick: () => { seccion = id; pintar(); } }, n)));
         cont.innerHTML = "";
-        ({ jugadores, partidas, explicaciones, ranking, ajustes, copias, torneos })[seccion](cont, pintar);
+        ({ jugadores, partidas, explicaciones, ranking, ajustes, valoraciones, copias, torneos })[seccion](cont, pintar);
       };
       pintar();
     }
@@ -112,6 +112,35 @@
         } }, "Borrar"))))));
     cont.append(t);
   }
+
+  /* ---------- Valoraciones de la experiencia ---------- */
+  function valoraciones(cont, repintar) {
+    const vs = Store.todos("valoraciones").sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
+    if (!vs.length) { cont.append(el("div", { class: "vacio" }, "Todavía no hay valoraciones. Se piden al terminar cada partida.")); return; }
+    const media = vs.reduce((s, v) => s + v.estrellas, 0) / vs.length;
+    const cuenta = [1, 2, 3, 4, 5].map(n => vs.filter(v => v.estrellas === n).length);
+    const max = Math.max(...cuenta);
+    const estrellasTxt = n => "★".repeat(n) + "☆".repeat(5 - n);
+    cont.append(
+      el("div", { class: "seccion resumen-valoraciones" },
+        el("div", { class: "media" }, el("b", {}, media.toFixed(1).replace(".", ",")), el("span", { class: "estrellas-txt" }, estrellasTxt(Math.round(media))),
+          el("span", { class: "nota" }, `${vs.length} ${vs.length > 1 ? "valoraciones" : "valoración"}`)),
+        el("div", { class: "barras" }, ...[5, 4, 3, 2, 1].map(n => el("div", { class: "barra-v" },
+          el("span", {}, n + " ★"), el("div", { class: "pista" }, el("div", { style: `width:${max ? (cuenta[n - 1] / max) * 100 : 0}%` })), el("span", { class: "n" }, cuenta[n - 1]))))),
+      el("div", { class: "fila", style: "margin-bottom:12px" },
+        el("button", { class: "btn", onclick: () => UI.descargar(`valoraciones_${hoy()}.csv`, csvValoraciones(), "text/csv") }, "⬇ Descargar (CSV)"),
+        el("button", { class: "btn borde-peligro", onclick: async () => {
+          if (!(await UI.confirmar("Borrar valoraciones", "¿Borrar todas las valoraciones de esta pantalla?", "Borrar", "Cancelar"))) return;
+          for (const v of vs) await Store.borrar("valoraciones", v.id);
+          repintar();
+        } }, "Borrar todas")));
+    const t = el("table", { class: "tabla" }, el("tr", {}, ...["Fecha", "Jugador", "Grupo", "Valoración"].map(h => el("th", {}, h))));
+    vs.slice(0, 200).forEach(v => t.append(el("tr", {}, el("td", {}, UI.fecha(v.fecha)), el("td", {}, v.nombre), el("td", {}, v.grupo || "—"),
+      el("td", { class: "estrellas-txt" }, estrellasTxt(v.estrellas)))));
+    cont.append(t);
+  }
+  const csvValoraciones = () => csv([["Fecha", "Jugador", "Grupo", "Estrellas", "Pantalla"]]
+    .concat(Store.todos("valoraciones").sort((a, b) => (a.fecha || "").localeCompare(b.fecha || "")).map(v => [UI.fecha(v.fecha), v.nombre, v.grupo, v.estrellas, v.pantalla])));
 
   /* ---------- Ranking ---------- */
   function ranking(cont, repintar) {
@@ -211,6 +240,7 @@
         `jugadores.csv        Jugadores registrados.`,
         `torneos.csv          Torneos y sus partidas.`,
         `explicaciones.json   Explicaciones guardadas.`,
+        `valoraciones.csv     Valoraciones de la experiencia (1 a 5 estrellas) al terminar cada partida.`,
         ``,
         `Para reunir los datos de varias pantallas, importa en una sola todas las copias con «Importar y fusionar»:`,
         `el ranking resultante incluye las partidas de todas ellas.`
@@ -229,7 +259,8 @@
       { nombre: "torneos.csv", texto: csv([["Torneo", "Sistema", "Fecha", "Jugadores", "Rondas", "Partidas"]]
         .concat(torneos.map(t => [t.nombre, t.sistema, UI.fecha(t.creado), (t.jugadores || []).length, (t.emparejamientos || []).length,
           partidas.filter(p => p.torneoId === t.id).length]))) },
-      { nombre: "explicaciones.json", texto: JSON.stringify(Store.todos("explicaciones"), null, 1) }
+      { nombre: "explicaciones.json", texto: JSON.stringify(Store.todos("explicaciones"), null, 1) },
+      { nombre: "valoraciones.csv", texto: csvValoraciones() }
     ];
     return { blob: Zip.crear(archivos), nombre: `ajedrez_${nombreSeguro(pantalla) || "pantalla"}_${hoy()}.zip` };
   }
@@ -241,7 +272,7 @@
     nombre.onchange = () => Store.guardarAjustes({ nombrePantalla: nombre.value.trim() });
     cont.append(
       el("div", { class: "seccion" }, el("h2", {}, "Descargar toda la información"),
-        el("p", {}, `Esta pantalla guarda ${n("jugadores")} jugadores, ${n("partidas")} partidas, ${n("torneos")} torneos y ${n("explicaciones")} explicaciones.`),
+        el("p", {}, `Esta pantalla guarda ${n("jugadores")} jugadores, ${n("partidas")} partidas, ${n("torneos")} torneos, ${n("explicaciones")} explicaciones y ${n("valoraciones")} valoraciones.`),
         el("label", { class: "campo", style: "max-width:520px" }, el("span", {}, "Nombre de esta pantalla (aparece en los archivos descargados)"), nombre),
         el("p", { class: "nota" }, "Se descarga un archivo ZIP con: la copia completa (para importarla en otra pantalla), todas las partidas en PGN y hojas de cálculo con el ranking, las partidas, los jugadores y los torneos."),
         el("div", { class: "fila" },

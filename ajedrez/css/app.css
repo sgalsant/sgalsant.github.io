@@ -412,3 +412,38 @@ body.barra-oculta .juego.extremos .extremo:first-child, body.barra-oculta .juego
 .t-borde.izq { left: 0; } .t-borde.der { right: 0; }
 .tablero-marco.derechas .t-borde span { transform: rotate(var(--contra)); }
 .t-coord { display: none; }
+
+/* ---------- Menú de inicio: «Jugar» como tarjeta principal; Torneo y Tutorial desactivados ---------- */
+.inicio { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.inicio .tarjeta.principal { grid-row: span 2; }
+.inicio .tarjeta.principal .ico { font-size: 1.8em; }
+.inicio .tarjeta.deshabilitada { opacity: .45; filter: grayscale(.6); pointer-events: none; cursor: default; }
+@media (max-width: 1100px) { .inicio { grid-template-columns: repeat(3, minmax(0, 1fr)); } .inicio .tarjeta.principal { grid-row: auto; } }
+@media (max-width: 760px), (max-height: 560px) { .inicio { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } }
+@media (max-width: 480px) { .inicio { grid-template-columns: 1fr 1fr; } .inicio .tarjeta.principal { grid-column: span 2; } }
+
+/* ---------- Valoración al terminar la partida ---------- */
+.valoracion { margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: #fff8e6; border: 1px solid #f0dfae; }
+.valoracion h3 { margin: 0 0 4px; font-size: 21px; }
+.valoracion .nota { margin: 0 0 8px; }
+.fila-valoracion { display: grid; grid-template-columns: minmax(120px, 1fr) auto 90px; align-items: center; gap: 12px; padding: 6px 0; }
+.fila-valoracion b { font-size: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.estrellas { display: flex; gap: 4px; }
+.estrella { width: 54px; height: 54px; border: none; background: none; cursor: pointer; font-size: 44px; line-height: 1; color: #d6cdb4; padding: 0;
+  transition: transform .12s, color .12s; }
+.estrella.llena { color: #f2b01e; text-shadow: 0 2px 6px rgba(242, 176, 30, .45); }
+.estrella:active { transform: scale(1.25); }
+.gracias { color: #1f7a3d; font-weight: 800; }
+.resumen-valoraciones { display: flex; gap: 40px; align-items: center; flex-wrap: wrap; }
+.resumen-valoraciones .media { display: flex; flex-direction: column; align-items: center; min-width: 180px; }
+.resumen-valoraciones .media b { font-size: 64px; line-height: 1; }
+.estrellas-txt { color: #f2b01e; letter-spacing: 2px; font-size: 1.15em; }
+.barras { flex: 1; min-width: 280px; display: flex; flex-direction: column; gap: 6px; }
+.barra-v { display: grid; grid-template-columns: 48px 1fr 40px; align-items: center; gap: 10px; }
+.barra-v .pista { height: 14px; border-radius: 99px; background: rgba(0, 0, 0, .08); overflow: hidden; }
+.barra-v .pista div { height: 100%; background: #f2b01e; border-radius: 99px; }
+.barra-v .n { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .fila-valoracion { grid-template-columns: 1fr; gap: 2px; }
+  .estrella { width: 46px; height: 46px; font-size: 38px; }
+}

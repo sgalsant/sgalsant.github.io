@@ -264,3 +264,21 @@ body.gran .tablero, .escaparate .tablero { box-shadow: 0 0 0 .35cqw #2a190b; }
 body.gran .tablero-marco { box-shadow: 0 calc(30 * var(--u)) calc(80 * var(--u)) rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .14); }
 .escaparate .tablero-marco { box-shadow: 0 calc(40 * var(--u)) calc(110 * var(--u)) rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .14); }
 body.gran .zona-tablero, body.gran .juego.reloj-led.extremos.horizontal .zona-tablero { padding: 0; }
+
+/* Menú y valoración en gran pantalla */
+body.gran .inicio { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+body.gran .inicio .tarjeta.principal { grid-row: span 2; }
+body.gran .inicio .tarjeta.principal .ico { font-size: calc(170 * var(--u)); }
+body.gran .inicio .tarjeta.principal b { font-size: calc(64 * var(--u)); }
+body.gran .inicio .tarjeta { min-height: calc(240 * var(--u)); }
+body.gran .inicio .tarjeta b { font-size: calc(38 * var(--u)); }
+body.gran .inicio .tarjeta .ico { font-size: calc(80 * var(--u)); }
+body.gran .valoracion { margin-top: calc(22 * var(--u)); padding: calc(20 * var(--u)) calc(24 * var(--u)); border-radius: calc(20 * var(--u)); }
+body.gran .valoracion h3 { font-size: calc(32 * var(--u)); }
+body.gran .fila-valoracion { grid-template-columns: minmax(calc(200 * var(--u)), 1fr) auto calc(150 * var(--u)); gap: calc(18 * var(--u)); padding: calc(8 * var(--u)) 0; }
+body.gran .fila-valoracion b { font-size: calc(32 * var(--u)); }
+body.gran .estrella { width: calc(84 * var(--u)); height: calc(84 * var(--u)); font-size: calc(72 * var(--u)); }
+body.gran .gracias { font-size: calc(26 * var(--u)); }
+body.gran .barra-v .pista { background: rgba(255, 255, 255, .12); }
+body.gran .modal .etiqueta.aviso { background: #fde9c8; color: #8a4d00; font-size: calc(22 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)); }
+body.gran .modal .etiqueta { background: #eee; color: #5b616a; }

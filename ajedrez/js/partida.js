@@ -616,6 +616,30 @@
     mostrarResultado(reg);
   }
 
+  /* Valoración de la experiencia (1 a 5 estrellas), una por jugador. Se guarda al tocar las estrellas. */
+  function valoracion(reg) {
+    const caja = el("div", { class: "valoracion" }, el("h3", {}, "¿Qué os ha parecido jugar aquí?"),
+      el("p", { class: "nota" }, "Cada jugador puede valorar la experiencia de 1 a 5 estrellas (es opcional)."));
+    for (const [color, info] of [["w", reg.blancas], ["b", reg.negras]]) {
+      const id = `${reg.id}-${color}`;
+      const previa = Store.obtener("valoraciones", id);
+      let valor = previa ? previa.estrellas : 0;
+      const gracias = el("span", { class: "gracias" }, valor ? "¡Gracias!" : "");
+      const estrellas = el("div", { class: "estrellas", role: "radiogroup", "aria-label": `Valoración de ${info.nombre}` });
+      const pintar = () => [...estrellas.children].forEach((b, i) => { b.classList.toggle("llena", i < valor); b.setAttribute("aria-checked", String(i + 1 === valor)); });
+      for (let n = 1; n <= 5; n++) estrellas.append(el("button", { class: "estrella", role: "radio", "aria-label": `${n} estrella${n > 1 ? "s" : ""}`, onclick: async () => {
+        valor = n; pintar();
+        await Store.guardar("valoraciones", { id, partidaId: reg.id, color, jugadorId: info.id || null, nombre: info.nombre, grupo: info.grupo || "",
+          estrellas: n, fecha: new Date().toISOString(), pantalla: Store.ajustes().nombrePantalla || "" });
+        Sonido.tocar("poner");
+        gracias.textContent = "¡Gracias!";
+      } }, "★"));
+      pintar();
+      caja.append(el("div", { class: "fila-valoracion" }, el("b", {}, info.nombre), estrellas, gracias));
+    }
+    return caja;
+  }
+
   async function mostrarResultado(reg) {
     const pts = Reglas.puntosPartida(reg);
     const ganador = reg.resultado === "1-0" ? reg.blancas : reg.resultado === "0-1" ? reg.negras : null;
@@ -623,7 +647,9 @@
       <p>Motivo: ${esc(Reglas.CAUSAS[reg.causa] || reg.causa)}.</p>`;
     if (pts) html += `<p>Puntos para el ranking: <b>${esc(reg.blancas.nombre)} +${pts.w}</b> · <b>${esc(reg.negras.nombre)} +${pts.b}</b>.</p>`;
     else html += `<p class="etiqueta aviso" style="font-size:16px">No puntúa: hacen falta al menos ${Reglas.MIN_MOVIMIENTOS} movimientos de cada jugador.</p>`;
-    const r = await UI.modal({ titulo: "Fin de la partida", contenido: html, cerrable: false, botones: [
+    const cont = el("div", { html });
+    cont.append(valoracion(reg));
+    const r = await UI.modal({ titulo: "Fin de la partida", contenido: cont, clase: "fin-partida", cerrable: false, botones: [
       { texto: "Ver la partida", valor: "ver" },
       reg.torneoId ? null : { texto: "Revancha", valor: "revancha" },
       { texto: reg.torneoId ? "Volver al torneo" : "Inicio", valor: "inicio", clase: "prim" }
