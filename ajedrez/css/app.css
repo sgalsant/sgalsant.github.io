@@ -183,7 +183,11 @@ input.pin { font-size: 32px; letter-spacing: 10px; text-align: center; }
 .jugadas td.j.actual { background: var(--acento); color: #fff; }
 .jugadas td.j .com { color: var(--aviso); font-size: 14px; margin-left: 4px; }
 .jugadas td.j.actual .com { color: #ffe1a6; }
-.pausa-capa { position: absolute; inset: 0; background: rgba(243,240,232,.97); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; z-index: 20; border-radius: 6px; font-size: 30px; font-weight: 700; }
+/* Pausa: los relojes se paran pero el tablero sigue a la vista */
+.pausa-capa { position: absolute; inset: 0; background: rgba(20, 24, 30, .28); display: flex; align-items: center; justify-content: center; z-index: 20; border-radius: 6px; }
+.caja-pausa { background: rgba(255, 255, 255, .96); border-radius: 18px; padding: 18px 26px; display: flex; flex-direction: column; align-items: center; gap: 14px;
+  font-size: 28px; font-weight: 800; box-shadow: 0 10px 40px rgba(0, 0, 0, .35); color: #1f2328; }
+.caja-pausa .btn { min-width: 220px; min-height: 64px; font-size: 22px; }
 
 /* ---------- Visor y explicación ---------- */
 .navegacion { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
@@ -307,4 +311,46 @@ input.pin { font-size: 32px; letter-spacing: 10px; text-align: center; }
 @media (max-width: 760px), (max-height: 560px) {
   .juego.extremos.horizontal .zona-tablero { width: min(calc(100dvh - var(--barra) - 20px), calc(100vw - 330px)); }
   .juego.extremos.vertical .zona-tablero { width: min(calc(100vw - 16px), calc(100dvh - var(--barra) - 250px)); }
+}
+
+/* ---------- Pulsar el reloj ---------- */
+.jugador .pulsa { display: none; grid-column: 1 / -1; text-align: center; font-weight: 800; color: #1f7a3d; font-size: 18px; animation: pulsa-latido 1.1s ease-in-out infinite; }
+.jugador.pulsable { cursor: pointer; }
+.jugador.debe-pulsar { border-color: #2fbf4f !important; box-shadow: 0 0 0 5px rgba(47, 191, 79, .25); }
+.jugador.debe-pulsar .pulsa { display: block; }
+.jugador.pulsable:active { transform: scale(.99); }
+.juego.reloj-led .jugador .pulsa { display: none !important; }
+@keyframes pulsa-latido { 50% { opacity: .5; } }
+
+/* ---------- Reloj LED (un único aparato) ---------- */
+.juego.reloj-led .jugador .reloj { display: none; }
+.columna-central { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 0; min-width: 0; }
+.reloj-led { font-size: 11px; display: flex; align-items: center; justify-content: center; gap: 1.6em; }
+.reloj-led .cuerpo { display: flex; align-items: stretch; gap: 1em; padding: 1em; border-radius: 1.4em; position: relative; overflow: hidden;
+  background: linear-gradient(180deg, #161c24, #07090d); box-shadow: 0 0 0 .2em rgba(255, 255, 255, .12), 0 1.2em 2.6em rgba(0, 0, 0, .55); }
+.reloj-led .cuerpo::after { content: ""; position: absolute; inset: 0 0 55% 0; background: linear-gradient(rgba(255, 255, 255, .08), rgba(255, 255, 255, 0)); pointer-events: none; }
+.reloj-led .ventana { min-width: 15em; padding: .7em 1.4em .6em; border-radius: .9em; background: #030405; border: .25em solid #1c232c;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; transition: border-color .3s, box-shadow .3s; }
+.reloj-led .ventana .t { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 5.6em; line-height: 1; color: #7a5a2c; }
+.reloj-led .ventana .sub { font-size: 1.15em; color: rgba(255, 255, 255, .55); margin-top: .5em; letter-spacing: .04em; white-space: nowrap; max-width: 22em; overflow: hidden; text-overflow: ellipsis; }
+.reloj-led .ventana.activa { border-color: #39d353; box-shadow: 0 0 1.6em rgba(57, 211, 83, .45), inset 0 0 1.4em rgba(57, 211, 83, .15); }
+.reloj-led .ventana.activa .t { color: #ff9f1a; text-shadow: 0 0 .25em rgba(255, 159, 26, .75); }
+.reloj-led .ventana.poco .t { color: #ff4d4d; text-shadow: 0 0 .25em rgba(255, 77, 77, .8); }
+.reloj-led .pausa-reloj { align-self: center; width: 4.4em; height: 4.4em; border-radius: 50%; border: .2em solid #2a323c; background: #10151b; color: #cfd6de; font-size: 1.3em; cursor: pointer; position: relative; z-index: 1; }
+.reloj-led .pulsador { width: 9em; height: 9em; border-radius: 50%; border: none; cursor: pointer; color: #cfd6de; font-weight: 800; font-size: 1.25em; letter-spacing: .05em;
+  background: radial-gradient(circle at 35% 30%, #4a5563, #1b2129 70%); box-shadow: 0 .5em 0 #0a0c10, 0 .8em 1.6em rgba(0, 0, 0, .55); transition: transform .08s, box-shadow .08s; flex: none; }
+.reloj-led .pulsador.encendido { background: radial-gradient(circle at 35% 30%, #7dff8f, #1e9e3a 70%); color: #052b0e; box-shadow: 0 .5em 0 #0d4a1b, 0 0 2.4em rgba(57, 211, 83, .75); animation: led-latido 1.1s ease-in-out infinite; }
+.reloj-led .pulsador:active { transform: translateY(.4em); box-shadow: 0 .1em 0 #0a0c10; }
+@keyframes led-latido { 50% { box-shadow: 0 .5em 0 #0d4a1b, 0 0 1em rgba(57, 211, 83, .35); } }
+.lateral .reloj-led { font-size: 9px; }
+.juego.reloj-led.extremos.horizontal .zona-tablero { width: min(calc(100vh - var(--barra) - 190px), calc(100vw - 560px)); }
+.juego.reloj-led.extremos.vertical .zona-tablero { width: min(calc(100vw - 24px), calc(100vh - var(--barra) - 500px)); }
+@supports (height: 100dvh) {
+  .juego.reloj-led.extremos.horizontal .zona-tablero { width: min(calc(100dvh - var(--barra) - 190px), calc(100vw - 560px)); }
+  .juego.reloj-led.extremos.vertical .zona-tablero { width: min(calc(100vw - 24px), calc(100dvh - var(--barra) - 500px)); }
+}
+@media (max-width: 760px), (max-height: 560px) {
+  .reloj-led, .lateral .reloj-led { font-size: 6.5px; }
+  .juego.reloj-led.extremos.horizontal .zona-tablero { width: min(calc(100dvh - var(--barra) - 130px), calc(100vw - 330px)); }
+  .caja-pausa { font-size: 20px; padding: 12px 16px; }
 }

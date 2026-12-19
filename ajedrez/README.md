@@ -46,7 +46,13 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
 - **Escaparate:** cuando nadie usa la pantalla, se reproducen partidas históricas y se muestra el ranking.
 - **Descargar todo (ZIP)** desde el modo profesor: copia completa, partidas en PGN y hojas de cálculo del ranking, las partidas, los jugadores y los torneos. Las copias de varias pantallas se pueden reunir en una con «Importar y fusionar».
 
-Pendiente: modo torneo (fase 2), reloj de torneo para gran pantalla (en diseño) y tutorial (fase 3).
+- **Reloj de torneo:**
+  - Dos estilos: pulsadores en cada extremo (la tarjeta de cada jugador es su pulsador; es el estilo por defecto) o reloj LED único con dos pulsadores.
+  - Hay que pulsar el reloj después de mover. Hasta entonces sigue corriendo tu tiempo y el rival no puede mover. Pulsar sin haber movido no cuenta.
+  - Se puede cambiar a «el reloj cambia solo».
+  - «Parar relojes» detiene los dos y deja el tablero a la vista; «Continuar» los reanuda.
+
+Pendiente: modo torneo (fase 2) y tutorial (fase 3).
 
 ## Puesta en marcha
 

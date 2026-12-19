@@ -37,6 +37,7 @@
         case "quitar": tono(300, 0.08, 0.25); break;
         case "aviso": tono(880, 0.1, 0.25); tono(880, 0.1, 0.25, 0.15); break;
         case "tiempo": [880, 660, 440].forEach((f, i) => tono(f, 0.2, 0.3, i * 0.15, "square")); break;
+        case "reloj": tono(1400, 0.04, 0.3, 0, "square"); tono(700, 0.05, 0.2, 0.03); break;
         case "error": tono(160, 0.15, 0.3, 0, "sawtooth"); break;
       }
     }

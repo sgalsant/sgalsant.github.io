@@ -148,7 +148,9 @@ body.gran .jugadas td { padding: calc(8 * var(--u)) calc(14 * var(--u)); }
 body.gran .jugadas td.num { color: rgba(255, 255, 255, .45); width: calc(70 * var(--u)); }
 body.gran .jugadas td.j.actual { background: var(--azul-g); }
 body.gran .jugadas .nota { color: rgba(255, 255, 255, .55); }
-body.gran .pausa-capa { background: rgba(8, 17, 30, .93); color: #fff; font-size: calc(48 * var(--u)); gap: calc(30 * var(--u)); }
+body.gran .pausa-capa { background: rgba(8, 17, 30, .35); }
+body.gran .caja-pausa { font-size: calc(46 * var(--u)); padding: calc(30 * var(--u)) calc(46 * var(--u)); gap: calc(22 * var(--u)); border-radius: calc(26 * var(--u)); }
+body.gran .caja-pausa .btn { min-width: calc(320 * var(--u)); min-height: calc(90 * var(--u)); font-size: calc(32 * var(--u)); }
 body.gran .info-partida { background: var(--vidrio); border-color: var(--vidrio-borde); border-radius: calc(22 * var(--u)); padding: calc(18 * var(--u)) calc(24 * var(--u)); }
 body.gran .info-partida b { font-size: calc(32 * var(--u)); }
 body.gran .comentario-paso { background: rgba(255, 228, 140, .1); border-color: rgba(255, 228, 140, .35); color: #fff4cc;
@@ -228,3 +230,13 @@ body.gran .juego.extremos .jugador .reloj { font-size: calc(112 * var(--u)); min
 body.gran .juego.extremos.horizontal .jugador .botones { max-width: none; }
 body.gran .juego.extremos .jugador .botones .btn { min-height: calc(70 * var(--u)); font-size: calc(24 * var(--u)); }
 body.gran .pantalla-inicio .barra h1 { visibility: hidden; }
+
+/* Pulsar el reloj y reloj LED en gran pantalla */
+body.gran .jugador .pulsa { font-size: calc(30 * var(--u)); color: #7dff8f; }
+body.gran .jugador.debe-pulsar { border-color: #39d353 !important; animation: brillo-verde 1.1s ease-in-out infinite; }
+@keyframes brillo-verde { 0%, 100% { box-shadow: 0 0 calc(20 * var(--u)) rgba(57, 211, 83, .3); } 50% { box-shadow: 0 0 calc(70 * var(--u)) rgba(57, 211, 83, .7); } }
+body.gran .reloj-led { font-size: calc(16 * var(--u)); }
+body.gran .lateral .reloj-led { font-size: calc(13 * var(--u)); }
+body.gran .columna-central { gap: calc(22 * var(--u)); }
+body.gran .juego.reloj-led.extremos.horizontal .zona-tablero { width: min(calc(1080 * var(--u) - var(--barra) - 300 * var(--u)), calc(100vw - 980 * var(--u))); padding: calc(16 * var(--u)); }
+body.gran .juego.reloj-led.extremos .jugador .nombre { font-size: calc(46 * var(--u)); }

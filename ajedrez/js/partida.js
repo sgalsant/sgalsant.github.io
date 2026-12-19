@@ -12,6 +12,7 @@
     extremos: "Pantalla en la pared y cada jugador de pie en un extremo: el tablero gira para que cada uno tenga sus piezas delante, y los relojes y textos se ven derechos.",
     mesa: "Pantalla tumbada sobre una mesa y los jugadores sentados uno frente al otro: el reloj, los botones y las piezas de cada uno miran hacia él."
   };
+  const ESTILOS_RELOJ = [["paneles", "Pulsadores en cada extremo"], ["led", "Reloj LED con dos pulsadores"]];
   const disposicionDe = r => (r.disposicion === "cara" ? "mesa" : r.disposicion || "lado");
   const textoRitmo = r => (r ? `${r.min}+${r.inc}` : "Sin reloj");
   const textoLimite = l => (l === null ? "Sin límite" : l === 0 ? "No se permite" : `${l} por jugador`);
@@ -30,6 +31,8 @@
         disposicion: params.disposicion || aj.ultimaDisposicion || (document.body.classList.contains("gran") ? "extremos" : "lado")
       };
       if (estado.disposicion === "cara") estado.disposicion = "mesa";
+      estado.estiloReloj = params.estiloReloj || aj.ultimoEstiloReloj || "paneles";
+      estado.pulsar = params.pulsar !== undefined ? params.pulsar : (aj.ultimoPulsar !== undefined ? aj.ultimoPulsar : true);
       const { cuerpo } = App.pantalla(raiz, "Nueva partida");
 
       const selector = color => {
@@ -69,6 +72,14 @@
               } }, "🎲 Sortear colores"))),
           el("div", { class: "seccion" }, el("h2", {}, "Ritmo de juego (minutos + segundos por jugada)"), ritmos),
           el("div", { class: "seccion" }, el("h2", {}, "Jugadas que se pueden deshacer (con permiso del rival)"), limites),
+          estado.ritmo ? el("div", { class: "seccion" }, el("h2", {}, "Reloj"),
+            el("div", { class: "chips" }, ...ESTILOS_RELOJ.map(([id, n]) => el("button", { class: "chip", "aria-pressed": String(estado.estiloReloj === id), onclick: () => { estado.estiloReloj = id; pintar(); } }, n))),
+            el("div", { class: "chips", style: "margin-top:10px" },
+              el("button", { class: "chip", "aria-pressed": String(estado.pulsar), onclick: () => { estado.pulsar = true; pintar(); } }, "Hay que pulsar el reloj tras mover"),
+              el("button", { class: "chip", "aria-pressed": String(!estado.pulsar), onclick: () => { estado.pulsar = false; pintar(); } }, "El reloj cambia solo")),
+            el("p", { class: "nota" }, estado.pulsar
+              ? "Como en los torneos: después de mover, pulsa tu reloj. Mientras no lo pulses, tu tiempo sigue corriendo y tu rival no puede mover."
+              : "Al hacer la jugada, el reloj pasa solo al rival.")) : null,
           el("div", { class: "seccion" }, el("h2", {}, "Disposición de los jugadores"),
             el("div", { class: "chips" }, ...DISPOSICIONES.map(([id, n]) => el("button", { class: "chip", "aria-pressed": String(estado.disposicion === id), onclick: () => { estado.disposicion = id; pintar(); } }, n))),
             el("p", { class: "nota" }, TEXTO_DISPOSICION[disposicionDe(estado)])),
@@ -81,7 +92,7 @@
       };
 
       const empezar = async () => {
-        await Store.guardarAjustes({ ultimoRitmo: estado.ritmo, ultimoLimite: estado.limite, ultimaConfig: estado.config, ultimaDisposicion: estado.disposicion });
+        await Store.guardarAjustes({ ultimoRitmo: estado.ritmo, ultimoLimite: estado.limite, ultimaConfig: estado.config, ultimaDisposicion: estado.disposicion, ultimoEstiloReloj: estado.estiloReloj, ultimoPulsar: estado.pulsar });
         App.ir("partida", { nueva: estado });
       };
       pintar();
@@ -118,7 +129,8 @@
       pantalla: Store.ajustes().nombrePantalla || "",
       torneoId: n.torneoId || null, ronda: n.ronda || null, torneoNombre: n.torneoNombre || null,
       config: Object.assign({}, n.config),
-      disposicion: n.disposicion || "lado", ladoBlancas: "a"
+      disposicion: n.disposicion || "lado", ladoBlancas: "a",
+      estiloReloj: n.estiloReloj || "paneles", pulsar: !!n.pulsar && !!n.ritmo, pendiente: null
     };
   }
 
@@ -131,7 +143,9 @@
       const juego = new Reglas.Chess(reg.fenInicial || Reglas.DEFAULT_POSITION);
       reg.jugadas.forEach(j => juego.move({ from: j.de, to: j.a, promotion: j.promocion || undefined }));
 
-      S = { reg, juego, corriendo: false, pausada: !!params.reanudar, ultimoTick: 0, intervalo: null, terminada: false, ocupado: false };
+      S = { reg, juego, corriendo: false, pausada: !!params.reanudar, ultimoTick: 0, intervalo: null, terminada: false, ocupado: false,
+        pendiente: reg.pendiente || null };
+      S.lado = S.pendiente || juego.turn();   // color cuyo reloj corre
       if (!params.reanudar) await Store.guardar("partidas", reg);
 
       const comentarios = Store.ajustes().comentarios;
@@ -140,7 +154,8 @@
         el("button", { class: "btn peq", onclick: cambiarAspecto }, "🎨 Aspecto"),
         el("button", { class: "btn peq", onclick: cambiarDisposicion }, "⇆ Disposición"),
         S.bLados = el("button", { class: "btn peq", onclick: cambiarLados }, "🔄 Cambiar lados"),
-        el("button", { class: "btn peq", onclick: () => pausar(true) }, "⏸ Pausa")
+        el("button", { class: "btn peq", onclick: cambiarEstiloReloj }, "⏱ Reloj"),
+        el("button", { class: "btn peq", onclick: () => pausar(!S.pausada) }, "⏸ Parar relojes")
       ];
       const { pantalla, cuerpo } = App.pantalla(raiz, `${reg.blancas.nombre} contra ${reg.negras.nombre}${reg.torneoNombre ? " · " + reg.torneoNombre : ""}`, { acciones });
       cuerpo.remove();
@@ -150,12 +165,13 @@
 
       S.tablero = new Tablero(zona, {
         config: reg.config, interactivo: true,
-        puedeMover: (sq, cod) => !S.terminada && !S.pausada && !S.ocupado && cod[0] === S.juego.turn(),
+        puedeMover: (sq, cod) => !S.terminada && !S.pausada && !S.ocupado && !S.pendiente && cod[0] === S.juego.turn(),
         destinos: sq => Reglas.destinos(S.juego, sq),
         alMover: (de, a) => jugar(de, a)
       });
       S.zona = zona;
       S.tarjetas = { b: tarjetaJugador("b"), w: tarjetaJugador("w") };
+      crearRelojLed();
       S.listaEl = el("div", { class: "jugadas" });
       colocarDisposicion();
       S.alRedimensionar = () => {
@@ -170,7 +186,7 @@
       if (ult) S.tablero.marcarUltima(ult.de, ult.a);
       S.tablero.marcarJaque(Reglas.reyEnJaque(juego));
       S.intervalo = setInterval(tick, 100);
-      if (S.pausada) mostrarPausa("Partida reanudada", "Continuar");
+      if (S.pausada) mostrarPausa("Partida reanudada", "▶ Continuar");
       actualizar();
     },
     async antesDeSalir() {
@@ -199,11 +215,16 @@
     const disp = disposicionDe(S.reg);
     S.bLados.style.display = disp !== "lado" ? "" : "none";
     S.mesa = disp === "mesa";
+    // El reloj LED es un único aparato: no tiene sentido con la pantalla tumbada (cada jugador lo vería de lado)
+    S.conLed = conReloj() && S.reg.estiloReloj === "led" && !S.mesa;
+    J.classList.toggle("reloj-led", S.conLed);
     if (disp === "lado") {
       S.R = 0; S.horizontal = null;
       S.tablero.setRotacion(0, false);
       [S.tarjetas.w.raiz, S.tarjetas.b.raiz].forEach(r => (r.style.transform = ""));
-      J.append(S.zona, el("div", { class: "lateral" }, S.tarjetas.b.raiz, S.listaEl, S.tarjetas.w.raiz));
+      if (S.conLed) ordenarLed("w");
+      J.append(S.zona, el("div", { class: "lateral" }, S.conLed ? S.led.raiz : null, S.tarjetas.b.raiz, S.listaEl, S.tarjetas.w.raiz));
+      pintarRelojes();
       return;
     }
     const horiz = window.innerWidth >= window.innerHeight;
@@ -219,7 +240,13 @@
     const eW = extremo(S.tarjetas.w, S.R), eB = extremo(S.tarjetas.b, S.R + 180);
     // Primero en la rejilla = izquierda (horizontal) o arriba (vertical)
     const primero = horiz ? (a ? eW : eB) : (a ? eB : eW);
-    J.append(primero, S.zona, primero === eW ? eB : eW);
+    let centro = S.zona;
+    if (S.conLed) {
+      ordenarLed(horiz ? (a ? "w" : "b") : "w");
+      centro = el("div", { class: "columna-central" }, S.zona, S.led.raiz);
+    }
+    J.append(primero, centro, primero === eW ? eB : eW);
+    pintarRelojes();
     requestAnimationFrame(ajustarGiros);
   }
   /* En horizontal, las tarjetas giradas 90° necesitan el ancho y el alto intercambiados. */
@@ -245,6 +272,25 @@
     colocarDisposicion();
     guardar();
   }
+  async function cambiarEstiloReloj() {
+    if (!conReloj()) { UI.aviso("Esta partida no tiene reloj"); return; }
+    const cont = el("div", {});
+    let elegir;
+    const fila = (opciones, actual, clave) => el("div", { class: "chips", style: "margin-bottom:12px" }, ...opciones.map(([v, n]) =>
+      el("button", { class: "chip", "aria-pressed": String(v === actual), onclick: () => { UI.modal.cerrarActual(); elegir([clave, v]); } }, n)));
+    cont.append(fila(ESTILOS_RELOJ, S.reg.estiloReloj || "paneles", "estiloReloj"),
+      fila([[true, "Hay que pulsar tras mover"], [false, "Cambia solo"]], !!S.reg.pulsar, "pulsar"));
+    if (S.mesa) cont.append(el("p", { class: "nota" }, "Con la pantalla tumbada se usan siempre los pulsadores de cada extremo."));
+    const r = await new Promise(res => { elegir = res; UI.modal({ titulo: "Reloj", contenido: cont, botones: [{ texto: "Cerrar", valor: null }] }).then(res); });
+    if (!r) return;
+    const [clave, valor] = r;
+    if (clave === "pulsar" && !valor && S.pendiente) pulsarReloj(S.pendiente);   // si había una pulsación pendiente, se hace
+    S.reg[clave] = valor;
+    Store.guardarAjustes(clave === "pulsar" ? { ultimoPulsar: valor } : { ultimoEstiloReloj: valor });
+    colocarDisposicion();
+    actualizar();
+    guardar();
+  }
   function cambiarLados() {
     S.reg.ladoBlancas = S.reg.ladoBlancas === "b" ? "a" : "b";
     colocarDisposicion();
@@ -260,16 +306,20 @@
     const bTablas = el("button", { class: "btn peq", onclick: () => ofrecerTablas(color) }, "½ Ofrecer tablas");
     const bRendir = el("button", { class: "btn peq borde-peligro", onclick: () => rendirse(color) }, "🏳 Rendirse");
     const imgRey = el("img", { alt: "", src: rutaPieza(S.reg.config.piezas, color + "K") });
+    const pulsa = el("div", { class: "pulsa" }, "👆 Toca aquí para pulsar tu reloj");
     const r = el("div", { class: "jugador" },
       el("div", { class: "nombre" }, imgRey, el("span", {}, info.nombre + (info.grupo ? ` · ${info.grupo}` : ""))),
-      reloj, capturas, el("div", { class: "botones" }, bDeshacer, bTablas, bRendir));
+      reloj, pulsa, capturas, el("div", { class: "botones" }, bDeshacer, bTablas, bRendir));
+    // Con los pulsadores en cada extremo, la tarjeta entera es el pulsador del reloj
+    r.addEventListener("click", ev => { if (!ev.target.closest("button") && !S.conLed) pulsarReloj(color); });
     return { raiz: r, reloj, capturas, bDeshacer, bTablas, bRendir, imgRey };
   }
 
   /* ---------- Reloj ---------- */
   const conReloj = () => !!S.reg.ritmo;
   function arrancarReloj() {
-    if (!conReloj() || S.terminada || S.reg.jugadas.length === 0) return;   // el reloj empieza tras la primera jugada de blancas
+    if (!conReloj() || S.terminada || S.pausada || S.reg.jugadas.length === 0) return;   // el reloj empieza tras la primera jugada de blancas
+    if (S.pendiente && S.reg.jugadas.length === 1) return;                            // … y, si hay que pulsar, cuando se pulsa
     S.corriendo = true; S.ultimoTick = performance.now();
   }
   function pararReloj() {
@@ -278,7 +328,7 @@
   }
   function descontar() {
     const ahora = performance.now();
-    const c = S.juego.turn();
+    const c = S.lado;
     S.reg.relojes[c] -= ahora - S.ultimoTick;
     S.ultimoTick = ahora;
   }
@@ -286,7 +336,7 @@
     if (!S) return;
     if (S.corriendo) {
       descontar();
-      const c = S.juego.turn();
+      const c = S.lado;
       if (S.reg.relojes[c] <= 0) {
         S.reg.relojes[c] = 0;
         S.corriendo = false;
@@ -300,12 +350,63 @@
     pintarRelojes();
   }
   function pintarRelojes() {
+    const corre = c => !S.terminada && S.lado === c && (S.corriendo || S.reg.jugadas.length === 0 || S.pendiente === c);
     for (const c of ["w", "b"]) {
       const t = S.tarjetas[c];
       const ms = S.reg.relojes[c];
-      t.reloj.textContent = conReloj() ? UI.reloj(ms) : "—";
-      t.reloj.classList.toggle("poco", conReloj() && ms < 20000 && S.juego.turn() === c && !S.terminada);
+      const texto = conReloj() ? UI.reloj(ms) : "—";
+      const poco = conReloj() && ms < 20000 && S.lado === c && !S.terminada;
+      t.reloj.textContent = texto;
+      t.reloj.classList.toggle("poco", poco);
+      if (S.led) {
+        const v = S.led.v[c];
+        v.t.textContent = texto;
+        v.w.classList.toggle("activa", corre(c));
+        v.w.classList.toggle("poco", poco);
+        const n = S.reg.jugadas.filter((j, i) => colorDeJugada(i) === c).length;
+        v.sub.textContent = `${c === "w" ? "Blancas" : "Negras"} · ${(c === "w" ? S.reg.blancas : S.reg.negras).nombre} · ${n} mov.`;
+        S.led.p[c].classList.toggle("encendido", S.reg.pulsar ? S.pendiente === c : false);
+        S.led.p[c].classList.toggle("espera", !S.reg.pulsar || S.pendiente !== c);
+      }
     }
+    if (S.led) S.led.pausa.textContent = S.pausada ? "▶" : "⏸";
+  }
+
+  /* Reloj LED (boceto C): un único aparato con dos ventanas, dos pulsadores y el botón de parar. */
+  function crearRelojLed() {
+    const ventana = () => { const t = el("div", { class: "t" }), sub = el("div", { class: "sub" }); return { w: el("div", { class: "ventana" }, t, sub), t, sub }; };
+    const pulsador = c => el("button", { class: "pulsador", "aria-label": "Pulsador de " + (c === "w" ? "blancas" : "negras"), onclick: () => pulsarReloj(c) }, "PULSA");
+    S.led = { raiz: el("div", { class: "reloj-led" }), v: { w: ventana(), b: ventana() }, p: { w: pulsador("w"), b: pulsador("b") },
+      pausa: el("button", { class: "pausa-reloj", title: "Parar o continuar los dos relojes", onclick: () => pausar(!S.pausada) }, "⏸") };
+  }
+  /* Coloca la ventana y el pulsador de cada jugador en su lado (izq = color del jugador de la izquierda). */
+  function ordenarLed(izq) {
+    const der = izq === "w" ? "b" : "w";
+    const L = S.led;
+    L.raiz.innerHTML = "";
+    L.raiz.append(L.p[izq], el("div", { class: "cuerpo" }, L.v[izq].w, L.pausa, L.v[der].w), L.p[der]);
+  }
+
+  /* Pulsar el reloj: termina el turno de quien acaba de mover. */
+  function pulsarReloj(color) {
+    if (!S || S.terminada || S.ocupado || !conReloj()) return;
+    const nombre = (color === "w" ? S.reg.blancas : S.reg.negras).nombre;
+    if (S.pausada) { UI.aviso("Los relojes están parados: pulsa «Continuar»"); return; }
+    if (S.pendiente !== color) {
+      if (S.reg.pulsar && S.juego.turn() === color) { Sonido.tocar("error"); UI.aviso(`${nombre}: primero haz tu jugada y después pulsa`); }
+      return;
+    }
+    if (S.corriendo) descontar();
+    const j = S.reg.jugadas[S.reg.jugadas.length - 1];
+    if (S.reg.jugadas.length > 1) S.reg.relojes[color] += S.reg.ritmo.inc * 1000;
+    j.tiempo = S.reg.relojes[color];
+    S.pendiente = null;
+    S.lado = S.juego.turn();
+    S.ultimoTick = performance.now();
+    Sonido.tocar("reloj");
+    if (!S.corriendo) arrancarReloj();
+    actualizar();
+    guardar();
   }
 
   /* ---------- Jugadas ---------- */
@@ -325,9 +426,11 @@
     catch (e) { S.tablero.recolocar(); Sonido.tocar("error"); return; }
     const color = m.color;
     const primera = S.reg.jugadas.length === 0;
-    if (conReloj() && !primera) S.reg.relojes[color] += S.reg.ritmo.inc * 1000;
-    S.reg.jugadas.push({ san: m.san, de: m.from, a: m.to, promocion: m.promotion || null, tiempo: S.reg.relojes[color], momento: new Date().toISOString() });
-    if (primera) arrancarReloj();
+    const hayQuePulsar = S.reg.pulsar && conReloj();
+    if (conReloj() && !primera && !hayQuePulsar) S.reg.relojes[color] += S.reg.ritmo.inc * 1000;
+    S.reg.jugadas.push({ san: m.san, de: m.from, a: m.to, promocion: m.promotion || null, tiempo: hayQuePulsar ? null : S.reg.relojes[color], momento: new Date().toISOString() });
+    if (hayQuePulsar) S.pendiente = color;        // su reloj sigue corriendo hasta que pulse
+    else { S.lado = S.juego.turn(); if (primera) arrancarReloj(); }
     S.ultimoTick = performance.now();
 
     const final = Reglas.finalAutomatico(S.juego);
@@ -342,16 +445,17 @@
   }
 
   function actualizar() {
-    const turno = S.juego.turn();
     for (const c of ["w", "b"]) {
       const t = S.tarjetas[c];
-      t.raiz.classList.toggle("turno", turno === c && !S.terminada);
+      t.raiz.classList.toggle("turno", S.lado === c && !S.terminada);
+      t.raiz.classList.toggle("debe-pulsar", S.pendiente === c && !S.terminada);
+      t.raiz.classList.toggle("pulsable", !!S.reg.pulsar && conReloj() && !S.conLed && !S.terminada);
       const usados = S.reg.deshacerUsados[c];
       const lim = S.reg.limiteDeshacer;
       const quedan = lim === null ? "∞" : Math.max(0, lim - usados);
       const hizoJugada = S.reg.jugadas.some((j, i) => colorDeJugada(i) === c);
       t.bDeshacer.textContent = `↶ Deshacer (${quedan})`;
-      t.bDeshacer.disabled = S.terminada || lim === 0 || (lim !== null && usados >= lim) || !hizoJugada;
+      t.bDeshacer.disabled = S.terminada || lim === 0 || (lim !== null && usados >= lim) || !hizoJugada || (S.pendiente && S.pendiente !== c);
       t.bTablas.disabled = S.terminada || S.reg.jugadas.length < 2;
       t.bRendir.disabled = S.terminada;
       t.imgRey.src = rutaPieza(S.reg.config.piezas, c + "K");
@@ -400,6 +504,7 @@
 
   async function pedirDeshacer(color) {
     if (S.terminada || S.ocupado) return;
+    if (S.pendiente && S.pendiente !== color) { UI.aviso("Espera a que tu rival pulse su reloj"); return; }
     const yo = color === "w" ? S.reg.blancas : S.reg.negras;
     const medias = S.juego.turn() === color ? 2 : 1;   // si ya movió el rival, se deshacen las dos últimas
     if (S.reg.jugadas.length < medias) return;
@@ -413,6 +518,8 @@
     for (let i = 0; i < medias; i++) { S.juego.undo(); quitadas.push(S.reg.jugadas.pop()); }
     S.reg.deshechas.push({ por: color, jugadas: quitadas.reverse().map(j => j.san), momento: new Date().toISOString(), enJugada: S.reg.jugadas.length });
     S.reg.deshacerUsados[color]++;
+    S.pendiente = null;
+    S.lado = S.juego.turn();
     const ult = S.reg.jugadas[S.reg.jugadas.length - 1];
     S.tablero.marcarUltima(ult ? ult.de : null, ult ? ult.a : null);
     S.tablero.marcarJaque(Reglas.reyEnJaque(S.juego));
@@ -447,14 +554,14 @@
   /* ---------- Pausa, aspecto, comentarios ---------- */
   function mostrarPausa(texto, boton) {
     quitarPausa();
-    S.capaPausa = el("div", { class: "pausa-capa" }, el("div", {}, texto),
-      el("button", { class: "btn prim", style: "min-width:240px;min-height:72px;font-size:24px", onclick: () => pausar(false) }, boton));
+    S.capaPausa = el("div", { class: "pausa-capa" }, el("div", { class: "caja-pausa" }, el("div", {}, "⏸ " + texto),
+      el("button", { class: "btn prim", onclick: () => pausar(false) }, boton)));
     S.zona.append(S.capaPausa);
   }
   function quitarPausa() { if (S.capaPausa) { S.capaPausa.remove(); S.capaPausa = null; } }
   function pausar(si, texto = "Partida en pausa") {
     if (S.terminada) return;
-    if (si) { pararReloj(); S.pausada = true; mostrarPausa(texto, "▶ Continuar"); guardar(); }
+    if (si) { pararReloj(); S.pausada = true; mostrarPausa(texto === "Partida en pausa" ? "Relojes parados" : texto, "▶ Continuar"); guardar(); }
     else { S.pausada = false; quitarPausa(); arrancarReloj(); }
     actualizar();
   }
@@ -478,6 +585,7 @@
   function guardar() {
     if (!S) return;
     if (S.corriendo) descontar();
+    S.reg.pendiente = S.pendiente;
     return Store.guardar("partidas", S.reg);
   }
 
@@ -486,6 +594,7 @@
     if (S.terminada) return;
     pararReloj();
     S.terminada = true;
+    S.pendiente = null;
     quitarPausa();
     const reg = S.reg;
     reg.estado = "terminada";
@@ -522,7 +631,7 @@
     if (r === "ver") App.ir("visor", { id: reg.id, volver: "inicio" });
     else if (r === "revancha") {
       const jug = id => Store.obtener("jugadores", id);
-      App.ir("partida", { nueva: { blancas: jug(reg.negras.id) || reg.negras, negras: jug(reg.blancas.id) || reg.blancas, ritmo: reg.ritmo, limite: reg.limiteDeshacer, config: reg.config, disposicion: reg.disposicion } });
+      App.ir("partida", { nueva: { blancas: jug(reg.negras.id) || reg.negras, negras: jug(reg.blancas.id) || reg.blancas, ritmo: reg.ritmo, limite: reg.limiteDeshacer, config: reg.config, disposicion: reg.disposicion, estiloReloj: reg.estiloReloj, pulsar: reg.pulsar } });
     } else if (reg.torneoId) App.ir("torneo", { id: reg.torneoId });
     else App.ir("inicio");
   }
