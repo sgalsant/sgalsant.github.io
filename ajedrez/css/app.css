@@ -553,3 +553,32 @@ body.sesion-profesor #marca { background: linear-gradient(135deg, #1d4f8c, #8a5a
   .juego.visor .lateral > .fila { order: 5; }
   .juego.visor .navegacion .btn { min-height: 46px; }
 }
+
+/* ---------- Problemas ---------- */
+.intro-problemas { font-size: 18px; max-width: 1100px; margin: 10px auto 6px; }
+.niveles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; max-width: 1100px; margin: 16px auto; }
+.niveles .tarjeta { min-height: 170px; border-radius: 22px; border: none; color: #fff; cursor: pointer; text-align: left; padding: 20px;
+  display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
+.niveles .tarjeta:active { transform: scale(.98); }
+.niveles .tarjeta:disabled { opacity: .45; }
+.niveles .tarjeta .ico { font-size: 46px; line-height: 1; }
+.niveles .tarjeta b { font-size: 26px; display: block; }
+.niveles .tarjeta small { font-size: 15px; opacity: .92; display: block; }
+.niveles .nivel-datos { display: inline-block; margin-top: 8px; font-size: 14px; background: rgba(0, 0, 0, .22); border-radius: 999px; padding: 3px 10px; }
+.totales-problemas, .intro-problemas + .niveles ~ .nota { max-width: 1100px; margin-left: auto; margin-right: auto; }
+.botones-problema { grid-template-columns: repeat(2, 1fr); }
+.botones-problema .btn { font-size: 19px; padding: 10px 6px; min-height: 54px; }
+.estado-problema { font-size: 21px; font-weight: 700; padding: 14px 16px; border-radius: var(--radio); background: var(--panel); border: 2px solid var(--linea); min-height: 64px; }
+.estado-problema.turno { border-color: #1d4f8c; }
+.estado-problema.bien { border-color: #1f7a3d; color: #1f7a3d; }
+.estado-problema.mal { border-color: #c62828; color: #c62828; background: #fff3f3; }
+.estado-problema.resuelto { border-color: #1f7a3d; background: #e9f7ee; color: #145a2c; }
+.datos-problema { padding: 0 4px; }
+@media (orientation: portrait), (max-width: 900px) {
+  .juego.problema .estado-problema { order: 2; font-size: 17px; padding: 10px 12px; min-height: 0; }
+  .juego.problema .botones-problema .btn { font-size: 16px; min-height: 46px; }
+  .juego.problema .datos-problema { order: 5; }
+  .niveles { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .niveles .tarjeta { min-height: 130px; padding: 14px; }
+  .niveles .tarjeta b { font-size: 21px; }
+}

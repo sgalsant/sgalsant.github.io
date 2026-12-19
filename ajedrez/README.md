@@ -133,3 +133,15 @@ Guarda el logo como `img/logo.png`. Aparecerá automáticamente junto al nombre 
 
 - `chess.js`: BSD-2.
 - Juegos de piezas: cada uno con su licencia, visible en «Créditos y licencias» dentro de la aplicación. Algunos son de uso no comercial y se usan solo con fines educativos.
+
+## Problemas
+
+- Menú «🧩 Problemas»: 1200 problemas de la base de datos de Lichess (dominio público, CC0), 240 por nivel: Iniciación (<900), Fácil (900–1199), Medio (1200–1499), Difícil (1500–1799) y Experto (≥1800).
+- El alumno elige el nivel; la aplicación hace la jugada del rival y él busca la mejor respuesta. Hay pista (primero la pieza, luego la flecha), «Ver solución», «Repetir» y «Siguiente» (primero los no resueltos y menos intentados). Cualquier jugada que dé mate se acepta.
+- No cuentan para el ranking. Para cada problema se guarda cuántas veces se ha intentado y cuántas se ha resuelto (también fallos, resueltos a la primera y soluciones vistas). Ver la solución cuenta como intento, no como resuelto.
+- Profesor > «🧩 Problemas»: resumen por nivel, descarga CSV y «Poner a cero». La descarga completa (ZIP) incluye problemas.csv.
+- Para regenerar la selección: descargar lichess_db_puzzle.csv.zst de database.lichess.org y ejecutar `python3 generar-problemas.py lichess_db_puzzle.csv.zst [por_nivel]`.
+
+## Instalar en el equipo
+
+La aplicación se puede instalar como aplicación web (icono en el escritorio o en la pantalla de inicio, se abre sin barra del navegador y funciona sin internet). En el inicio aparece «⬇ Instalar en este equipo» cuando el navegador lo permite (Chrome y Edge en Windows, Android, ChromeOS, Linux y macOS) y, en iPhone/iPad, con las instrucciones de Safari («Compartir» > «Añadir a pantalla de inicio»).

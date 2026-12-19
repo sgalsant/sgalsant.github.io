@@ -12,12 +12,12 @@
       const tabs = el("div", { class: "chips", style: "margin-bottom:16px" });
       const cont = el("div");
       cuerpo.append(tabs, cont);
-      const SECCIONES = [["jugadores", "👥 Jugadores"], ["partidas", "♟ Partidas"], ["explicaciones", "✎ Explicaciones"], ["ranking", "🏆 Ranking"], ["ajustes", "⚙ Ajustes"], ["valoraciones", "⭐ Valoraciones"], ["copias", "💾 Copias de seguridad"], ["torneos", "🏁 Torneos"]];
+      const SECCIONES = [["jugadores", "👥 Jugadores"], ["partidas", "♟ Partidas"], ["explicaciones", "✎ Explicaciones"], ["ranking", "🏆 Ranking"], ["ajustes", "⚙ Ajustes"], ["valoraciones", "⭐ Valoraciones"], ["problemas", "🧩 Problemas"], ["copias", "💾 Copias de seguridad"], ["torneos", "🏁 Torneos"]];
       const pintar = () => {
         tabs.innerHTML = "";
         SECCIONES.forEach(([id, n]) => tabs.append(el("button", { class: "chip", "aria-pressed": String(seccion === id), onclick: () => { seccion = id; pintar(); } }, n)));
         cont.innerHTML = "";
-        ({ jugadores, partidas, explicaciones, ranking, ajustes, valoraciones, copias, torneos })[seccion](cont, pintar);
+        ({ jugadores, partidas, explicaciones, ranking, ajustes, valoraciones, problemas, copias, torneos })[seccion](cont, pintar);
       };
       pintar();
     }
@@ -147,6 +147,33 @@
   const csvValoraciones = () => csv([["Fecha", "Jugador", "Grupo", "Estrellas", "Pantalla"]]
     .concat(Store.todos("valoraciones").sort((a, b) => (a.fecha || "").localeCompare(b.fecha || "")).map(v => [UI.fecha(v.fecha), v.nombre, v.grupo, v.estrellas, v.pantalla])));
 
+  /* ---------- Problemas: intentos y resueltos (no cuentan para el ranking) ---------- */
+  function problemas(cont, repintar) {
+    const regs = Store.todos("problemas");
+    const t = el("table", { class: "tabla" }, el("tr", {}, ...["Nivel", "Problemas", "Intentados", "Resueltos", "Intentos", "Veces resueltos", "A la primera", "Soluciones vistas"].map(h => el("th", {}, h))));
+    const suma = (rs, k) => rs.reduce((s, r) => s + (r[k] || 0), 0);
+    Problemas.NIVELES.forEach(n => {
+      const rs = regs.filter(r => r.nivel === n.id);
+      t.append(el("tr", {}, el("td", {}, el("b", {}, `${n.ico} ${n.nombre}`)), el("td", { class: "n" }, Problemas.deNivel(n.id).length),
+        el("td", { class: "n" }, rs.filter(r => r.intentos).length), el("td", { class: "n" }, rs.filter(r => r.resueltos).length),
+        el("td", { class: "n" }, suma(rs, "intentos")), el("td", { class: "n" }, suma(rs, "resueltos")),
+        el("td", { class: "n" }, suma(rs, "alaPrimera")), el("td", { class: "n" }, suma(rs, "soluciones"))));
+    });
+    cont.append(
+      el("p", { class: "nota" }, "Los problemas no cuentan para el ranking. Se registra, para cada problema, cuántas veces se ha intentado y cuántas se ha resuelto en esta pantalla. «A la primera»: resuelto sin ningún fallo. Ver la solución cuenta como intento, pero no como resuelto."),
+      t,
+      el("div", { class: "fila", style: "margin-top:12px" },
+        el("button", { class: "btn", onclick: () => UI.descargar(`problemas_${hoy()}.csv`, csvProblemas(), "text/csv") }, "⬇ Descargar (CSV)"),
+        el("button", { class: "btn borde-peligro", disabled: !regs.length, onclick: async () => {
+          if (!(await UI.confirmar("Poner a cero los problemas", "¿Borrar los intentos y resueltos de todos los problemas en esta pantalla?", "Poner a cero", "Cancelar"))) return;
+          for (const r of regs) await Store.borrar("problemas", r.id);
+          repintar();
+        } }, "Poner a cero")));
+  }
+  const csvProblemas = () => csv([["Problema (Lichess)", "Nivel", "Dificultad", "Intentos", "Resueltos", "A la primera", "Fallos", "Soluciones vistas", "Último intento"]]
+    .concat(Store.todos("problemas").sort((a, b) => (a.nivel - b.nivel) || (a.dificultad - b.dificultad)).map(r => [r.problema,
+      (Problemas.NIVELES.find(n => n.id === r.nivel) || {}).nombre || "", r.dificultad, r.intentos || 0, r.resueltos || 0, r.alaPrimera || 0, r.fallos || 0, r.soluciones || 0, UI.fecha(r.ultimo)])));
+
   /* ---------- Ranking ---------- */
   function ranking(cont, repintar) {
     const aj = Store.ajustes();
@@ -259,6 +286,7 @@
         `torneos.csv          Torneos y sus partidas.`,
         `explicaciones.json   Explicaciones guardadas.`,
         `valoraciones.csv     Valoraciones de la experiencia (1 a 5 estrellas) al terminar cada partida.`,
+        `problemas.csv        Problemas intentados: veces intentado y resuelto (no cuentan para el ranking).`,
         ``,
         `Para reunir los datos de varias pantallas, importa en una sola todas las copias con «Importar y fusionar»:`,
         `el ranking resultante incluye las partidas de todas ellas.`
@@ -278,7 +306,8 @@
         .concat(torneos.map(t => [t.nombre, t.sistema, UI.fecha(t.creado), (t.jugadores || []).length, (t.emparejamientos || []).length,
           partidas.filter(p => p.torneoId === t.id).length]))) },
       { nombre: "explicaciones.json", texto: JSON.stringify(Store.todos("explicaciones"), null, 1) },
-      { nombre: "valoraciones.csv", texto: csvValoraciones() }
+      { nombre: "valoraciones.csv", texto: csvValoraciones() },
+      { nombre: "problemas.csv", texto: csvProblemas() }
     ];
     return { blob: Zip.crear(archivos), nombre: `ajedrez_${nombreSeguro(pantalla) || "pantalla"}_${hoy()}.zip` };
   }

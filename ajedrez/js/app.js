@@ -56,8 +56,35 @@
           if (actual && actual.nombre === "inicio") location.reload(); else App.recargarAlVolver = true;
         });
       }
+      // Instalar como aplicación (icono en el escritorio o en la pantalla de inicio)
+      window.addEventListener("beforeinstallprompt", ev => {
+        ev.preventDefault();
+        App.avisoInstalar = ev;
+        if (actual && actual.nombre === "inicio") App.ir("inicio");
+      });
+      window.addEventListener("appinstalled", () => { App.avisoInstalar = null; UI.aviso("✓ Aplicación instalada. Ya puedes abrirla desde su icono."); });
       // Al abrir, la presentación (salvo en cada mitad de los dos tableros o si se ha desactivado)
       this.ir(!MESA && Store.ajustes().presentacion !== false ? "presentacion" : "inicio");
+    },
+
+    /* ---------- Instalación como aplicación ---------- */
+    instalada: () => matchMedia("(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)").matches || navigator.standalone === true,
+    // Se ofrece si el navegador lo permite (Chrome, Edge…) o con instrucciones en iPhone/iPad, que no tienen botón automático
+    instalable: () => !MESA && location.protocol.startsWith("http") && !App.instalada() && (!!App.avisoInstalar || /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)),
+    async instalar() {
+      if (App.avisoInstalar) {
+        const ev = App.avisoInstalar;
+        App.avisoInstalar = null;
+        ev.prompt();
+        try { await ev.userChoice; } catch (e) {}
+        if (actual && actual.nombre === "inicio") App.ir("inicio");
+        return;
+      }
+      UI.modal({ titulo: "Instalar en este iPhone o iPad", contenido:
+        `<p>En Safari:</p><ol><li>Toca el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba).</li>
+         <li>Elige <b>«Añadir a pantalla de inicio»</b>.</li><li>Toca <b>«Añadir»</b>.</li></ol>
+         <p>Aparecerá el icono de Ajedrez y la aplicación se abrirá a pantalla completa, también sin internet.</p>`,
+        botones: [{ texto: "Entendido", valor: true, clase: "prim" }] });
     },
 
     /* Cambia de pantalla. Cada pantalla es {montar(contenedor, params), desmontar?(), alInactividad?()} */
@@ -201,6 +228,7 @@
           ? tarjeta("⏯", "Continuar partida", `${enCurso.length} en pausa`, "#b36a00", () => App.ir("continuar"), "continuar")
           : tarjeta("⏯", "Continuar partida", "Ninguna en pausa", "#b36a00", null, "deshabilitada"),
         tarjeta("✨", "Partidas históricas", "Las más famosas", "#7a3fa0", () => App.ir("escaparate"), "historicas"),
+        tarjeta("🧩", "Problemas", "Encuentra la mejor jugada", "#2e8b57", () => App.ir("problemas"), "problemas"),
         tarjeta("🏁", "Torneo", "Próximamente", "#b5473a", null, "deshabilitada"),
         tarjeta("🎓", "Tutorial", "Próximamente", "#2a8c8c", null, "deshabilitada"),
         ofrecer2 ? tarjeta("◫", "Dos tableros", "Dos partidas a la vez", "#0f6e74", async () => {
@@ -226,7 +254,8 @@
         null);
       cuerpo.append(el("div", { class: "inicio-envoltura" }, portada, rejilla, panel),
         el("div", { class: "pie" }, el("button", { onclick: () => App.ir("creditos") }, "Créditos y licencias"), " · ",
-          el("button", { onclick: () => { location.href = "presentacion.html"; } }, "Presentación de la aplicación")));
+          el("button", { onclick: () => { location.href = "presentacion.html"; } }, "Presentación de la aplicación"),
+          App.instalable() ? [" · ", el("button", { class: "boton-instalar", onclick: () => App.instalar() }, "⬇ Instalar en este equipo")] : null));
     }
   };
 
@@ -288,6 +317,7 @@
         <div class="seccion"><h2>Aplicación</h2>
           <p>Aplicación de ajedrez para las pantallas táctiles del IES Ana Luisa Benítez.</p>
           <p>Reglas del ajedrez: <b>chess.js</b> de Jeff Hlywa, licencia BSD-2.</p>
+          <p>Problemas: selección de la <b>base de datos de problemas de Lichess</b> (database.lichess.org), de dominio público (CC0).</p>
           <p><a href="presentacion.html">Ver la presentación de la aplicación</a></p></div>
         <div class="seccion"><h2>Juegos de piezas</h2>
           <p class="nota">Recopilados por el proyecto Lichess. Los de licencia «no comercial» se usan solo con fines educativos.</p>

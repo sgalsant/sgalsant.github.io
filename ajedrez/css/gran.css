@@ -482,3 +482,22 @@ body.mitad .inicio { grid-auto-rows: calc(170 * var(--u)); }
   .escaparate .esc-info { width: auto; flex: 1; min-width: 260px; max-width: 50vw; }
   .escaparate .esc-llamada { width: 100%; text-align: center; }
 }
+
+/* ---------- Problemas en gran pantalla ---------- */
+body.gran .intro-problemas { font-size: calc(30 * var(--u)); max-width: none; margin: calc(10 * var(--u)) calc(40 * var(--u)); }
+body.gran .niveles { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(28 * var(--u)); max-width: none; margin: calc(30 * var(--u)) calc(40 * var(--u)); }
+body.gran .niveles .tarjeta { min-height: calc(420 * var(--u)); border-radius: calc(30 * var(--u)); padding: calc(32 * var(--u)); position: relative; overflow: hidden; }
+body.gran .niveles .tarjeta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 45%); pointer-events: none; }
+body.gran .niveles .tarjeta .ico { font-size: calc(110 * var(--u)); }
+body.gran .niveles .tarjeta b { font-size: calc(50 * var(--u)); }
+body.gran .niveles .tarjeta small { font-size: calc(26 * var(--u)); }
+body.gran .niveles .nivel-datos { font-size: calc(22 * var(--u)); padding: calc(6 * var(--u)) calc(16 * var(--u)); margin-top: calc(14 * var(--u)); }
+body.gran .totales-problemas, body.gran .pantalla .contenido > .nota { font-size: calc(24 * var(--u)); margin: calc(8 * var(--u)) calc(40 * var(--u)); max-width: none; }
+body.gran .botones-problema .btn { font-size: calc(30 * var(--u)); min-height: calc(90 * var(--u)); }
+body.gran .estado-problema { font-size: calc(36 * var(--u)); padding: calc(24 * var(--u)) calc(28 * var(--u)); border-radius: calc(20 * var(--u)); min-height: calc(130 * var(--u)); border-width: calc(4 * var(--u)); }
+body.gran .datos-problema { font-size: calc(24 * var(--u)); }
+body.gran .estado-problema { background: rgba(255, 255, 255, .07); color: #fff; border-color: rgba(255, 255, 255, .25); }
+body.gran .estado-problema.turno { border-color: #5aa0ff; }
+body.gran .estado-problema.bien { border-color: #4cd07d; color: #7ef0a6; }
+body.gran .estado-problema.mal { border-color: #ff6b6b; color: #ffb3b3; background: rgba(255, 80, 80, .12); }
+body.gran .estado-problema.resuelto { border-color: #4cd07d; color: #b9ffd0; background: rgba(76, 208, 125, .16); }
