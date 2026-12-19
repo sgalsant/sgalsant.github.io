@@ -397,3 +397,18 @@ body.barra-oculta .juego.extremos .extremo:first-child, body.barra-oculta .juego
   .jugador .capturas img { width: 22px; height: 22px; }
 }
 #mostrar-barra { right: auto; left: calc(var(--ancho-marca, 300px) + 10px); }
+
+/* ---------- Marco de madera con las coordenadas por fuera ---------- */
+.tablero-marco { position: relative; padding: 4.6%; border-radius: 1.6%; container-type: inline-size;
+  background: linear-gradient(145deg, #6b4626 0%, #4a2f17 55%, #34200f 100%);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(255, 255, 255, .12), inset 0 0 0 .5cqw rgba(0, 0, 0, .12); }
+.tablero-marco .tablero { border-radius: 2px; box-shadow: 0 0 0 .35cqw #2a190b; }
+.t-borde { position: absolute; display: grid; color: #f3dfbf; font-weight: 800; font-size: 2.7cqw; pointer-events: none; user-select: none;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .5); }
+.t-borde span { display: flex; align-items: center; justify-content: center; }
+.t-borde.arriba, .t-borde.abajo { left: 4.6%; right: 4.6%; height: 4.6%; grid-template-columns: repeat(8, 1fr); }
+.t-borde.arriba { top: 0; } .t-borde.abajo { bottom: 0; }
+.t-borde.izq, .t-borde.der { top: 4.6%; bottom: 4.6%; width: 4.6%; grid-template-rows: repeat(8, 1fr); }
+.t-borde.izq { left: 0; } .t-borde.der { right: 0; }
+.tablero-marco.derechas .t-borde span { transform: rotate(var(--contra)); }
+.t-coord { display: none; }

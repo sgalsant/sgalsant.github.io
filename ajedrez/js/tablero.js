@@ -60,7 +60,10 @@
       this.fx = e("div", { class: "t-capa t-fx" });
       this.bannerEl = e("div", { class: "t-banner" }, e("span"));
       this.raiz.append(this.casillasEl, this.resaltes, this.piezasEl, this.svg, this.fx, this.bannerEl);
-      this.marco = e("div", { class: "tablero-marco" }, this.raiz);
+      // Marco con las coordenadas por fuera del tablero, en los cuatro lados
+      this.bordes = { arriba: e("div", { class: "t-borde arriba" }), abajo: e("div", { class: "t-borde abajo" }),
+        izq: e("div", { class: "t-borde izq" }), der: e("div", { class: "t-borde der" }) };
+      this.marco = e("div", { class: "tablero-marco" }, this.raiz, ...Object.values(this.bordes));
       this.rotacion = 0;
       contenedor.append(this.marco);
       this.dibujarCasillas();
@@ -74,9 +77,15 @@
         const sq = this.casillaDeXY(x, y);
         const claro = (COLUMNAS.indexOf(sq[0]) + +sq[1]) % 2 === 1;
         const d = UI.el("div", { class: "t-casilla " + (claro ? "claro" : "oscuro"), "data-sq": sq });
-        if (x === 0) d.append(UI.el("span", { class: "t-coord fila" }, sq[1]));
-        if (y === 7) d.append(UI.el("span", { class: "t-coord col" }, sq[0]));
         this.casillasEl.append(d);
+      }
+      if (this.bordes) {
+        const cols = this.op.orientacion === "w" ? "abcdefgh" : "hgfedcba";
+        const filas = this.op.orientacion === "w" ? "87654321" : "12345678";
+        for (const [k, txt] of [["arriba", cols], ["abajo", cols], ["izq", filas], ["der", filas]]) {
+          this.bordes[k].innerHTML = "";
+          for (const ch of txt) this.bordes[k].append(UI.el("span", {}, ch));
+        }
       }
     }
 
@@ -489,7 +498,9 @@
       this.marco.style.transform = this.rotacion ? `rotate(${this.rotacion}deg)` : "";
       this.raiz.classList.toggle("enfrentado", modo === "mesa");
       this.raiz.classList.toggle("derechas", modo === "pared" && this.rotacion !== 0);
+      this.marco.classList.toggle("derechas", modo === "pared" && this.rotacion !== 0);
       this.raiz.style.setProperty("--contra", -this.rotacion + "deg");
+      this.marco.style.setProperty("--contra", -this.rotacion + "deg");
     }
 
     /* Devuelve cada pieza a su casilla (por ejemplo, si se cancela una jugada arrastrada). */

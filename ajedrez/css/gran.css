@@ -258,3 +258,9 @@ body.gran .jugador .capturas img { width: calc(54 * var(--u)); height: calc(54 *
 body.gran.barra-oculta .juego:not(.extremos):not(.enfrentado) .lateral { padding-top: calc(var(--marca-h) - 10 * var(--u)); }
 body.gran.barra-oculta { --barra: 0px; }
 body.gran #mostrar-barra { right: auto; left: calc(var(--ancho-marca, 300px) + 16 * var(--u)); }
+
+/* Marco de madera en gran pantalla (sustituye al marco dibujado con sombras) */
+body.gran .tablero, .escaparate .tablero { box-shadow: 0 0 0 .35cqw #2a190b; }
+body.gran .tablero-marco { box-shadow: 0 calc(30 * var(--u)) calc(80 * var(--u)) rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.escaparate .tablero-marco { box-shadow: 0 calc(40 * var(--u)) calc(110 * var(--u)) rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .14); }
+body.gran .zona-tablero, body.gran .juego.reloj-led.extremos.horizontal .zona-tablero { padding: 0; }
