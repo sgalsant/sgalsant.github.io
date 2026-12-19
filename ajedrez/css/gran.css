@@ -282,3 +282,5 @@ body.gran .gracias { font-size: calc(26 * var(--u)); }
 body.gran .barra-v .pista { background: rgba(255, 255, 255, .12); }
 body.gran .modal .etiqueta.aviso { background: #fde9c8; color: #8a4d00; font-size: calc(22 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)); }
 body.gran .modal .etiqueta { background: #eee; color: #5b616a; }
+body.gran .jugador-sel.anonimo { border-color: rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .06); }
+body.gran .sello-oficial { border-color: #39d353; box-shadow: 0 0 0 calc(3 * var(--u)) rgba(57, 211, 83, .2); }

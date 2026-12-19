@@ -1,5 +1,5 @@
 /* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
-const CACHE = "ajedrez-13d64768fd";
+const CACHE = "ajedrez-1095b09101";
 const ARCHIVOS = [
 "./",
 "css/app.css",

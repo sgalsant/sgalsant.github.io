@@ -81,6 +81,10 @@
     };
     if (partida.ritmo) cab.TimeControl = `${partida.ritmo.min * 60}+${partida.ritmo.inc}`;
     if (partida.causa) cab.Termination = CAUSAS[partida.causa] || partida.causa;
+    const hora = iso => { const d = new Date(iso); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, "0")).join(":"); };
+    if (partida.inicio) cab.Time = hora(partida.inicio);
+    if (partida.fin) { cab.EndDate = fechaPGN(partida.fin); cab.EndTime = hora(partida.fin); }
+    if (partida.oficial === false) cab.Annotator = "Partida libre (no cuenta para el ranking)";
     if (partida.config) {
       cab.PieceSet = partida.config.piezas;
       cab.BoardTheme = partida.config.tablero;

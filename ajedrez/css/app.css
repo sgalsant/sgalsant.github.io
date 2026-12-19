@@ -447,3 +447,5 @@ body.barra-oculta .juego.extremos .extremo:first-child, body.barra-oculta .juego
   .fila-valoracion { grid-template-columns: 1fr; gap: 2px; }
   .estrella { width: 46px; height: 46px; font-size: 38px; }
 }
+.jugador-sel.anonimo { cursor: default; border-style: solid; border-color: var(--linea); }
+.sello-oficial { border-color: #1f7a3d; box-shadow: 0 0 0 3px rgba(31, 122, 61, .15); }

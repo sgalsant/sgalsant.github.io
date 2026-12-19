@@ -136,5 +136,26 @@
     });
   }
 
-  window.UI = { $, $$, esc, el, modal, confirmar, pedirTexto, pedirPIN, aviso, fecha, reloj, descargar, descargarBlob, leerArchivo, leerArchivoBinario };
+  /* Huella (no reversible) para no guardar las contraseñas de pausa tal cual. */
+  const huella = texto => {
+    let h1 = 0x811c9dc5, h2 = 0x01000193;
+    for (let i = 0; i < texto.length; i++) {
+      const c = texto.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+      h2 = Math.imul(h2 + c, 2246822519) >>> 0;
+    }
+    return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
+  };
+  const duracion = (a, b) => {
+    if (!a || !b) return "—";
+    const min = Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000));
+    return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`;
+  };
+  /* Fin de una partida: solo la hora si terminó el mismo día que empezó. */
+  const finCorto = (ini, fin) => {
+    if (!fin) return "—";
+    const a = new Date(ini), b = new Date(fin);
+    return a.toDateString() === b.toDateString() ? b.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) : fecha(fin);
+  };
+  window.UI = { huella, duracion, finCorto, $, $$, esc, el, modal, confirmar, pedirTexto, pedirPIN, aviso, fecha, reloj, descargar, descargarBlob, leerArchivo, leerArchivoBinario };
 })();

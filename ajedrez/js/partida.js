@@ -31,6 +31,9 @@
         disposicion: params.disposicion || aj.ultimaDisposicion || (document.body.classList.contains("gran") ? "extremos" : "lado")
       };
       if (estado.disposicion === "cara") estado.disposicion = "mesa";
+      estado.oficial = !!params.oficial;
+      if (!estado.oficial) { estado.blancas = null; estado.negras = null; }
+      estado.ladoBlancas = params.ladoBlancas || "a";
       estado.estiloReloj = params.estiloReloj || aj.ultimoEstiloReloj || "paneles";
       estado.pulsar = params.pulsar !== undefined ? params.pulsar : (aj.ultimoPulsar !== undefined ? aj.ultimoPulsar : true);
       const { cuerpo } = App.pantalla(raiz, "Nueva partida");
@@ -50,7 +53,7 @@
 
       const pintar = () => {
         cuerpo.innerHTML = "";
-        const listo = estado.blancas && estado.negras;
+        const listo = !estado.oficial || (estado.blancas && estado.negras);
         const ritmos = el("div", { class: "chips" });
         RITMOS.forEach(r => ritmos.append(el("button", { class: "chip", "aria-pressed": String(mismoRitmo(r, estado.ritmo)), onclick: () => { estado.ritmo = r; pintar(); } }, textoRitmo(r))));
         const personal = estado.ritmo && !RITMOS.some(r => mismoRitmo(r, estado.ritmo));
@@ -62,14 +65,27 @@
         LIMITES.forEach(l => limites.append(el("button", { class: "chip", "aria-pressed": String(l === estado.limite), onclick: () => { estado.limite = l; pintar(); } }, textoLimite(l))));
 
         cuerpo.append(
-          el("div", { class: "seccion" }, el("h2", {}, "Jugadores"),
-            el("div", { class: "rejilla-2" }, selector("blancas"), selector("negras")),
-            el("div", { class: "fila", style: "margin-top:12px" },
-              el("button", { class: "btn", onclick: () => { [estado.blancas, estado.negras] = [estado.negras, estado.blancas]; pintar(); } }, "⇄ Intercambiar colores"),
-              el("button", { class: "btn", onclick: () => {
-                if (Math.random() < 0.5) [estado.blancas, estado.negras] = [estado.negras, estado.blancas];
-                pintar(); UI.aviso(`Blancas: ${estado.blancas ? estado.blancas.nombre : "?"}`);
-              } }, "🎲 Sortear colores"))),
+          estado.oficial
+            ? el("div", { class: "seccion sello-oficial" }, el("h2", {}, "Jugadores · ✔ partida para el ranking"),
+                el("p", { class: "nota" }, "Validada por el profesor: el resultado contará para el ranking."),
+                el("div", { class: "rejilla-2" }, selector("blancas"), selector("negras")),
+                el("div", { class: "fila", style: "margin-top:12px" },
+                  el("button", { class: "btn", onclick: () => { [estado.blancas, estado.negras] = [estado.negras, estado.blancas]; pintar(); } }, "⇄ Intercambiar colores"),
+                  el("button", { class: "btn", onclick: () => {
+                    if (Math.random() < 0.5) [estado.blancas, estado.negras] = [estado.negras, estado.blancas];
+                    pintar(); UI.aviso(`Blancas: ${estado.blancas ? estado.blancas.nombre : "?"}`);
+                  } }, "🎲 Sortear colores"),
+                  el("button", { class: "btn", onclick: () => { estado.oficial = false; estado.blancas = estado.negras = null; pintar(); } }, "Pasar a partida libre")))
+            : el("div", { class: "seccion" }, el("h2", {}, "Jugadores · partida libre"),
+                el("div", { class: "rejilla-2" },
+                  el("div", { class: "jugador-sel lleno anonimo" }, el("img", { class: "ficha", alt: "", src: rutaPieza(estado.config.piezas, "wK") }), el("div", {}, el("b", {}, "Blancas"))),
+                  el("div", { class: "jugador-sel lleno anonimo" }, el("img", { class: "ficha", alt: "", src: rutaPieza(estado.config.piezas, "bK") }), el("div", {}, el("b", {}, "Negras")))),
+                el("p", { class: "nota" }, "Sin el profesor no se escriben nombres: decidid quién lleva cada color o sorteadlo. La partida se guarda, pero no cuenta para el ranking."),
+                el("div", { class: "fila", style: "margin-top:12px" },
+                  el("button", { class: "btn", onclick: () => sortearLibre(estado) }, "🎲 Sortear quién lleva blancas"),
+                  el("button", { class: "btn prim", onclick: async () => {
+                    if (await UI.pedirPIN("Partida para el ranking")) { estado.oficial = true; pintar(); }
+                  } }, "🔒 Partida para el ranking (profesor)"))),
           el("div", { class: "seccion" }, el("h2", {}, "Ritmo de juego (minutos + segundos por jugada)"), ritmos),
           el("div", { class: "seccion" }, el("h2", {}, "Jugadas que se pueden deshacer (con permiso del rival)"), limites),
           estado.ritmo ? el("div", { class: "seccion" }, el("h2", {}, "Reloj"),
@@ -99,6 +115,17 @@
     }
   };
 
+  /* Sorteo en partida libre: decide en qué lado de la pantalla juegan las blancas. */
+  async function sortearLibre(estado) {
+    estado.ladoBlancas = Math.random() < 0.5 ? "a" : "b";
+    const disp = disposicionDe(estado);
+    const lado = disp === "mesa"
+      ? (estado.ladoBlancas === "a" ? "el jugador sentado abajo (o a la izquierda)" : "el jugador sentado arriba (o a la derecha)")
+      : (estado.ladoBlancas === "a" ? "el jugador de la IZQUIERDA" : "el jugador de la DERECHA");
+    Sonido.tocar("aviso");
+    await UI.modal({ titulo: "🎲 Sorteo", contenido: `<p style="font-size:1.4em">Juega con <b>blancas</b> ${lado}.</p>` });
+  }
+
   async function pedirRitmo(actual) {
     const min = el("input", { type: "number", min: 1, max: 180, value: actual ? actual.min : 10 });
     const inc = el("input", { type: "number", min: 0, max: 60, value: actual ? actual.inc : 0 });
@@ -120,8 +147,9 @@
     const ms = n.ritmo ? n.ritmo.min * 60000 : null;
     return {
       tipo: "partida", estado: "en_curso",
-      blancas: { id: n.blancas.id, nombre: n.blancas.nombre, grupo: n.blancas.grupo || "" },
-      negras: { id: n.negras.id, nombre: n.negras.nombre, grupo: n.negras.grupo || "" },
+      oficial: !!n.oficial,
+      blancas: n.oficial && n.blancas ? { id: n.blancas.id, nombre: n.blancas.nombre, grupo: n.blancas.grupo || "" } : { id: null, nombre: "Blancas", grupo: "" },
+      negras: n.oficial && n.negras ? { id: n.negras.id, nombre: n.negras.nombre, grupo: n.negras.grupo || "" } : { id: null, nombre: "Negras", grupo: "" },
       inicio: new Date().toISOString(), fin: null,
       ritmo: n.ritmo, limiteDeshacer: n.limite, deshacerUsados: { w: 0, b: 0 },
       jugadas: [], deshechas: [], relojes: { w: ms, b: ms },
@@ -129,7 +157,7 @@
       pantalla: Store.ajustes().nombrePantalla || "",
       torneoId: n.torneoId || null, ronda: n.ronda || null, torneoNombre: n.torneoNombre || null,
       config: Object.assign({}, n.config),
-      disposicion: n.disposicion || "lado", ladoBlancas: "a",
+      disposicion: n.disposicion || "lado", ladoBlancas: n.ladoBlancas || "a", clavePausa: null,
       estiloReloj: n.estiloReloj || "paneles", pulsar: !!n.pulsar && !!n.ritmo, pendiente: null
     };
   }
@@ -155,9 +183,9 @@
         el("button", { class: "btn peq", onclick: cambiarDisposicion }, "⇆ Disposición"),
         S.bLados = el("button", { class: "btn peq", onclick: cambiarLados }, "🔄 Cambiar lados"),
         el("button", { class: "btn peq", onclick: cambiarEstiloReloj }, "⏱ Reloj"),
-        el("button", { class: "btn peq", onclick: () => pausar(!S.pausada) }, "⏸ Parar relojes")
+        el("button", { class: "btn peq", onclick: pedirParada }, "⏸ Parar relojes")
       ];
-      const { pantalla, cuerpo } = App.pantalla(raiz, `${reg.blancas.nombre} contra ${reg.negras.nombre}${reg.torneoNombre ? " · " + reg.torneoNombre : ""}`, { acciones });
+      const { pantalla, cuerpo } = App.pantalla(raiz, reg.oficial === false ? "Partida libre (no cuenta para el ranking)" : `${reg.blancas.nombre} contra ${reg.negras.nombre}${reg.torneoNombre ? " · " + reg.torneoNombre : ""}`, { acciones });
       cuerpo.remove();
       const zona = el("div", { class: "zona-tablero", style: "position:relative" });
       S.juegoEl = el("div", { class: "juego" });
@@ -377,7 +405,7 @@
     const ventana = () => { const t = el("div", { class: "t" }), sub = el("div", { class: "sub" }); return { w: el("div", { class: "ventana" }, t, sub), t, sub }; };
     const pulsador = c => el("button", { class: "pulsador", "aria-label": "Pulsador de " + (c === "w" ? "blancas" : "negras"), onclick: () => pulsarReloj(c) }, "PULSA");
     S.led = { raiz: el("div", { class: "reloj-led" }), v: { w: ventana(), b: ventana() }, p: { w: pulsador("w"), b: pulsador("b") },
-      pausa: el("button", { class: "pausa-reloj", title: "Parar o continuar los dos relojes", onclick: () => pausar(!S.pausada) }, "⏸") };
+      pausa: el("button", { class: "pausa-reloj", title: "Parar o continuar los dos relojes", onclick: pedirParada }, "⏸") };
   }
   /* Coloca la ventana y el pulsador de cada jugador en su lado (izq = color del jugador de la izquierda). */
   function ordenarLed(izq) {
@@ -503,6 +531,7 @@
   }
 
   async function pedirDeshacer(color) {
+    if (S.pausada) { UI.aviso("La partida está parada: primero hay que continuarla"); return; }
     if (S.terminada || S.ocupado) return;
     if (S.pendiente && S.pendiente !== color) { UI.aviso("Espera a que tu rival pulse su reloj"); return; }
     const yo = color === "w" ? S.reg.blancas : S.reg.negras;
@@ -532,6 +561,7 @@
   }
 
   async function ofrecerTablas(color) {
+    if (S.pausada) { UI.aviso("La partida está parada: primero hay que continuarla"); return; }
     if (S.terminada || S.ocupado) return;
     const yo = color === "w" ? S.reg.blancas : S.reg.negras;
     const ok = await preguntarRival(color, "Oferta de tablas", `<b>${esc(yo.nombre)}</b> ofrece tablas.`);
@@ -540,6 +570,7 @@
   }
 
   async function rendirse(color) {
+    if (S.pausada) { UI.aviso("La partida está parada: primero hay que continuarla"); return; }
     if (S.terminada || S.ocupado) return;
     const yo = color === "w" ? S.reg.blancas : S.reg.negras;
     const estabaCorriendo = S.corriendo;
@@ -555,8 +586,45 @@
   function mostrarPausa(texto, boton) {
     quitarPausa();
     S.capaPausa = el("div", { class: "pausa-capa" }, el("div", { class: "caja-pausa" }, el("div", {}, "⏸ " + texto),
-      el("button", { class: "btn prim", onclick: () => pausar(false) }, boton)));
+      el("button", { class: "btn prim", onclick: intentarContinuar }, S.reg.clavePausa ? "🔒 " + boton.replace("▶ ", "") : boton)));
     S.zona.append(S.capaPausa);
+  }
+  /* Parar los dos relojes, opcionalmente con una contraseña de 5 cifras que hará falta para continuar. */
+  async function pedirParada() {
+    if (!S || S.terminada) return;
+    if (S.pausada) return intentarContinuar();
+    const estaba = S.corriendo;
+    pararReloj();
+    const campo = el("input", { type: "password", inputmode: "numeric", autocomplete: "off", maxlength: 5, class: "pin", placeholder: "•••••" });
+    const r = await UI.modal({ titulo: "Parar los relojes", contenido: el("div", {},
+      el("p", {}, "Los dos relojes se paran y nadie puede mover hasta continuar."),
+      el("p", { class: "nota" }, "Si la partida se deja para otro momento, podéis protegerla con una contraseña de 5 cifras: hará falta para continuarla. Si se olvida, el profesor puede quitarla."),
+      el("label", { class: "campo" }, el("span", {}, "Contraseña (opcional, 5 cifras)"), campo)),
+      botones: [{ texto: "Cancelar", valor: null }, { texto: "Parar", clase: "prim", valor: () => campo.value.trim(), antes: () => {
+        const v = campo.value.trim();
+        if (v && !/^\d{5}$/.test(v)) { UI.aviso("La contraseña debe tener exactamente 5 cifras"); return false; }
+      } }] });
+    if (r === null || !S) { if (S && estaba) arrancarReloj(); return; }
+    S.reg.clavePausa = r ? UI.huella(S.reg.id + ":" + r) : null;
+    pausar(true, r ? "Partida parada con contraseña" : "Relojes parados");
+  }
+  async function intentarContinuar() {
+    if (!S) return;
+    if (!S.reg.clavePausa) return pausar(false);
+    const campo = el("input", { type: "password", inputmode: "numeric", autocomplete: "off", maxlength: 5, class: "pin", placeholder: "•••••" });
+    const r = await UI.modal({ titulo: "Continuar la partida", contenido: el("div", {}, el("p", {}, "Esta partida está protegida. Introduce la contraseña de 5 cifras."), campo),
+      botones: [{ texto: "Cancelar", valor: null }, { texto: "La ha olvidado (profesor)", valor: "profesor" },
+        { texto: "Continuar", clase: "prim", valor: () => campo.value.trim(), antes: () => {
+          if (UI.huella(S.reg.id + ":" + campo.value.trim()) === S.reg.clavePausa) return true;
+          Sonido.tocar("error"); UI.aviso("Contraseña incorrecta"); campo.value = ""; campo.focus(); return false;
+        } }] });
+    if (r === null || !S) return;
+    if (r === "profesor") {
+      if (await UI.pedirPIN("Quitar la contraseña de la partida")) { S.reg.clavePausa = null; UI.aviso("Contraseña quitada"); pausar(false); }
+      return;
+    }
+    if (UI.huella(S.reg.id + ":" + r) === S.reg.clavePausa) { S.reg.clavePausa = null; pausar(false); }
+    else { Sonido.tocar("error"); UI.aviso("Contraseña incorrecta"); }
   }
   function quitarPausa() { if (S.capaPausa) { S.capaPausa.remove(); S.capaPausa = null; } }
   function pausar(si, texto = "Partida en pausa") {
@@ -601,7 +669,9 @@
     reg.resultado = resultado;
     reg.causa = causa;
     reg.fin = new Date().toISOString();
-    reg.puntua = !!reg.torneoId || Reglas.cumpleMinimo(reg.jugadas.length);
+    // Solo puntúan las partidas validadas por el profesor (y las de torneo)
+    reg.puntua = reg.oficial !== false && (!!reg.torneoId || Reglas.cumpleMinimo(reg.jugadas.length));
+    reg.clavePausa = null;
     await Store.guardar("partidas", reg);
     if (reg.torneoId && window.Torneo && Torneo.alTerminarPartida) await Torneo.alTerminarPartida(reg);
     actualizar();
@@ -646,7 +716,9 @@
     let html = `<p style="font-size:26px;font-weight:800">${ganador ? `🏆 Gana ${esc(ganador.nombre)}` : "🤝 Tablas"}</p>
       <p>Motivo: ${esc(Reglas.CAUSAS[reg.causa] || reg.causa)}.</p>`;
     if (pts) html += `<p>Puntos para el ranking: <b>${esc(reg.blancas.nombre)} +${pts.w}</b> · <b>${esc(reg.negras.nombre)} +${pts.b}</b>.</p>`;
+    else if (reg.oficial === false) html += `<p class="etiqueta" style="font-size:16px">Partida libre: queda guardada, pero no cuenta para el ranking.</p>`;
     else html += `<p class="etiqueta aviso" style="font-size:16px">No puntúa: hacen falta al menos ${Reglas.MIN_MOVIMIENTOS} movimientos de cada jugador.</p>`;
+    html += `<p class="nota">Empezó: ${UI.fecha(reg.inicio)} · terminó: ${UI.fecha(reg.fin)} · duración: ${UI.duracion(reg.inicio, reg.fin)}</p>`;
     const cont = el("div", { html });
     cont.append(valoracion(reg));
     const r = await UI.modal({ titulo: "Fin de la partida", contenido: cont, clase: "fin-partida", cerrable: false, botones: [
@@ -657,7 +729,11 @@
     if (r === "ver") App.ir("visor", { id: reg.id, volver: "inicio" });
     else if (r === "revancha") {
       const jug = id => Store.obtener("jugadores", id);
-      App.ir("partida", { nueva: { blancas: jug(reg.negras.id) || reg.negras, negras: jug(reg.blancas.id) || reg.blancas, ritmo: reg.ritmo, limite: reg.limiteDeshacer, config: reg.config, disposicion: reg.disposicion, estiloReloj: reg.estiloReloj, pulsar: reg.pulsar } });
+      let oficial = false;
+      if (reg.oficial) oficial = await UI.pedirPIN("Revancha para el ranking (si se cancela, será una partida libre)");
+      App.ir("partida", { nueva: { oficial, blancas: oficial ? jug(reg.negras.id) || reg.negras : null, negras: oficial ? jug(reg.blancas.id) || reg.blancas : null,
+        ladoBlancas: reg.ladoBlancas === "b" ? "a" : "b",
+        ritmo: reg.ritmo, limite: reg.limiteDeshacer, config: reg.config, disposicion: reg.disposicion, estiloReloj: reg.estiloReloj, pulsar: reg.pulsar } });
     } else if (reg.torneoId) App.ir("torneo", { id: reg.torneoId });
     else App.ir("inicio");
   }

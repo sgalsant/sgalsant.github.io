@@ -41,16 +41,18 @@
             .filter(p => !q || Comp.normalizar(p.blancas.nombre + " " + p.negras.nombre + " " + (p.torneoNombre || "")).includes(q))
             .sort((a, b) => (b.inicio || "").localeCompare(a.inicio || ""));
           if (!ps.length) { lista.append(el("div", { class: "vacio" }, "No hay partidas guardadas.")); return; }
-          const t = el("table", { class: "tabla" }, el("tr", {}, ...["Fecha", "Blancas", "", "Negras", "Final", "Jugadas", ""].map(h => el("th", {}, h))));
+          const t = el("table", { class: "tabla" }, el("tr", {}, ...["Inicio", "Fin", "Blancas", "", "Negras", "Final", "Jugadas", ""].map(h => el("th", {}, h))));
           ps.forEach(p => {
             const etiquetas = [];
             if (p.estado === "en_curso") etiquetas.push(el("span", { class: "etiqueta aviso" }, "en juego"));
             else if (p.estado === "abandonada") etiquetas.push(el("span", { class: "etiqueta" }, "sin terminar"));
             else if (p.importada) etiquetas.push(el("span", { class: "etiqueta" }, "importada"));
+            else if (p.oficial === false) etiquetas.push(el("span", { class: "etiqueta" }, "libre"));
             else if (!Reglas.puntosPartida(p)) etiquetas.push(el("span", { class: "etiqueta aviso" }, "no puntúa"));
+            if (p.clavePausa) etiquetas.push(el("span", { class: "etiqueta aviso" }, "🔒 con contraseña"));
             if (p.torneoNombre) etiquetas.push(el("span", { class: "etiqueta ok" }, p.torneoNombre));
             t.append(el("tr", { class: "clic", onclick: () => abrirPartida(p) },
-              el("td", {}, UI.fecha(p.inicio)), el("td", {}, el("b", {}, p.blancas.nombre)),
+              el("td", {}, UI.fecha(p.inicio)), el("td", {}, UI.finCorto(p.inicio, p.fin)), el("td", {}, el("b", {}, p.blancas.nombre)),
               el("td", { style: "font-weight:800" }, Reglas.resultadoCorto(p.resultado)),
               el("td", {}, el("b", {}, p.negras.nombre)),
               el("td", {}, p.causa ? Reglas.CAUSAS[p.causa] || p.causa : "—"),

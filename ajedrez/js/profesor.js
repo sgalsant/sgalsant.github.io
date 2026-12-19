@@ -80,16 +80,21 @@
     const ps = Store.todos("partidas").sort((a, b) => (b.inicio || "").localeCompare(a.inicio || ""));
     cont.append(el("p", { class: "nota" }, "«No puntúa» saca una partida del ranking sin borrarla (por ejemplo, si se jugó de broma)."));
     if (!ps.length) { cont.append(el("div", { class: "vacio" }, "No hay partidas.")); return; }
-    const t = el("table", { class: "tabla" }, el("tr", {}, ...["Fecha", "Partida", "Resultado", "Ranking", ""].map(h => el("th", {}, h))));
+    const t = el("table", { class: "tabla" }, el("tr", {}, ...["Inicio", "Fin", "Partida", "Resultado", "Ranking", ""].map(h => el("th", {}, h))));
     ps.forEach(p => {
       const cuenta = !!Reglas.puntosPartida(p);
       t.append(el("tr", {},
-        el("td", {}, UI.fecha(p.inicio)),
-        el("td", {}, el("b", {}, `${p.blancas.nombre} – ${p.negras.nombre}`), p.torneoNombre ? el("span", { class: "etiqueta ok" }, p.torneoNombre) : null),
+        el("td", {}, UI.fecha(p.inicio)), el("td", {}, UI.finCorto(p.inicio, p.fin)),
+        el("td", {}, el("b", {}, `${p.blancas.nombre} – ${p.negras.nombre}`), p.torneoNombre ? el("span", { class: "etiqueta ok" }, p.torneoNombre) : null,
+          p.oficial === false ? el("span", { class: "etiqueta" }, "libre") : null, p.clavePausa ? el("span", { class: "etiqueta aviso" }, "🔒 contraseña") : null),
         el("td", {}, Reglas.textoResultado(p)),
-        el("td", {}, p.estado !== "terminada" || p.importada ? "—" : cuenta ? el("span", { class: "etiqueta ok" }, "puntúa") : el("span", { class: "etiqueta aviso" }, p.anulada ? "anulada" : "no puntúa")),
+        el("td", {}, p.estado !== "terminada" || p.importada || p.oficial === false ? "—" : cuenta ? el("span", { class: "etiqueta ok" }, "puntúa") : el("span", { class: "etiqueta aviso" }, p.anulada ? "anulada" : "no puntúa")),
         el("td", {}, el("div", { class: "fila" },
           el("button", { class: "btn peq", onclick: () => App.ir("visor", { id: p.id, volver: "profesor" }) }, "Ver"),
+          p.clavePausa ? el("button", { class: "btn peq", onclick: async () => {
+            if (!(await UI.confirmar("Quitar contraseña", "La partida se podrá continuar sin contraseña. ¿Quitarla?"))) return;
+            p.clavePausa = null; await Store.guardar("partidas", p); UI.aviso("Contraseña quitada"); repintar();
+          } }, "🔓 Quitar contraseña") : null,
           p.estado === "terminada" && p.puntua && !p.importada ? el("button", { class: "btn peq", onclick: async () => { p.anulada = !p.anulada; await Store.guardar("partidas", p); repintar(); } }, p.anulada ? "Volver a puntuar" : "No puntúa") : null,
           el("button", { class: "btn peq borde-peligro", onclick: async () => {
             if (await UI.confirmar("Borrar partida", `¿Borrar la partida ${esc(p.blancas.nombre)} – ${esc(p.negras.nombre)}? Sus puntos desaparecerán del ranking.`, "Borrar", "Cancelar")) { await Store.borrar("partidas", p.id); repintar(); }
@@ -247,8 +252,8 @@
       ].join("\r\n") },
       { nombre: "copia_completa.json", texto: JSON.stringify(datos, null, 1) },
       { nombre: "partidas.pgn", texto: terminadas.map(Reglas.pgnDePartida).join("\n") },
-      { nombre: "partidas.csv", texto: csv([["Fecha", "Blancas", "Grupo blancas", "Negras", "Grupo negras", "Resultado", "Motivo", "Movimientos", "Ritmo", "Puntúa", "Torneo", "Ronda", "Pantalla"]]
-        .concat(partidas.map(p => [UI.fecha(p.inicio), p.blancas.nombre, p.blancas.grupo, p.negras.nombre, p.negras.grupo,
+      { nombre: "partidas.csv", texto: csv([["Inicio", "Fin", "Duración", "Tipo", "Blancas", "Grupo blancas", "Negras", "Grupo negras", "Resultado", "Motivo", "Movimientos", "Ritmo", "Puntúa", "Torneo", "Ronda", "Pantalla"]]
+        .concat(partidas.map(p => [UI.fecha(p.inicio), UI.fecha(p.fin), UI.duracion(p.inicio, p.fin), p.oficial === false ? "libre" : "ranking", p.blancas.nombre, p.blancas.grupo, p.negras.nombre, p.negras.grupo,
           p.estado === "terminada" ? Reglas.resultadoCorto(p.resultado) : Reglas.textoResultado(p), Reglas.CAUSAS[p.causa] || "",
           Math.ceil(p.jugadas.length / 2), p.ritmo ? `${p.ritmo.min}+${p.ritmo.inc}` : "sin reloj",
           Reglas.puntosPartida(p) ? "sí" : "no", p.torneoNombre || "", p.ronda || "", pantalla]))) },

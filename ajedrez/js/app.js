@@ -105,10 +105,11 @@
         rejilla.append(el("button", { class: "tarjeta reanudar", onclick: () => App.ir("partida", { reanudar: p.id }) },
           el("span", { class: "ico" }, "⏯"),
           el("div", { style: "margin-left:18px;flex:1" },
-            el("b", {}, "Reanudar partida"),
+            el("b", {}, (p.clavePausa ? "🔒 " : "") + "Reanudar partida"),
             el("small", {}, `${p.blancas.nombre} (blancas) contra ${p.negras.nombre} (negras) · ${p.jugadas.length} medias jugadas`)),
           el("span", { class: "btn borde-peligro peq", onclick: async ev => {
             ev.stopPropagation();
+            if (p.clavePausa && !(await UI.pedirPIN("La partida está protegida con contraseña"))) return;
             if (await UI.confirmar("Dejar sin terminar", "La partida se guardará como «sin terminar» y no puntuará. ¿Continuar?")) {
               p.estado = "abandonada"; p.fin = new Date().toISOString(); p.causa = "abandonada";
               await Store.guardar("partidas", p); App.ir("inicio");
