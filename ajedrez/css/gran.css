@@ -287,3 +287,16 @@ body.gran .sello-oficial { border-color: #39d353; box-shadow: 0 0 0 calc(3 * var
 body.gran #marca-profesor { font-size: calc(22 * var(--u)); gap: calc(10 * var(--u)); padding: calc(6 * var(--u)) calc(8 * var(--u)) calc(6 * var(--u)) calc(16 * var(--u)); margin-left: calc(10 * var(--u)); }
 body.gran #marca-profesor button { min-height: calc(48 * var(--u)); padding: 0 calc(20 * var(--u)); }
 body.gran .aviso-fabrica { background: rgba(242, 193, 78, .14); border-color: rgba(242, 193, 78, .55); color: #ffe6a6; }
+body.gran .inicio .reanudar.pausadas { background: rgba(255, 255, 255, .95); color: #1f2328; padding: calc(20 * var(--u)) calc(24 * var(--u)); gap: calc(10 * var(--u)); min-height: 0; }
+body.gran .cabecera-pausadas b { font-size: calc(32 * var(--u)); }
+body.gran .cabecera-pausadas small { font-size: calc(20 * var(--u)); color: #5b616a; }
+body.gran .fila-pausada .retomar { min-height: calc(80 * var(--u)); padding: calc(10 * var(--u)) calc(16 * var(--u)); }
+body.gran .fila-pausada .nombres { font-size: calc(26 * var(--u)); }
+body.gran .fila-pausada .detalle { font-size: calc(18 * var(--u)); color: #5b616a; }
+body.gran .reanudar .btn:not(.prim) { background: #faf8f3; color: #b3261e; border-color: #e7b6b2; }
+body.gran .panel-inicio .reanudar.pausadas { border-radius: calc(26 * var(--u)); border: calc(4 * var(--u)) solid #f2c14e; box-shadow: 0 calc(12 * var(--u)) calc(30 * var(--u)) rgba(0, 0, 0, .35); }
+body.gran .panel-inicio .fila-pausada .retomar { grid-template-columns: 1fr; }
+body.gran .panel-inicio .fila-pausada .retomar .btn { display: none; }
+body.gran .panel-inicio .cabecera-pausadas small { display: none; }
+body.gran .reanudar.pausadas { background: rgba(255, 255, 255, .96); color: #1f2328; }
+body.gran .reanudar.pausadas .nombres, body.gran .reanudar.pausadas b { color: #1f2328; }

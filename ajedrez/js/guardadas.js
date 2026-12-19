@@ -13,7 +13,7 @@
       const filtros = el("div", { class: "filtros" });
       const lista = el("div");
       cuerpo.append(tabs, filtros, lista);
-      const estado = { jugador: "", texto: "" };
+      const estado = { jugador: "", texto: "", estado: params.estado || "" };
 
       const pintarTabs = () => {
         tabs.innerHTML = "";
@@ -29,7 +29,10 @@
           const sel = el("select", {}, el("option", { value: "" }, "Todos los jugadores"),
             ...Comp.jugadoresActivos().map(j => el("option", { value: j.id, selected: estado.jugador === j.id }, Comp.nombreCompleto(j))));
           sel.onchange = () => { estado.jugador = sel.value; pintar(); };
-          filtros.append(sel);
+          const selEstado = el("select", {}, ...[["", "Todas"], ["en_curso", "En pausa"], ["terminada", "Terminadas"], ["abandonada", "Sin terminar"]]
+            .map(([v, n]) => el("option", { value: v, selected: estado.estado === v }, n)));
+          selEstado.onchange = () => { estado.estado = selEstado.value; pintar(); };
+          filtros.append(sel, selEstado);
         }
       };
       const pintar = () => {
@@ -38,13 +41,14 @@
         if (pestaña === "partidas") {
           const ps = Store.todos("partidas")
             .filter(p => !estado.jugador || p.blancas.id === estado.jugador || p.negras.id === estado.jugador)
+            .filter(p => !estado.estado || p.estado === estado.estado)
             .filter(p => !q || Comp.normalizar(p.blancas.nombre + " " + p.negras.nombre + " " + (p.torneoNombre || "")).includes(q))
             .sort((a, b) => (b.inicio || "").localeCompare(a.inicio || ""));
           if (!ps.length) { lista.append(el("div", { class: "vacio" }, "No hay partidas guardadas.")); return; }
           const t = el("table", { class: "tabla" }, el("tr", {}, ...["Inicio", "Fin", "Blancas", "", "Negras", "Final", "Jugadas", ""].map(h => el("th", {}, h))));
           ps.forEach(p => {
             const etiquetas = [];
-            if (p.estado === "en_curso") etiquetas.push(el("span", { class: "etiqueta aviso" }, "en juego"));
+            if (p.estado === "en_curso") etiquetas.push(el("span", { class: "etiqueta aviso" }, "en pausa"));
             else if (p.estado === "abandonada") etiquetas.push(el("span", { class: "etiqueta" }, "sin terminar"));
             else if (p.importada) etiquetas.push(el("span", { class: "etiqueta" }, "importada"));
             else if (p.oficial === false) etiquetas.push(el("span", { class: "etiqueta" }, "libre"));
@@ -79,8 +83,8 @@
 
   async function abrirPartida(p) {
     if (p.estado === "en_curso") {
-      const r = await UI.modal({ titulo: "Partida en juego", contenido: "<p>Esta partida no ha terminado.</p>", botones: [
-        { texto: "Cancelar", valor: null }, { texto: "Ver jugadas", valor: "ver" }, { texto: "Reanudar", valor: "reanudar", clase: "prim" }] });
+      const r = await UI.modal({ titulo: "Partida en pausa", contenido: "<p>Esta partida no ha terminado. Puedes retomarla donde se quedó.</p>", botones: [
+        { texto: "Cancelar", valor: null }, { texto: "Ver jugadas", valor: "ver" }, { texto: "Retomar", valor: "reanudar", clase: "prim" }] });
       if (r === "reanudar") App.ir("partida", { reanudar: p.id });
       if (r === "ver") App.ir("visor", { id: p.id });
       return;

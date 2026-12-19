@@ -174,21 +174,30 @@
       const enCurso = Store.todos("partidas").filter(p => p.estado === "en_curso").sort((a, b) => (b.modificado || "").localeCompare(a.modificado || ""));
       const rejilla = el("div", { class: "inicio" });
       if (enCurso.length) {
-        const p = enCurso[0];
-        rejilla.append(el("button", { class: "tarjeta reanudar", onclick: () => App.ir("partida", { reanudar: p.id }) },
-          el("span", { class: "ico" }, "⏯"),
-          el("div", { style: "margin-left:18px;flex:1" },
-            el("b", {}, (p.clavePausa ? "🔒 " : "") + "Reanudar partida"),
-            el("small", {}, `${p.blancas.nombre} (blancas) contra ${p.negras.nombre} (negras) · ${p.jugadas.length} medias jugadas`)),
-          el("span", { class: "btn borde-peligro peq", onclick: async ev => {
-            ev.stopPropagation();
+        // Todas las partidas en pausa: se puede retomar o dejar sin terminar cualquiera
+        const MAX = 4;
+        const caja = el("div", { class: "tarjeta reanudar pausadas" },
+          el("div", { class: "cabecera-pausadas" }, el("span", { class: "ico" }, "⏯"),
+            el("b", {}, enCurso.length === 1 ? "Partida en pausa" : `Partidas en pausa (${enCurso.length})`),
+            el("small", {}, "Toca una para retomarla")));
+        enCurso.slice(0, MAX).forEach(p => caja.append(el("div", { class: "fila-pausada" },
+          el("button", { class: "retomar", onclick: () => App.ir("partida", { reanudar: p.id }) },
+            el("span", { class: "nombres" }, (p.clavePausa ? "🔒 " : "") + (p.oficial === false ? "Partida libre" : `${p.blancas.nombre} – ${p.negras.nombre}`)),
+            el("span", { class: "detalle" }, `empezada ${UI.fecha(p.inicio)} · parada a las ${new Date(p.modificado || p.inicio).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}` +
+              ` · ${Math.ceil(p.jugadas.length / 2)} ${Math.ceil(p.jugadas.length / 2) === 1 ? "jugada" : "jugadas"}` + (p.jugadas.length ? ` · última: ${Reglas.sanES(p.jugadas[p.jugadas.length - 1].san)}` : "") +
+              (p.ritmo ? ` · ${UI.reloj(p.relojes.w)} / ${UI.reloj(p.relojes.b)}` : "")),
+            el("span", { class: "btn prim peq" }, "▶ Retomar")),
+          el("button", { class: "btn borde-peligro peq", title: "Dejar sin terminar", onclick: async () => {
             if (p.clavePausa && !(await UI.pedirPIN("La partida está protegida con contraseña"))) return;
             if (await UI.confirmar("Dejar sin terminar", "La partida se guardará como «sin terminar» y no puntuará. ¿Continuar?")) {
               p.estado = "abandonada"; p.fin = new Date().toISOString(); p.causa = "abandonada";
               await Store.guardar("partidas", p); App.ir("inicio");
             }
-          } }, "Dejar sin terminar")));
-      }
+          } }, "✕"))));
+        if (enCurso.length > MAX) caja.append(el("button", { class: "btn peq ver-todas", onclick: () => App.ir("guardadas", { pestaña: "partidas", estado: "en_curso" }) },
+          `Ver las ${enCurso.length} partidas en pausa`));
+        App.cajaPausadas = caja;
+      } else App.cajaPausadas = null;
       const tarjeta = (ico, titulo, sub, color, accion, clase = "") =>
         el("button", { class: "tarjeta " + clase, style: `background:${color}`, onclick: accion, disabled: clase.includes("deshabilitada"), "aria-disabled": clase.includes("deshabilitada") ? "true" : null },
           el("span", { class: "ico" }, ico), el("div", {}, el("b", {}, titulo), el("small", {}, sub)));
@@ -217,6 +226,11 @@
           el("div", {}, el("b", {}, semana), el("span", {}, "esta semana")),
           el("div", {}, el("b", {}, Store.todos("jugadores").filter(j => j.activo !== false).length), el("span", {}, "jugadores"))),
         el("button", { class: "btn", onclick: () => App.ir("escaparate") }, "✨ Ver partidas históricas"));
+      // En gran pantalla las partidas en pausa van en el panel lateral para no empujar el menú
+      if (App.cajaPausadas) {
+        if (document.body.classList.contains("gran")) panel.prepend(App.cajaPausadas);
+        else rejilla.prepend(App.cajaPausadas);
+      }
       cuerpo.append(el("div", { class: "inicio-envoltura" }, portada, rejilla, panel),
         el("div", { class: "pie" }, el("button", { onclick: () => App.ir("creditos") }, "Créditos y licencias")));
     }

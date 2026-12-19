@@ -487,3 +487,20 @@ body.sesion-profesor #marca { background: linear-gradient(135deg, #1d4f8c, #8a5a
   .jugador .reloj { font-size: 36px; min-width: 130px; padding: 2px 12px; }
   .jugador .nombre { font-size: 20px; }
 }
+
+/* ---------- Partidas en pausa en el inicio ---------- */
+.inicio .reanudar.pausadas { display: flex; flex-direction: column; align-items: stretch; gap: 8px; cursor: default; padding: 16px 18px; text-align: left; }
+.cabecera-pausadas { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cabecera-pausadas .ico { font-size: 34px !important; }
+.cabecera-pausadas b { font-size: 22px; }
+.cabecera-pausadas small { color: var(--suave); }
+.fila-pausada { display: flex; gap: 8px; align-items: stretch; }
+.fila-pausada .retomar { flex: 1; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-items: center; gap: 2px 12px; text-align: left;
+  padding: 8px 12px; border-radius: 12px; border: 1px solid var(--linea); background: #faf8f3; cursor: pointer; min-height: 60px; }
+.fila-pausada .retomar:active { transform: scale(.99); }
+.fila-pausada .nombres { font-weight: 800; font-size: 18px; }
+.fila-pausada .detalle { grid-row: 2; font-size: 14px; color: var(--suave); }
+.fila-pausada .retomar .btn { grid-row: 1 / span 2; grid-column: 2; pointer-events: none; }
+.fila-pausada > .btn { min-width: 52px; }
+.ver-todas { align-self: flex-start; }
+.inicio .tarjeta.principal .ico { font-size: 96px; }
