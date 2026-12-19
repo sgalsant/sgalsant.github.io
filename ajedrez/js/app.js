@@ -56,7 +56,8 @@
           if (actual && actual.nombre === "inicio") location.reload(); else App.recargarAlVolver = true;
         });
       }
-      this.ir("inicio");
+      // Al abrir, la presentación (salvo en cada mitad de los dos tableros o si se ha desactivado)
+      this.ir(!MESA && Store.ajustes().presentacion !== false ? "presentacion" : "inicio");
     },
 
     /* Cambia de pantalla. Cada pantalla es {montar(contenedor, params), desmontar?(), alInactividad?()} */
