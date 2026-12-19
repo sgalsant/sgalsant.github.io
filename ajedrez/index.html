@@ -12,6 +12,10 @@
 <meta name="apple-mobile-web-app-title" content="Ajedrez">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/gran.css">
+<script>
+  // El aviso de instalación puede llegar antes de que arranque la aplicación: se guarda para usarlo después
+  window.addEventListener("beforeinstallprompt", function (ev) { ev.preventDefault(); window.avisoInstalar = ev; });
+</script>
 </head>
 <body>
   <!-- Marca del centro: siempre visible en la esquina superior izquierda -->

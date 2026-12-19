@@ -160,7 +160,7 @@
         el("td", { class: "n" }, suma(rs, "alaPrimera")), el("td", { class: "n" }, suma(rs, "soluciones"))));
     });
     cont.append(
-      el("p", { class: "nota" }, "Los problemas no cuentan para el ranking. Se registra, para cada problema, cuántas veces se ha intentado y cuántas se ha resuelto en esta pantalla. «A la primera»: resuelto sin ningún fallo. Ver la solución cuenta como intento, pero no como resuelto."),
+      el("p", { class: "nota" }, "Los problemas no cuentan para el ranking. Se registra, para cada problema, cuántas veces se ha intentado y cuántas se ha resuelto en esta pantalla. «A la primera»: resuelto sin ningún fallo. Ver la solución cuenta como intento, pero no como resuelto, tampoco si después se repite y se hace bien."),
       t,
       el("div", { class: "fila", style: "margin-top:12px" },
         el("button", { class: "btn", onclick: () => UI.descargar(`problemas_${hoy()}.csv`, csvProblemas(), "text/csv") }, "⬇ Descargar (CSV)"),

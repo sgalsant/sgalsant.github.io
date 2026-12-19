@@ -501,3 +501,10 @@ body.gran .estado-problema.turno { border-color: #5aa0ff; }
 body.gran .estado-problema.bien { border-color: #4cd07d; color: #7ef0a6; }
 body.gran .estado-problema.mal { border-color: #ff6b6b; color: #ffb3b3; background: rgba(255, 80, 80, .12); }
 body.gran .estado-problema.resuelto { border-color: #4cd07d; color: #b9ffd0; background: rgba(76, 208, 125, .16); }
+body.gran .pie .boton-instalar { font-size: calc(22 * var(--u)); padding: calc(10 * var(--u)) calc(28 * var(--u)); margin-top: calc(8 * var(--u)); }
+body.gran .pie > div { display: inline-block; margin-left: calc(24 * var(--u)); }
+body.gran .pie > div { display: none; }   /* en gran pantalla el botón de instalar va en el panel lateral */
+.panel-inicio .instalar-panel { display: flex; flex-direction: column; gap: calc(8 * var(--u)); text-align: left; color: #fff; cursor: pointer;
+  background: linear-gradient(135deg, rgba(42, 120, 230, .55), rgba(29, 79, 140, .55)); border-color: rgba(120, 180, 255, .5); }
+.panel-inicio .instalar-panel b { font-size: calc(32 * var(--u)); }
+.panel-inicio .instalar-panel span { font-size: calc(22 * var(--u)); opacity: .9; }

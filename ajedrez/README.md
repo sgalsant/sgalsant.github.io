@@ -138,7 +138,7 @@ Guarda el logo como `img/logo.png`. Aparecerá automáticamente junto al nombre 
 
 - Menú «🧩 Problemas»: 1200 problemas de la base de datos de Lichess (dominio público, CC0), 240 por nivel: Iniciación (<900), Fácil (900–1199), Medio (1200–1499), Difícil (1500–1799) y Experto (≥1800).
 - El alumno elige el nivel; la aplicación hace la jugada del rival y él busca la mejor respuesta. Hay pista (primero la pieza, luego la flecha), «Ver solución», «Repetir» y «Siguiente» (primero los no resueltos y menos intentados). Cualquier jugada que dé mate se acepta.
-- No cuentan para el ranking. Para cada problema se guarda cuántas veces se ha intentado y cuántas se ha resuelto (también fallos, resueltos a la primera y soluciones vistas). Ver la solución cuenta como intento, no como resuelto.
+- No cuentan para el ranking. Para cada problema se guarda cuántas veces se ha intentado y cuántas se ha resuelto (también fallos, resueltos a la primera y soluciones vistas). Ver la solución cuenta como intento, no como resuelto, tampoco si después se repite y se hace bien.
 - Profesor > «🧩 Problemas»: resumen por nivel, descarga CSV y «Poner a cero». La descarga completa (ZIP) incluye problemas.csv.
 - Para regenerar la selección: descargar lichess_db_puzzle.csv.zst de database.lichess.org y ejecutar `python3 generar-problemas.py lichess_db_puzzle.csv.zst [por_nivel]`.
 

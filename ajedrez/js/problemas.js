@@ -97,7 +97,7 @@
       const zona = el("div", { class: "zona-tablero" });
       const lateral = el("div", { class: "lateral" });
       pantalla.append(el("div", { class: "juego visor problema" }, zona, lateral));
-      P = { nivel, config, zona, ocupado: true, temporizadores: [], vistos: new Set() };
+      P = { nivel, config, zona, ocupado: true, temporizadores: [], vistos: new Set(), conSolucion: new Set() };
       P.tablero = new Tablero(zona, {
         config, interactivo: true,
         puedeMover: (sq, cod) => !P.ocupado && !P.fin && cod[0] === P.color,
@@ -155,7 +155,9 @@
     P.temporizadores.forEach(clearTimeout); P.temporizadores = [];
     P.p = p; P.vistos.add(p[0]);
     P.sol = p[2].split(" ");
-    P.k = 0; P.fin = false; P.intentado = false; P.errores = 0; P.vioSolucion = false; P.nPista = 0; P.ocupado = true;
+    // Si ya se vio la solución de este problema, repetirlo es solo práctica: no cuenta como intento ni como resuelto
+    const visto = P.conSolucion.has(p[0]);
+    P.k = 0; P.fin = false; P.intentado = visto; P.errores = 0; P.vioSolucion = visto; P.nPista = 0; P.ocupado = true;
     P.juego = new Reglas.Chess(p[1]);
     P.color = P.juego.turn() === "w" ? "b" : "w";   // resuelve el bando que NO mueve en la FEN
     P.tablero.limpiarEfectos();
@@ -178,7 +180,7 @@
     await mostrar(m);
     if (!P || P.p !== p) return;
     P.ocupado = false;
-    ponerEstado(`Juegan las ${quien}: encuentra la mejor jugada.`, "turno");
+    ponerEstado(P.vioSolucion ? `Juegan las ${quien}. Ya viste la solución: es para practicar, no cuenta como resuelto.` : `Juegan las ${quien}: encuentra la mejor jugada.`, "turno");
     botones();
   }
 
@@ -254,7 +256,10 @@
   async function resuelto() {
     P.fin = true; P.ocupado = false;
     botones();
-    if (P.vioSolucion) return;
+    if (P.vioSolucion) {
+      ponerEstado("✓ ¡Correcto! Como ya habías visto la solución, no cuenta como resuelto. Pulsa «Siguiente» para otro problema.", "bien");
+      return;
+    }
     await anotar(P, { resueltos: 1, ...(P.errores ? {} : { alaPrimera: 1 }) });
     ponerEstado(P.errores ? "🎉 ¡Resuelto! Pulsa «Siguiente» para otro problema." : "🎉 ¡Resuelto a la primera! Pulsa «Siguiente» para otro problema.", "resuelto");
     P.tablero.banner(P.juego.isCheckmate() ? "¡Jaque mate!" : "¡Resuelto!");
@@ -279,6 +284,7 @@
     if (!P || P.ocupado || P.fin) return;
     const p = P.p;
     P.vioSolucion = true;
+    P.conSolucion.add(p[0]);
     P.ocupado = true;
     botones();
     P.tablero.setFlechas([], []);

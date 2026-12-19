@@ -582,3 +582,4 @@ body.sesion-profesor #marca { background: linear-gradient(135deg, #1d4f8c, #8a5a
   .niveles .tarjeta { min-height: 130px; padding: 14px; }
   .niveles .tarjeta b { font-size: 21px; }
 }
+.pie .boton-instalar { margin-top: 10px; text-decoration: none; background: var(--acento, #1d4f8c); color: #fff; border-radius: 999px; padding: 10px 22px; font-size: 16px; font-weight: 700; box-shadow: 0 4px 12px rgba(0, 0, 0, .18); }
