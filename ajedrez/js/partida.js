@@ -61,7 +61,7 @@
       /* Vista sencilla: se elige el tiempo y se juega enseguida con la configuración de siempre. */
       const pintarSencillo = () => {
         cuerpo.innerHTML = "";
-        const etiqueta = r => r ? { 3: "Blitz", 5: "Blitz", 10: "Rápida", 15: "Rápida", 30: "Larga" }[r.min] || "Rápida" : "Sin límite";
+        const etiqueta = r => categoriaFIDE(r);
         const resumen = [
           `Deshacer: ${textoLimite(estado.limite).toLowerCase()}`,
           `disposición: ${({ lado: "lado a lado", extremos: "uno en cada extremo", mesa: "cara a cara en mesa" })[disposicionDe(estado)]}`,
@@ -153,6 +153,15 @@
       pintar();
     }
   };
+
+  /* Categoría según las Leyes del Ajedrez de la FIDE: se suma el tiempo inicial y 60 veces el incremento
+     (es decir, el incremento en segundos cuenta como minutos). Hasta 10 min: relámpago; más de 10 y menos de 60: rápida;
+     60 o más: estándar (clásica). */
+  function categoriaFIDE(r) {
+    if (!r) return "Sin reloj";
+    const total = r.min + r.inc;
+    return total <= 10 ? "Relámpago" : total < 60 ? "Rápida" : "Clásica";
+  }
 
   /* Sorteo en partida libre: decide en qué lado de la pantalla juegan las blancas. */
   async function sortearLibre(estado) {
