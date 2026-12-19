@@ -532,3 +532,5 @@ body.sesion-profesor #marca { background: linear-gradient(135deg, #1d4f8c, #8a5a
   .tiempo b { font-size: 30px; }
   .tiempo small { font-size: 11px; }
 }
+/* Pieza marcada más visible (sobre todo en el modo explicación) */
+.t-resalte.seleccion { background: rgba(20, 120, 255, .45); box-shadow: inset 0 0 0 4px rgba(20, 90, 220, .9); }

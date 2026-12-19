@@ -34,6 +34,7 @@
         alMover: () => {},           // (de, a)
         alTocarCasilla: null,        // (casilla) => true si consume el toque
         alDibujar: null,             // (de, a)
+        arrastrar: true,             // false: solo se mueve con dos toques (pieza y destino)
         sonido: true
       }, opciones);
       this.config = Object.assign({}, window.CONFIG_INICIAL, opciones.config || {});
@@ -433,16 +434,26 @@
       if (!this.op.interactivo) return;
       if (this.op.alTocarCasilla && this.op.alTocarCasilla(sq)) return;
 
+      // Tocar otra pieza del mismo color que la marcada cambia la selección (no se mueve encima de ella)
+      if (this.seleccion && sq !== this.seleccion.sq && this.mapa[sq] && this.mapa[this.seleccion.sq] &&
+          this.mapa[sq][0] === this.mapa[this.seleccion.sq][0] && this.op.puedeMover(sq, this.mapa[sq])) {
+        this.seleccionar(sq);
+        if (this.op.arrastrar) this.iniciarArrastre(ev, sq, false);
+        return;
+      }
       if (this.seleccion && this.esDestino(sq)) {
         const de = this.seleccion.sq;
         this.deseleccionar();
         this.op.alMover(de, sq);
         return;
       }
-      if (this.seleccion && this.seleccion.sq === sq) { this.iniciarArrastre(ev, sq, true); return; }
+      if (this.seleccion && this.seleccion.sq === sq) {
+        if (this.op.arrastrar) this.iniciarArrastre(ev, sq, true); else this.deseleccionar();
+        return;
+      }
       if (this.mapa[sq] && this.op.puedeMover(sq, this.mapa[sq])) {
         this.seleccionar(sq);
-        this.iniciarArrastre(ev, sq, false);
+        if (this.op.arrastrar) this.iniciarArrastre(ev, sq, false);
         return;
       }
       this.deseleccionar();

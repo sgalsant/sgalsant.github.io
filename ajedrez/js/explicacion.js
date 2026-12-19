@@ -93,7 +93,7 @@
       pantalla.append(el("div", { class: "juego" }, zona, E.lateral));
 
       E.tablero = new Tablero(zona, {
-        config, interactivo: true, cualquierDestino: true,   // se muestran las jugadas válidas, pero se puede mover a cualquier casilla
+        config, interactivo: true, cualquierDestino: true, arrastrar: false,   // siempre dos toques: pieza marcada y destino   // se muestran las jugadas válidas, pero se puede mover a cualquier casilla
         puedeMover: () => E.herramienta === "mover",
         destinos: sq => {
           const cod = mapaDe(pasoActual().fen)[sq];
