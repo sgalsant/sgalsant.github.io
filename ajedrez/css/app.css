@@ -11,6 +11,7 @@
   --peligro: #b3261e;
   --radio: 14px;
   --barra: 64px;
+  --marca-h: 64px;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--tinta);
@@ -22,7 +23,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 h1, h2, h3 { margin: 0; }
 
 /* ---------- Marca del centro ---------- */
-#marca { position: fixed; top: 0; left: 0; z-index: 1000; height: var(--barra);
+#marca { position: fixed; top: 0; left: 0; z-index: 1000; height: var(--marca-h);
   display: flex; align-items: center; gap: 10px; padding: 8px 18px 8px 14px;
   background: var(--acento); color: #fff; font-weight: 700; font-size: 19px;
   border-bottom-right-radius: 18px; box-shadow: 0 2px 10px rgba(0,0,0,.18); pointer-events: none; }
@@ -242,7 +243,7 @@ input.pin { font-size: 32px; letter-spacing: 10px; text-align: center; }
 
 /* ---------- Pantallas pequeñas (móviles, tabletas) ---------- */
 @media (max-width: 760px), (max-height: 560px) {
-  :root { --barra: 50px; }
+  :root { --barra: 50px; --marca-h: 50px; }
   html, body { font-size: 16px; }
   #marca { font-size: 14px; padding: 4px 12px 4px 10px; gap: 6px; border-bottom-right-radius: 12px; }
   #marca img { height: 36px; }
@@ -354,3 +355,45 @@ input.pin { font-size: 32px; letter-spacing: 10px; text-align: center; }
   .juego.reloj-led.extremos.horizontal .zona-tablero { width: min(calc(100dvh - var(--barra) - 130px), calc(100vw - 330px)); }
   .caja-pausa { font-size: 20px; padding: 12px 16px; }
 }
+
+/* ---------- Barra superior ocultable (la marca del centro sigue visible) ---------- */
+.barra .ocultar-barra { flex: none; }
+#mostrar-barra { position: fixed; top: 8px; right: 10px; z-index: 1001; display: none; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(0, 0, 0, .12); background: rgba(255, 255, 255, .85);
+  font-size: 15px; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, .15); opacity: .75; }
+#mostrar-barra:hover, #mostrar-barra:active { opacity: 1; }
+body.barra-oculta { --barra: 0px; }
+body.barra-oculta .barra { display: none; }
+body.barra-oculta #mostrar-barra { display: flex; }
+body.barra-oculta .escaparate ~ #mostrar-barra, body.barra-oculta:has(.escaparate) #mostrar-barra { display: none; }
+body.barra-oculta .contenido { padding-top: calc(var(--marca-h) + 12px); }
+/* Lado a lado sin barra: el tablero pasa a la derecha para que la marca no lo tape */
+body.barra-oculta .juego:not(.extremos):not(.enfrentado) .zona-tablero { order: 2; }
+body.barra-oculta .juego:not(.extremos):not(.enfrentado) { grid-template-columns: minmax(300px, 1fr) auto; }
+body.barra-oculta .juego:not(.extremos):not(.enfrentado) .lateral { order: 1; padding-top: calc(var(--marca-h) - 6px); }
+body.barra-oculta .juego.extremos .extremo:first-child, body.barra-oculta .juego.enfrentado.vertical .extremo:first-child { padding-top: var(--marca-h); }
+
+/* ---------- Tablero más grande: los paneles laterales ceden espacio ---------- */
+.zona-tablero { width: min(calc(100vh - var(--barra) - 24px), calc(100vw - 400px)); }
+.juego.extremos.horizontal .zona-tablero { width: min(calc(100vh - var(--barra) - 20px), calc(100vw - 440px)); }
+.juego.enfrentado.horizontal .zona-tablero { width: min(calc(100vh - var(--barra) - 20px), calc(100vw - 400px)); }
+.juego.reloj-led.extremos.horizontal .zona-tablero { width: min(calc(100vh - var(--barra) - 170px), calc(100vw - 440px)); }
+@supports (height: 100dvh) {
+  .zona-tablero { width: min(calc(100dvh - var(--barra) - 24px), calc(100vw - 400px)); }
+  .juego.extremos.horizontal .zona-tablero { width: min(calc(100dvh - var(--barra) - 20px), calc(100vw - 440px)); }
+  .juego.enfrentado.horizontal .zona-tablero { width: min(calc(100dvh - var(--barra) - 20px), calc(100vw - 400px)); }
+  .juego.reloj-led.extremos.horizontal .zona-tablero { width: min(calc(100dvh - var(--barra) - 170px), calc(100vw - 440px)); }
+}
+.juego.extremos, .juego.enfrentado { gap: 10px; padding: 10px; }
+.jugador .capturas img { width: 30px; height: 30px; }
+@media (orientation: portrait), (max-width: 900px) {
+  .zona-tablero { width: min(100%, calc(100dvh - var(--barra) - 300px)); }
+}
+@media (max-width: 760px), (max-height: 560px) {
+  #mostrar-barra { top: 4px; right: 6px; min-height: 38px; font-size: 14px; }
+  .juego.extremos.horizontal .zona-tablero { width: min(calc(100dvh - var(--barra) - 16px), calc(100vw - 320px)); }
+  .juego.enfrentado.horizontal .zona-tablero { width: min(calc(100dvh - var(--barra) - 16px), calc(100vw - 290px)); }
+  .juego.reloj-led.extremos.horizontal .zona-tablero { width: min(calc(100dvh - var(--barra) - 120px), calc(100vw - 320px)); }
+  .jugador .capturas img { width: 22px; height: 22px; }
+}
+#mostrar-barra { right: auto; left: calc(var(--ancho-marca, 300px) + 10px); }

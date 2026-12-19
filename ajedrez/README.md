@@ -43,6 +43,8 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
   - Uno en cada extremo (pantalla de pared): el tablero gira y los textos quedan derechos.
   - Cara a cara (pantalla tumbada en una mesa): cada panel mira hacia su jugador.
 - **Adaptada a móviles y tabletas.**
+- **Barra superior ocultable** con «▴»: el nombre del instituto sigue siempre visible, el tablero gana altura y «▾ Menú» vuelve a mostrar la barra.
+- **El tablero ocupa la mayor parte de la pantalla.** Las piezas comidas se muestran en el panel del jugador que las comió.
 - **Escaparate:** cuando nadie usa la pantalla, se reproducen partidas históricas y se muestra el ranking.
 - **Descargar todo (ZIP)** desde el modo profesor: copia completa, partidas en PGN y hojas de cálculo del ranking, las partidas, los jugadores y los torneos. Las copias de varias pantallas se pueden reunir en una con «Importar y fusionar».
 

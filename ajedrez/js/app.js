@@ -17,6 +17,8 @@
       await Store.iniciar();
       Sonido.activo = Store.ajustes().ultimaConfig.sonido !== false;
       this.aplicarDiseno();
+      document.body.classList.toggle("barra-oculta", !!Store.ajustes().barraOculta);
+      document.body.append(el("button", { id: "mostrar-barra", title: "Mostrar la barra", onclick: () => App.mostrarBarra(true) }, "▾ Menú"));
       window.addEventListener("resize", () => this.aplicarDiseno());
       this.vigilarInactividad();
       if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
@@ -45,11 +47,19 @@
       const barra = el("div", { class: "barra" },
         volver ? el("button", { class: "btn peq", onclick: () => App.ir(volver) }, "← Volver") : null,
         el("h1", {}, titulo),
-        el("div", { class: "acciones" }, acciones));
+        el("div", { class: "acciones" }, acciones),
+        el("button", { class: "btn peq ocultar-barra", title: "Ocultar la barra (el nombre del instituto sigue visible)", onclick: () => App.mostrarBarra(false) }, "▴"));
       const cuerpo = el("div", { class: "contenido" });
       const p = el("div", { class: "pantalla" }, barra, cuerpo);
       raiz.append(p);
       return { pantalla: p, barra, cuerpo };
+    },
+
+    /* Oculta o muestra la barra superior. La marca del instituto siempre queda a la vista. */
+    mostrarBarra(si) {
+      document.body.classList.toggle("barra-oculta", !si);
+      Store.guardarAjustes({ barraOculta: !si });
+      window.dispatchEvent(new Event("resize"));
     },
 
     /* Diseño de gran pantalla: automático (pantallas de 1600×880 px o más), forzado o desactivado en Ajustes. */
