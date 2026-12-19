@@ -124,6 +124,7 @@ Guarda el logo como `img/logo.png`. Aparecerá automáticamente junto al nombre 
 | `js/tablero.js` | Tablero táctil, animaciones, flechas |
 | `js/partida.js`, `js/visor.js`, `js/explicacion.js`, `js/ranking.js`, `js/guardadas.js`, `js/profesor.js` | Pantallas |
 | `piezas/` | Juegos de piezas, con sus licencias en «Créditos» |
+| `presentacion.html` | Presentación de la aplicación para el centro (con enlace a la aplicación); imágenes en `img/presentacion/` |
 | `dos.html` | Pantalla de dos tableros: dos copias de la aplicación (`index.html?mesa=1` y `?mesa=2`) que comparten datos |
 | `muestrario-piezas.html` | Muestrario independiente de piezas y animaciones |
 

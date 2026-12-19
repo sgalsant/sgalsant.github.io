@@ -18,7 +18,7 @@
   @keyframes aparecer { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   .marca { position: absolute; left: 0; top: 0; padding: 18px 34px 18px 28px; font-weight: 800; font-size: 26px; border-bottom-right-radius: 24px;
     background: linear-gradient(135deg, #1d4f8c, #2f7de1); box-shadow: 0 6px 24px rgba(0, 0, 0, .4); z-index: 2; }
-  .num { position: absolute; right: 44px; bottom: 34px; font-size: 22px; color: var(--suave); }
+  .num { position: absolute; right: 230px; bottom: 30px; font-size: 22px; color: var(--suave); }
   h1 { font-size: 92px; line-height: 1; margin: 0 0 26px; font-weight: 900; letter-spacing: -.01em; }
   h2 { font-size: 64px; line-height: 1.05; margin: 30px 0 30px; font-weight: 900; }
   h2 .pre { display: block; font-size: 24px; letter-spacing: .14em; text-transform: uppercase; color: var(--oro); margin-bottom: 14px; font-weight: 800; }
@@ -49,6 +49,15 @@
   .cierre h1 { font-size: 110px !important; }
   .cierre .dos { grid-template-columns: 1.4fr .8fr; }
   .centrada { justify-content: center; }
+  .esquema { display: grid; gap: 34px; justify-items: center; position: relative; }
+  .esquema .nodo { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 48px; text-align: center;
+    background: rgba(255, 255, 255, .07); border: 2px solid var(--borde); border-radius: 24px; padding: 18px 22px; min-width: 190px; }
+  .esquema .nodo b { font-size: 26px; } .esquema .nodo span { font-size: 21px; color: var(--suave); }
+  .esquema .centro { border-color: var(--oro); background: rgba(242, 193, 78, .12); min-width: 420px; }
+  .esquema .otros { border-style: dashed; min-width: 420px; }
+  .esquema .aulas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; position: relative; }
+  .esquema .aulas::before, .esquema .aulas::after { content: ""; position: absolute; left: 50%; width: 4px; height: 34px; background: linear-gradient(var(--oro), var(--azul)); transform: translateX(-50%); }
+  .esquema .aulas::before { top: -34px; } .esquema .aulas::after { bottom: -34px; }
   .centrada h2 { margin-top: 0; }
   .portada h1 { font-size: 132px; background: linear-gradient(100deg, #fff 0%, #cfe1ff 55%, var(--oro) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .qr { background: #fff; border-radius: 24px; padding: 18px; width: 330px; }
@@ -64,7 +73,12 @@
   #controles { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; z-index: 11; opacity: .25; transition: opacity .2s; }
   #controles:hover { opacity: 1; }
   #controles button { font: inherit; font-size: 18px; width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--borde); background: rgba(255, 255, 255, .1); color: #fff; cursor: pointer; }
-  @media print { .diapo { display: flex !important; position: relative; page-break-after: always; } #controles, #barra { display: none; } }
+  #ir-app { position: fixed; left: 16px; bottom: 16px; z-index: 11; font-size: 18px; font-weight: 800; text-decoration: none; color: #1b1b1b;
+    background: var(--oro); border-radius: 999px; padding: 12px 22px; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); opacity: .85; }
+  #ir-app:hover { opacity: 1; }
+  .boton-app { display: inline-block; align-self: flex-start; margin-top: 26px; font-size: 40px; font-weight: 900; text-decoration: none; color: #1b1b1b;
+    background: var(--oro); border-radius: 999px; padding: 22px 54px; box-shadow: 0 14px 40px rgba(242, 193, 78, .45); }
+  @media print { .diapo { display: flex !important; position: relative; page-break-after: always; } #controles, #barra, #ir-app { display: none; } }
 </style>
 </head>
 <body>
@@ -79,7 +93,7 @@
         <h1>Ajedrez en el aula</h1>
         <p class="sub">Las pantallas táctiles de nuestras aulas, convertidas en tableros de ajedrez.</p>
       </div>
-      <div class="pantalla"><img src="img/01-presentacion.png" alt="Pantalla de bienvenida de la aplicación"></div>
+      <div class="pantalla"><img src="img/presentacion/01-presentacion.webp" alt="Pantalla de bienvenida de la aplicación"></div>
     </div>
   </section>
 
@@ -104,12 +118,12 @@
         <ul class="lista">
           <li><span class="i">🌐</span><div>Se abre en el navegador de la pantalla: <b>sgalsant.github.io/ajedrez</b></div></li>
           <li><span class="i">⛶</span><div>Al primer toque pasa a <b>pantalla completa</b>: solo se ve la aplicación.</div></li>
-          <li><span class="i">📴</span><div>Tras la primera vez, <b>funciona aunque falle Internet</b>.</div></li>
+          <li><span class="i">📴</span><div><b>Todo se ejecuta en local</b>, en la propia pantalla: <b>no necesita conexión a Internet</b> para jugar (también puede copiarse en la pantalla y abrirse sin red).</div></li>
           <li><span class="i">💻</span><div>Funciona en las pantallas (Windows y Android), en ordenadores, tabletas y móviles.</div></li>
         </ul>
       </div>
       <div style="display:flex;gap:50px;align-items:center;justify-content:center">
-        <div class="qr"><img src="img/qr.svg" alt="Código QR de la aplicación"></div>
+        <div class="qr"><img src="img/presentacion/qr.svg" alt="Código QR de la aplicación"></div>
         <div class="texto" style="max-width:520px"><p class="url">sgalsant.github.io<br>/ajedrez</p><p style="color:var(--suave)">Escanea el código para probarla ahora en el móvil.</p></div>
       </div>
     </div>
@@ -129,7 +143,7 @@
           <li><span class="i">⏯</span><div>Las <b>partidas en pausa</b> esperan a que alguien las retome.</div></li>
         </ul>
       </div>
-      <div class="pantalla"><img src="img/02-inicio.png" alt="Menú de inicio"></div>
+      <div class="pantalla"><img src="img/presentacion/02-inicio.webp" alt="Menú de inicio"></div>
     </div>
   </section>
 
@@ -137,7 +151,7 @@
   <section class="diapo">
     <div class="marca">IES Ana Luisa Benítez</div>
     <div class="dos inverso">
-      <div class="pantalla"><img src="img/03-jugar.png" alt="Elegir el tiempo de la partida"></div>
+      <div class="pantalla"><img src="img/presentacion/03-jugar.webp" alt="Elegir el tiempo de la partida"></div>
       <div class="texto">
         <h2><span class="pre">Jugar</span>Elegir el tiempo… ¡y a jugar!</h2>
         <p style="color:var(--suave)">Ritmos habituales en los torneos (3+2, 5+3, 10+5, 15+10…), clasificados con el criterio oficial de la FIDE: relámpago o rápida.</p>
@@ -160,7 +174,7 @@
           <li><span class="i">½</span><div>Ofrecer tablas o rendirse; las piezas comidas, en el lado de quien las come.</div></li>
         </ul>
       </div>
-      <div class="pantalla"><img src="img/05-partida.png" alt="Partida en marcha"></div>
+      <div class="pantalla"><img src="img/presentacion/05-partida.webp" alt="Partida en marcha"></div>
     </div>
   </section>
 
@@ -169,8 +183,8 @@
     <div class="marca">IES Ana Luisa Benítez</div>
     <h2><span class="pre">El reloj</span>Dos estilos de reloj, y se puede parar</h2>
     <div class="pareja" style="flex:1;align-items:center">
-      <div class="pantalla"><img src="img/05-partida.png" alt="Reloj con pulsadores en cada extremo"><div class="pie">Pulsadores en cada extremo (por defecto)</div></div>
-      <div class="pantalla"><img src="img/06-reloj-led.png" alt="Reloj LED con dos pulsadores"><div class="pie">Reloj LED con dos pulsadores</div></div>
+      <div class="pantalla"><img src="img/presentacion/05-partida.webp" alt="Reloj con pulsadores en cada extremo"><div class="pie">Pulsadores en cada extremo (por defecto)</div></div>
+      <div class="pantalla"><img src="img/presentacion/06-reloj-led.webp" alt="Reloj LED con dos pulsadores"><div class="pie">Reloj LED con dos pulsadores</div></div>
     </div>
     <p style="color:var(--suave);margin:70px 0 0;text-align:center">«⏸ Parar relojes» detiene los dos tiempos y el tablero sigue a la vista.</p>
   </section>
@@ -179,7 +193,7 @@
   <section class="diapo">
     <div class="marca">IES Ana Luisa Benítez</div>
     <div class="dos inverso">
-      <div class="pantalla"><img src="img/10-fin-valoracion.png" alt="Fin de la partida y valoración"></div>
+      <div class="pantalla"><img src="img/presentacion/10-fin-valoracion.webp" alt="Fin de la partida y valoración"></div>
       <div class="texto">
         <h2><span class="pre">Al terminar</span>Resultado, puntos y opinión</h2>
         <ul class="lista">
@@ -196,8 +210,8 @@
     <div class="marca">IES Ana Luisa Benítez</div>
     <h2><span class="pre">Guardar y continuar</span>¿Ha sonado el timbre? La partida espera</h2>
     <div class="pareja" style="flex:1;align-items:center">
-      <div class="pantalla"><img src="img/07-parar-contrasena.png" alt="Parar la partida con contraseña"><div class="pie">Al parar o salir: contraseña opcional de 5 cifras</div></div>
-      <div class="pantalla"><img src="img/09-inicio-pausadas.png" alt="Lista de partidas en pausa"><div class="pie">Varias partidas en pausa: se retoma cualquiera</div></div>
+      <div class="pantalla"><img src="img/presentacion/07-parar-contrasena.webp" alt="Parar la partida con contraseña"><div class="pie">Al parar o salir: contraseña opcional de 5 cifras</div></div>
+      <div class="pantalla"><img src="img/presentacion/09-inicio-pausadas.webp" alt="Lista de partidas en pausa"><div class="pie">Varias partidas en pausa: se retoma cualquiera</div></div>
     </div>
     <p style="color:var(--suave);margin:70px 0 0;text-align:center">Cada jugada se guarda sola. Con contraseña, solo esos dos alumnos pueden continuar; si la olvidan, el profesor la quita.</p>
   </section>
@@ -215,7 +229,7 @@
           <li><span class="i">💬</span><div>Pasos con comentarios, que se guardan y se repasan.</div></li>
         </ul>
       </div>
-      <div class="pantalla"><img src="img/11-explicacion.png" alt="Modo explicación"></div>
+      <div class="pantalla"><img src="img/presentacion/11-explicacion.webp" alt="Modo explicación"></div>
     </div>
   </section>
 
@@ -224,8 +238,8 @@
     <div class="marca">IES Ana Luisa Benítez</div>
     <h2><span class="pre">Partidas guardadas</span>Repasar y aprender de cada partida</h2>
     <div class="pareja" style="flex:1;align-items:center">
-      <div class="pantalla"><img src="img/13-guardadas.png" alt="Lista de partidas guardadas"><div class="pie">Todas las partidas, con inicio, fin y resultado</div></div>
-      <div class="pantalla"><img src="img/12-visor.png" alt="Visor de partidas"><div class="pie">Visor: jugada a jugada, con comentarios</div></div>
+      <div class="pantalla"><img src="img/presentacion/13-guardadas.webp" alt="Lista de partidas guardadas"><div class="pie">Todas las partidas, con inicio, fin y resultado</div></div>
+      <div class="pantalla"><img src="img/presentacion/12-visor.webp" alt="Visor de partidas"><div class="pie">Visor: jugada a jugada, con comentarios</div></div>
     </div>
     <p style="color:var(--suave);margin:70px 0 0;text-align:center">Desde cualquier jugada se puede pasar al modo explicación, o exportar la partida en PGN para cualquier programa de ajedrez.</p>
   </section>
@@ -234,7 +248,7 @@
   <section class="diapo">
     <div class="marca">IES Ana Luisa Benítez</div>
     <div class="dos inverso">
-      <div class="pantalla"><img src="img/14-ranking.png" alt="Ranking del instituto"></div>
+      <div class="pantalla"><img src="img/presentacion/14-ranking.webp" alt="Ranking del instituto"></div>
       <div class="texto">
         <h2><span class="pre">Ranking</span>Todos suman por jugar</h2>
         <div class="puntos-tabla"><div><b>4</b><span>victoria</span></div><div><b>2</b><span>tablas</span></div><div><b>1</b><span>derrota</span></div></div>
@@ -251,8 +265,8 @@
     <div class="marca">IES Ana Luisa Benítez</div>
     <h2><span class="pre">El papel del profesor</span>El profesor valida y gestiona</h2>
     <div class="pareja">
-      <div class="pantalla"><img src="img/04-configurar-ranking.png" alt="Partida para el ranking"><div class="pie">Solo el profesor registra nombre y grupo: la partida queda validada</div></div>
-      <div class="pantalla"><img src="img/15-profesor-partidas.png" alt="Modo profesor"><div class="pie">Gestión de jugadores, partidas, ranking y ajustes</div></div>
+      <div class="pantalla"><img src="img/presentacion/04-configurar-ranking.webp" alt="Partida para el ranking"><div class="pie">Solo el profesor registra nombre y grupo: la partida queda validada</div></div>
+      <div class="pantalla"><img src="img/presentacion/15-profesor-partidas.webp" alt="Modo profesor"><div class="pie">Gestión de jugadores, partidas, ranking y ajustes</div></div>
     </div>
     <ul class="lista" style="margin-top:80px;display:grid;grid-template-columns:1fr 1fr;gap:16px 60px">
       <li><span class="i">🔑</span><div>Se entra con la <b>contraseña del profesor</b>, que se facilita al profesorado.</div></li>
@@ -267,8 +281,8 @@
     <div class="marca">IES Ana Luisa Benítez</div>
     <h2><span class="pre">Información</span>Opiniones y datos para el centro</h2>
     <div class="pareja" style="flex:1;align-items:center">
-      <div class="pantalla"><img src="img/16-profesor-valoraciones.png" alt="Valoraciones"><div class="pie">Valoraciones del alumnado</div></div>
-      <div class="pantalla"><img src="img/17-profesor-copias.png" alt="Descargar toda la información"><div class="pie">Descargar todo en un ZIP y reunir varias pantallas</div></div>
+      <div class="pantalla"><img src="img/presentacion/16-profesor-valoraciones.webp" alt="Valoraciones"><div class="pie">Valoraciones del alumnado</div></div>
+      <div class="pantalla"><img src="img/presentacion/17-profesor-copias.webp" alt="Descargar toda la información"><div class="pie">Descargar todo en un ZIP y reunir varias pantallas</div></div>
     </div>
     <p style="color:var(--suave);margin:70px 0 0;text-align:center">El paquete incluye partidas (PGN), ranking, jugadores y valoraciones en hojas de cálculo, y una copia completa para importar en otra pantalla.</p>
   </section>
@@ -282,7 +296,7 @@
         <p style="color:var(--suave)">En las pantallas grandes, la pantalla se divide en dos tableros independientes: <b style="color:#fff">cuatro alumnos jugando a la vez</b>.</p>
         <p style="color:var(--suave)">Comparten jugadores y ranking, y cada pareja tiene su reloj, sus pausas y su valoración.</p>
       </div>
-      <div class="pantalla"><img src="img/19-dos-tableros.png" alt="Dos tableros a la vez"></div>
+      <div class="pantalla"><img src="img/presentacion/19-dos-tableros.webp" alt="Dos tableros a la vez"></div>
     </div>
   </section>
 
@@ -291,8 +305,8 @@
     <div class="marca">IES Ana Luisa Benítez</div>
     <h2><span class="pre">Y además</span>Atrae a quien pasa por delante</h2>
     <div style="display:grid;grid-template-columns:1.6fr .5fr;gap:50px;align-items:center;flex:1">
-      <div class="pantalla"><img src="img/18-escaparate.png" alt="Escaparate con partidas históricas"><div class="pie">Escaparate: si nadie usa la pantalla, se reproducen partidas históricas y el ranking</div></div>
-      <div class="pantalla peq" style="max-width:340px;justify-self:center"><img src="img/20-movil.png" alt="La aplicación en el móvil"><div class="pie">También en el móvil</div></div>
+      <div class="pantalla"><img src="img/presentacion/18-escaparate.webp" alt="Escaparate con partidas históricas"><div class="pie">Escaparate: si nadie usa la pantalla, se reproducen partidas históricas y el ranking</div></div>
+      <div class="pantalla peq" style="max-width:340px;justify-self:center"><img src="img/presentacion/20-movil.webp" alt="La aplicación en el móvil"><div class="pie">También en el móvil</div></div>
     </div>
   </section>
 
@@ -302,7 +316,7 @@
     <h2><span class="pre">Privacidad</span>Los datos no salen del centro</h2>
     <div class="tarjetas">
       <div class="tarjeta"><div class="i">👤</div><h3>Lo mínimo</h3><p>Solo nombre de pila y grupo, y solo si el profesor lo registra. Sin profesor, las partidas son anónimas.</p></div>
-      <div class="tarjeta"><div class="i">🏫</div><h3>En la propia pantalla</h3><p>Los datos se guardan en el navegador de cada pantalla. No hay cuentas ni servidores externos.</p></div>
+      <div class="tarjeta"><div class="i">🏫</div><h3>Todo en local</h3><p>La aplicación funciona en la propia pantalla, sin conexión a Internet. Los datos se guardan en su navegador: no hay cuentas ni servidores externos.</p></div>
       <div class="tarjeta"><div class="i">💾</div><h3>Copias del profesor</h3><p>El profesor descarga copias de seguridad y puede reunir los datos de varias aulas.</p></div>
     </div>
   </section>
@@ -318,7 +332,31 @@
     </div>
   </section>
 
-  <!-- 19. Cierre -->
+  <!-- 19. Futuro: servidor de centro -->
+  <section class="diapo">
+    <div class="marca">IES Ana Luisa Benítez</div>
+    <h2><span class="pre">Desarrollo futuro</span>Un servidor de centro conectaría todas las aulas</h2>
+    <div class="dos" style="grid-template-columns:1fr 1fr;gap:70px">
+      <div class="esquema">
+        <div class="nodo centro">🖥️<b>Servidor del centro</b><span>partidas · ranking · torneos</span></div>
+        <div class="aulas">
+          <div class="nodo">🏫<b>Aula 1.1</b></div><div class="nodo">🏫<b>Aula 2.3</b></div><div class="nodo">🏫<b>Aula 3.2</b></div><div class="nodo">🏫<b>Biblioteca</b></div>
+        </div>
+        <div class="nodo otros">🌍<b>Otros centros</b><span>partidas y torneos entre institutos</span></div>
+      </div>
+      <div class="texto">
+        <p style="color:var(--suave);margin:0">Hoy cada pantalla funciona por su cuenta, en local. Con un servidor en el centro se podría:</p>
+        <ul class="lista">
+          <li><span class="i">📥</span><div><b>Recopilar las partidas</b> de todas las aulas de forma centralizada, con un único ranking del instituto.</div></li>
+          <li><span class="i">↔️</span><div>Jugar <b>partidas entre aulas</b>: cada jugador en la pantalla de su aula.</div></li>
+          <li><span class="i">🏁</span><div><b>Organizar torneos</b> repartiendo las mesas entre las pantallas de diferentes aulas.</div></li>
+          <li><span class="i">🌍</span><div>Celebrar <b>partidas y torneos con otros centros</b>.</div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 20. Cierre -->
   <section class="diapo portada cierre">
     <div class="marca">IES Ana Luisa Benítez</div>
     <div class="dos">
@@ -326,13 +364,15 @@
         <h1>¿Echamos una partida?</h1>
         <p class="sub">Pruébala ahora: abre la aplicación en la pantalla del aula o en tu móvil.</p>
         <p class="url" style="margin-top:20px">sgalsant.github.io/ajedrez</p>
+        <a class="boton-app" href="index.html">▶ Abrir la aplicación</a>
       </div>
-      <div style="display:flex;justify-content:center"><div class="qr" style="width:440px"><img src="img/qr.svg" alt="Código QR de la aplicación"></div></div>
+      <div style="display:flex;justify-content:center"><div class="qr" style="width:440px"><img src="img/presentacion/qr.svg" alt="Código QR de la aplicación"></div></div>
     </div>
   </section>
 
 </div>
 <div id="barra"><div></div></div>
+<a id="ir-app" href="index.html" title="Abrir la aplicación">♞ Abrir la aplicación</a>
 <div id="controles">
   <button id="ant" title="Anterior (←)">◀</button>
   <button id="sig" title="Siguiente (→)">▶</button>
@@ -364,7 +404,7 @@
     if (e.key === "f" || e.key === "F") completa();
   });
   let x0 = null;
-  addEventListener("pointerdown", e => { if (!e.target.closest("#controles")) x0 = e.clientX; });
+  addEventListener("pointerdown", e => { x0 = e.target.closest("#controles, a") ? null : e.clientX; });
   addEventListener("pointerup", e => {
     if (x0 === null) return;
     const dx = e.clientX - x0; x0 = null;

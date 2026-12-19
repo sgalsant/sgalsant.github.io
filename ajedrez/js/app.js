@@ -251,7 +251,8 @@
         else rejilla.prepend(App.cajaPausadas);
       }
       cuerpo.append(el("div", { class: "inicio-envoltura" }, portada, rejilla, panel),
-        el("div", { class: "pie" }, el("button", { onclick: () => App.ir("creditos") }, "Créditos y licencias")));
+        el("div", { class: "pie" }, el("button", { onclick: () => App.ir("creditos") }, "Créditos y licencias"), " · ",
+          el("button", { onclick: () => { location.href = "presentacion.html"; } }, "Presentación de la aplicación")));
     }
   };
 
@@ -262,7 +263,8 @@
       cuerpo.innerHTML = `
         <div class="seccion"><h2>Aplicación</h2>
           <p>Aplicación de ajedrez para las pantallas táctiles del IES Ana Luisa Benítez.</p>
-          <p>Reglas del ajedrez: <b>chess.js</b> de Jeff Hlywa, licencia BSD-2.</p></div>
+          <p>Reglas del ajedrez: <b>chess.js</b> de Jeff Hlywa, licencia BSD-2.</p>
+          <p><a href="presentacion.html">Ver la presentación de la aplicación</a></p></div>
         <div class="seccion"><h2>Juegos de piezas</h2>
           <p class="nota">Recopilados por el proyecto Lichess. Los de licencia «no comercial» se usan solo con fines educativos.</p>
           <ul class="creditos">${PIEZAS.map(p => `<li><b>${esc(p.nombre)}</b> — ${esc(p.autor)} — ${esc(p.licencia)}</li>`).join("")}</ul></div>`;

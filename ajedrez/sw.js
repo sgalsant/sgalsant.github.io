@@ -1,11 +1,32 @@
 /* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
-const CACHE = "ajedrez-c5df84f84b";
+const CACHE = "ajedrez-5c48e0fde7";
 const ARCHIVOS = [
 "./",
 "css/app.css",
 "css/gran.css",
 "dos.html",
 "img/icono.svg",
+"img/presentacion/01-presentacion.webp",
+"img/presentacion/02-inicio.webp",
+"img/presentacion/03-jugar.webp",
+"img/presentacion/04-configurar-ranking.webp",
+"img/presentacion/05-partida.webp",
+"img/presentacion/06-reloj-led.webp",
+"img/presentacion/07-parar-contrasena.webp",
+"img/presentacion/08-parada.webp",
+"img/presentacion/09-inicio-pausadas.webp",
+"img/presentacion/10-fin-valoracion.webp",
+"img/presentacion/11-explicacion.webp",
+"img/presentacion/12-visor.webp",
+"img/presentacion/13-guardadas.webp",
+"img/presentacion/14-ranking.webp",
+"img/presentacion/15-profesor-partidas.webp",
+"img/presentacion/16-profesor-valoraciones.webp",
+"img/presentacion/17-profesor-copias.webp",
+"img/presentacion/18-escaparate.webp",
+"img/presentacion/19-dos-tableros.webp",
+"img/presentacion/20-movil.webp",
+"img/presentacion/qr.svg",
 "index.html",
 "js/app.js",
 "js/catalogo.js",
@@ -266,7 +287,8 @@ const ARCHIVOS = [
 "piezas/xkcd/wN.svg",
 "piezas/xkcd/wP.svg",
 "piezas/xkcd/wQ.svg",
-"piezas/xkcd/wR.svg"
+"piezas/xkcd/wR.svg",
+"presentacion.html"
 ];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
