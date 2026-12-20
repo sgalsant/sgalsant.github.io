@@ -683,3 +683,14 @@ input.pin.pin-activo { outline: 3px solid var(--acento); outline-offset: 1px; }
   .fila-pausada .retomar .btn { grid-row: auto; grid-column: 1; justify-self: stretch; text-align: center; margin-top: 8px; }
   .lista-pausadas .fila-pausada > .btn { border: none; border-top: 1px solid var(--linea); border-radius: 0; min-height: 44px; }
 }
+
+/* Ventanas: si el contenido no cabe, se desplaza solo el contenido; el título y los botones se ven siempre */
+.modal { display: flex; flex-direction: column; overflow: hidden; }
+.modal > h2 { flex: none; }
+.modal-cuerpo { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.modal-botones { flex: none; }
+@media (max-height: 760px), (max-width: 520px) {
+  .modal-botones .btn { min-width: 0; flex: 1 1 auto; }
+  .teclado-pin { grid-template-columns: repeat(3, 52px); gap: 5px; }
+  .teclado-pin .tecla { height: 44px; font-size: 20px; }
+}

@@ -276,6 +276,7 @@
       const campo = el("input", { type: "password", inputmode: "numeric", autocomplete: "off", maxlength: 5, class: "pin", placeholder: "•••••" });
       const contenido = el("div", {},
         el("p", {}, "La partida queda guardada en pausa y se puede continuar más tarde desde «Continuar partida», en el menú de inicio."),
+        el("p", { class: "nota" }, "Si no la vais a continuar, pulsad «✕ No continuarla»: se guarda como «sin terminar» y no puntúa."),
         tieneClave
           ? el("p", { class: "nota" }, "🔒 Está protegida con contraseña: hará falta para continuarla. Solo el profesor puede quitarla.")
           : el("div", {},
@@ -283,11 +284,19 @@
               el("label", { class: "campo" }, el("span", {}, "Contraseña (opcional, 5 cifras)"), campo)));
       const ok = await UI.modal({ titulo: "Salir de la partida", contenido, botones: [
         { texto: "Seguir jugando", valor: false },
-        { texto: "Salir", valor: true, clase: "prim", antes: () => {
+        { texto: "✕ No continuarla", valor: "terminar", clase: "borde-peligro" },
+        { texto: "Salir y guardarla", valor: true, clase: "prim", antes: () => {
           const v = campo.value.trim();
           if (!tieneClave && v && !/^\d{5}$/.test(v)) { UI.aviso("La contraseña debe tener exactamente 5 cifras"); return false; }
         } }] });
       if (!ok) { if (estabaCorriendo && !S.pausada) arrancarReloj(); return false; }
+      // No continuarla: se da por terminada como «sin terminar» (no puntúa). Si está protegida, hace falta su contraseña o el profesor.
+      if (ok === "terminar") {
+        await guardar();
+        if (S && (await App.dejarSinTerminar(S.reg))) { S.terminada = true; return true; }
+        if (S && estabaCorriendo && !S.pausada) arrancarReloj();
+        return false;
+      }
       const v = campo.value.trim();
       if (!tieneClave && v) S.reg.clavePausa = UI.huella(S.reg.id + ":" + v);
       await guardar();
