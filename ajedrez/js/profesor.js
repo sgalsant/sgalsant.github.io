@@ -8,7 +8,9 @@
       const { cuerpo } = App.pantalla(raiz, "Modo profesor");
       const aj = Store.ajustes();
       if (!aj.pinCambiado) cuerpo.append(el("div", { class: "seccion aviso-fabrica" },
-        el("b", {}, "⚠ La contraseña es la de fábrica (02468). "), "Cámbiala en «Ajustes» para que los alumnos no puedan entrar aquí."));
+        el("b", {}, "⚠ Hay que cambiar la contraseña por defecto. "),
+        "Sigue puesta la contraseña de fábrica, que viene en la documentación: cualquiera que la conozca puede entrar como profesor. ",
+        el("button", { class: "btn prim peq", onclick: cambiarPIN }, "Cambiar la contraseña ahora")));
       const tabs = el("div", { class: "chips pestanas-profesor", style: "margin-bottom:16px" });
       const cont = el("div");
       cuerpo.append(tabs, cont);
@@ -261,7 +263,7 @@
         el("div", { class: "fila", style: "justify-content:space-between" }, Comp.resumenAspecto(aj.ultimaConfig),
           el("button", { class: "btn", onclick: async () => { const c = await Comp.editarAspecto(aj.ultimaConfig); if (c) { await Store.guardarAjustes({ ultimaConfig: c }); repintar(); } } }, "Cambiar"))),
       el("div", { class: "seccion" }, el("h2", {}, "Contraseña del profesor"),
-        el("p", { class: "nota" }, "La de fábrica es 02468. La sesión de profesor se cierra sola tras 60 segundos sin tocar la pantalla, o con «Salir» junto al nombre del instituto."),
+        el("p", { class: "nota" }, "La sesión de profesor se cierra sola tras 60 segundos sin tocar la pantalla, o con «Salir» junto al nombre del instituto."),
         el("button", { class: "btn", onclick: cambiarPIN }, "Cambiar contraseña")));
   }
 

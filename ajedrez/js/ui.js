@@ -40,10 +40,52 @@
       const tecla = e => { if (e.key === "Escape" && cerrable) cerrar(null); };
       document.addEventListener("keydown", tecla);
       document.body.append(fondo);
+      tecladoSeguro(cuerpo);
       const primero = $("input,textarea,select", caja);
       if (primero) setTimeout(() => primero.focus(), 50);
       modal.cerrarActual = () => cerrar(null);
     });
+  }
+
+  /* Teclado seguro para las contraseñas (campos input.pin de una ventana).
+     En una pantalla táctil grande, quien mira desde lejos puede deducir la contraseña por dónde se pulsa, y el teclado
+     del sistema además resalta en grande cada tecla. Por eso: teclado propio y pequeño, cifras que cambian de sitio
+     en cada pulsación, sin resalte al pulsar y sin mostrar lo escrito (solo puntos). Para contraseñas con letras se
+     puede pasar al teclado del dispositivo. Un teclado físico funciona siempre. */
+  function tecladoSeguro(cuerpo) {
+    const campos = $$("input.pin", cuerpo);
+    if (!campos.length) return;
+    const modos = new Map(campos.map(c => [c, c.getAttribute("inputmode") || "text"]));
+    let activo = campos[0], seguro = true;
+    const marcar = () => campos.forEach(c => c.classList.toggle("pin-activo", campos.length > 1 && seguro && c === activo));
+    campos.forEach(c => { c.setAttribute("inputmode", "none"); c.addEventListener("focus", () => { activo = c; marcar(); }); });
+    const barajar = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const rejilla = el("div", { class: "teclado-pin", role: "group", "aria-label": "Teclado para la contraseña" });
+    const avisar = () => activo.dispatchEvent(new Event("input", { bubbles: true }));
+    const tecla = (txt, accion, clase = "") => el("button", { type: "button", class: "tecla " + clase, tabindex: "-1", onclick: ev => { ev.preventDefault(); accion(); } }, txt);
+    const pintar = () => {
+      const d = barajar([..."0123456789"]);
+      rejilla.replaceChildren(...d.slice(0, 9).map(n => tecla(n, () => escribir(n))),
+        tecla("C", () => { activo.value = ""; avisar(); pintar(); }, "funcion"), tecla(d[9], () => escribir(d[9])),
+        tecla("⌫", () => { activo.value = activo.value.slice(0, -1); avisar(); pintar(); }, "funcion"));
+    };
+    const escribir = n => {
+      const max = activo.maxLength > 0 ? activo.maxLength : 20;
+      if (activo.value.length < max) { activo.value += n; avisar(); }
+      pintar();   // las cifras cambian de sitio en cada pulsación
+    };
+    const cambiar = el("button", { type: "button", class: "enlace cambiar-teclado", onclick: () => {
+      seguro = !seguro;
+      rejilla.hidden = !seguro;
+      campos.forEach(c => c.setAttribute("inputmode", seguro ? "none" : modos.get(c)));
+      cambiar.textContent = seguro ? "⌨ Usar el teclado del dispositivo (para letras)" : "🔢 Volver al teclado seguro";
+      marcar();
+      activo.focus();
+    } }, "⌨ Usar el teclado del dispositivo (para letras)");
+    pintar(); marcar();
+    cuerpo.append(el("div", { class: "teclado-seguro" }, rejilla,
+      el("p", { class: "nota" }, "Las cifras cambian de sitio en cada pulsación para que nadie pueda adivinar la contraseña mirando. Tapa el teclado con la otra mano si hay gente cerca."),
+      cambiar));
   }
 
   const confirmar = (titulo, texto, si = "Sí", no = "No", rotar = 0) =>

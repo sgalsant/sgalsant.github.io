@@ -630,3 +630,16 @@ body.sesion-profesor #marca { background: linear-gradient(135deg, #1d4f8c, #8a5a
   .pestanas-profesor { gap: 6px; }
   .pestanas-profesor .chip { font-size: 14px; padding: 6px 10px; min-height: 36px; }
 }
+
+/* ---------- Teclado seguro para contraseñas ---------- */
+.teclado-seguro { margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.teclado-pin { display: grid; grid-template-columns: repeat(3, 56px); gap: 6px; }
+.teclado-pin .tecla { height: 50px; border-radius: 10px; border: 1px solid var(--linea); background: #f4f1ea; color: var(--tinta); font-size: 22px; font-weight: 700;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; }
+.teclado-pin .tecla.funcion { font-size: 18px; color: var(--suave); }
+/* sin ningún resalte al pulsar: desde lejos no se ve qué tecla se toca */
+.teclado-pin .tecla:active, .teclado-pin .tecla:focus, .teclado-pin .tecla:hover { background: #f4f1ea; transform: none; outline: none; box-shadow: none; }
+.teclado-seguro .nota { max-width: 320px; text-align: center; font-size: 13px; margin: 4px 0 0; }
+.enlace { background: none; border: none; color: var(--acento); text-decoration: underline; cursor: pointer; font-size: 14px; padding: 4px; }
+input.pin.pin-activo { outline: 3px solid var(--acento); outline-offset: 1px; }
+.aviso-fabrica .btn { margin-left: 8px; }

@@ -491,3 +491,7 @@ body.gran .pie > div { display: none; }   /* en gran pantalla el botón de insta
 body.gran .menu-acciones { gap: calc(14 * var(--u)); min-width: calc(620 * var(--u)); }
 body.gran .menu-acciones .btn { font-size: calc(28 * var(--u)); min-height: calc(80 * var(--u)); }
 body.gran .tabla-acciones td.acciones .btn { font-size: calc(32 * var(--u)); min-width: calc(80 * var(--u)); }
+body.gran .teclado-pin { grid-template-columns: repeat(3, calc(76 * var(--u))); gap: calc(8 * var(--u)); }
+body.gran .teclado-pin .tecla { height: calc(66 * var(--u)); font-size: calc(30 * var(--u)); }
+body.gran .teclado-seguro .nota { font-size: calc(18 * var(--u)); max-width: calc(460 * var(--u)); }
+body.gran .enlace { font-size: calc(20 * var(--u)); }
