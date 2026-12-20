@@ -3,8 +3,7 @@
 (function () {
   const { el } = UI;
   let P = null;
-  // Partida corta para el tablero animado (mate del pastor)
-  const JUGADAS = "e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#".split(" ");
+  // El tablero animado reproduce, en bucle y en orden aleatorio, las partidas históricas (js/historicas.js)
 
   App.pantallas.presentacion = {
     montar(raiz) {
@@ -29,10 +28,10 @@
               el("li", {}, el("span", {}, "🏆"), el("div", {}, el("b", {}, "Entra en el ranking"), ": las partidas que valida tu profe suman puntos.")),
               el("li", {}, el("span", {}, "✎"), el("div", {}, el("b", {}, "Aprende y explica"), " jugadas moviendo las piezas, con flechas y comentarios."))),
             jugadas ? el("p", { class: "pres-dato" }, `Ya se han jugado ${jugadas} ${jugadas === 1 ? "partida" : "partidas"} en esta pantalla.`) : null),
-          zona),
+          el("div", { class: "pres-columna-tablero" }, zona, el("div", { class: "pres-nombre", "aria-live": "polite" }))),
         el("div", { class: "pres-llamada" }, el("span", {}, "👆"), " Toca la pantalla para empezar"));
       raiz.append(cont);
-      P = { tablero: new Tablero(zona, { config }), vivo: true, tiempo: UI.temporizadores() };
+      P = { tablero: new Tablero(zona, { config }), vivo: true, tiempo: UI.temporizadores(), nombre: cont.querySelector(".pres-nombre"), ultima: -1 };
       const salir = ev => { ev.preventDefault(); App.ir("inicio"); };
       setTimeout(() => {
         if (!P) return;
@@ -56,23 +55,51 @@
 
   const esperar = ms => (P ? P.tiempo.esperar(ms) : new Promise(() => {}));
 
+  // Siguiente partida al azar, sin repetir la que se acaba de ver
+  function elegir() {
+    const n = HISTORICAS.length;
+    let k = Math.floor(Math.random() * n);
+    if (n > 1 && k === P.ultima) k = (k + 1 + Math.floor(Math.random() * (n - 1))) % n;
+    P.ultima = k;
+    return HISTORICAS[k];
+  }
+
+  function mostrarNombre(h) {
+    const quien = [h.blancas, h.negras].filter(Boolean).join(" – ");
+    const donde = [h.lugar, h.anio].filter(Boolean).join(", ");
+    P.nombre.replaceChildren(el("b", {}, h.titulo), quien || donde ? el("span", {}, [quien, donde].filter(Boolean).join(" · ")) : null);
+    P.nombre.classList.add("visible");
+  }
+
   async function animar() {
     while (P && P.vivo) {
+      const h = elegir();
+      P.nombre.classList.remove("visible");
       const juego = new Reglas.Chess();
+      P.tablero.limpiarEfectos();
       await P.tablero.ponerPosicion(juego.fen(), { animar: false, sonido: false });
       P.tablero.marcarUltima(null, null);
       P.tablero.marcarJaque(null);
       await esperar(1200);
-      for (const san of JUGADAS) {
+      for (const san of h.jugadas.split(" ")) {
         if (!P || !P.vivo) return;
         const m = juego.move(san);
         P.tablero.marcarUltima(m.from, m.to);
         P.tablero.marcarJaque(Reglas.reyEnJaque(juego));
         await P.tablero.ponerPosicion(juego.fen(), { pista: { de: m.from, a: m.to }, sonido: false });
-        if (juego.isCheckmate()) { await P.tablero.efectoMate(Reglas.casillaRey(juego, juego.turn()), { ocultarTras: 2600 }); break; }
-        await esperar(1100);
+        if (!P || !P.vivo) return;
+        if (juego.isCheckmate()) {
+          await P.tablero.efectoMate(Reglas.casillaRey(juego, juego.turn()));
+          await esperar(1800);                     // primero se ve el «¡Jaque mate!»…
+          if (P) P.tablero.limpiarEfectos();       // …y se quita antes de mostrar el nombre
+          break;
+        }
+        await esperar(m.captured || juego.inCheck() ? 1300 : 900);
       }
-      await esperar(4000);
+      if (!P || !P.vivo) return;
+      // Al terminar, su nombre durante tres segundos y, después, otra
+      mostrarNombre(h);
+      await esperar(3000);
     }
   }
 })();

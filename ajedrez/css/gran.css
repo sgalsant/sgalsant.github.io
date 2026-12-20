@@ -495,3 +495,21 @@ body.gran .teclado-pin { grid-template-columns: repeat(3, calc(76 * var(--u))); 
 body.gran .teclado-pin .tecla { height: calc(66 * var(--u)); font-size: calc(30 * var(--u)); }
 body.gran .teclado-seguro .nota { font-size: calc(18 * var(--u)); max-width: calc(460 * var(--u)); }
 body.gran .enlace { font-size: calc(20 * var(--u)); }
+
+/* Bienvenida: nombre de la partida histórica al terminar de reproducirla */
+.pres-columna-tablero { display: flex; flex-direction: column; align-items: center; gap: calc(26 * var(--u)); }
+.pres-nombre { min-height: calc(100 * var(--u)); text-align: center; opacity: 0; transform: translateY(calc(12 * var(--u))); transition: opacity .5s, transform .5s; max-width: calc(760 * var(--u)); }
+.pres-nombre.visible { opacity: 1; transform: none; }
+.pres-nombre b { display: block; font-size: calc(44 * var(--u)); color: #ffd166; text-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
+.pres-nombre span { display: block; font-size: calc(26 * var(--u)); color: rgba(255, 255, 255, .85); margin-top: calc(6 * var(--u)); }
+@media (prefers-reduced-motion: reduce) { .pres-nombre { transition: none; transform: none; } }
+@media (orientation: portrait), (max-width: 900px) {
+  /* en el móvil el nombre va encima del tablero (debajo quedaría fuera de la pantalla) */
+  .pres-columna-tablero { position: relative; gap: 0; }
+  .pres-nombre { position: absolute; left: 50%; bottom: 6%; width: 96%; transform: translate(-50%, 8px); min-height: 0; z-index: 6;
+    background: rgba(10, 20, 40, .82); border-radius: 12px; padding: 8px 10px; pointer-events: none; }
+  .pres-nombre.visible { transform: translate(-50%, 0); }
+  .pres-nombre b { font-size: min(4.6vw, 2.6vh); }
+  .pres-nombre span { font-size: min(3.2vw, 1.8vh); margin-top: 2px; }
+  .pres-tablero .t-banner span { font-size: min(6vw, 3.4vh); }
+}
