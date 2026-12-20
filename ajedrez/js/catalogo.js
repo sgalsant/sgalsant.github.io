@@ -1,6 +1,15 @@
 /* Catálogo de juegos de piezas. Para añadir uno: crear piezas/<id>/ con wK.svg … bP.svg y añadirlo aquí. */
 window.PIEZAS = [
  {
+  "id": "alb60",
+  "nombre": "60 aniversario IES ALB",
+  "autor": "IES Ana Luisa Benítez",
+  "licencia": "Diseño propio del centro",
+  "tipo": "centro",
+  "cat": "Del centro",
+  "nota": "Símbolos de las enseñanzas del centro: libro (ESO y Bachillerato), engranaje (Fabricación Mecánica), veta (Madera, Mueble y Corcho), hoja (Agraria), rueda (Transporte y Mantenimiento de Vehículos) y microchip (Informática y Comunicaciones)."
+ },
+ {
   "id": "cburnett",
   "nombre": "Clásico (Cburnett)",
   "autor": "Colin M.L. Burnett",
@@ -167,7 +176,9 @@ window.TABLEROS = [
  {id:"azul",   nombre:"Azul",   claro:"#dee3e6", oscuro:"#8ca2ad"},
  {id:"gris",   nombre:"Gris",   claro:"#e8e8e8", oscuro:"#a0a0a0"},
  {id:"coral",  nombre:"Coral",  claro:"#f6e3d4", oscuro:"#d9826b"},
- {id:"morado", nombre:"Morado", claro:"#ece4f5", oscuro:"#9a7fbf"}
+ {id:"morado", nombre:"Morado", claro:"#ece4f5", oscuro:"#9a7fbf"},
+ // Diseño del 60 aniversario del centro: marco violeta y marca de agua del aniversario (54 % del tablero, opacidad 19 %)
+ {id:"alb60", nombre:"60 aniversario IES ALB", claro:"#eae8f5", oscuro:"#a29bc7", marco:"#2e268f", marcaAgua:"img/alb60/marca-agua-alb60.png"}
 ];
 window.ANIMACIONES = [
  {id:"no", nombre:"Sin animación"},

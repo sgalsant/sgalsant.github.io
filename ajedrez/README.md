@@ -165,3 +165,7 @@ Los textos usan formas neutras («participante», «profesorado», «docente», 
 ## Partidas históricas
 
 100 partidas (`js/historicas.js`, unos 63 KB): las 10 iniciales, 28 partidas célebres con su historia (Morphy, Fischer–Spaski 1972, Kárpov–Kaspárov 1985, Deep Blue, Krámnik–Fritz, Duda–Carlsen 2020…) y partidas decisivas de los campeonatos del mundo de 1935 a 2023, 19 de ellas desde 2016 (mundiales de 2016, 2018, 2021 y 2023 y torneos de élite). Las jugadas se han tomado de las colecciones de pgnmentor.com (a través del repositorio público Dragjon/chessdatabase) y se han comprobado jugada a jugada. La lista «Partidas históricas» permite filtrar por época o solo campeonatos del mundo, y buscar por jugador, lugar o año.
+
+## Diseño «60 aniversario IES ALB»
+
+Juego de piezas (`piezas/alb60/`, con los símbolos de las enseñanzas del centro) y tablero del mismo nombre (casillas #EAE8F5 / #A29BC7, marco #2E268F), elegibles en «Aspecto». El logo del aniversario (`img/alb60/marca-agua-alb60.png`) solo aparece, destacado, cuando va a empezar una partida con ese tablero, y se desvanece al seleccionar la primera pieza; en el resto de pantallas no se muestra.

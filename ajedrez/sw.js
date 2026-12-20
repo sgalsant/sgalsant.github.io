@@ -1,10 +1,11 @@
 /* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
-const CACHE = "ajedrez-3c3343915a";
+const CACHE = "ajedrez-7a532f61ae";
 const ARCHIVOS = [
 "./",
 "css/app.css",
 "css/gran.css",
 "dos.html",
+"img/alb60/marca-agua-alb60.png",
 "img/icono-180.png",
 "img/icono-192.png",
 "img/icono-512.png",
@@ -57,6 +58,18 @@ const ARCHIVOS = [
 "js/visor.js",
 "js/zip.js",
 "manifest.webmanifest",
+"piezas/alb60/bB.svg",
+"piezas/alb60/bK.svg",
+"piezas/alb60/bN.svg",
+"piezas/alb60/bP.svg",
+"piezas/alb60/bQ.svg",
+"piezas/alb60/bR.svg",
+"piezas/alb60/wB.svg",
+"piezas/alb60/wK.svg",
+"piezas/alb60/wN.svg",
+"piezas/alb60/wP.svg",
+"piezas/alb60/wQ.svg",
+"piezas/alb60/wR.svg",
 "piezas/anarcandy/bB.svg",
 "piezas/anarcandy/bK.svg",
 "piezas/anarcandy/bN.svg",

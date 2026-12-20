@@ -59,8 +59,9 @@
       this.svg.setAttribute("viewBox", "0 0 8 8");
       this.svg.setAttribute("class", "t-capa t-flechas");
       this.fx = e("div", { class: "t-capa t-fx" });
+      this.marcaAgua = e("div", { class: "t-marca-agua", "aria-hidden": "true" });   // debajo de piezas, resaltes y flechas
       this.bannerEl = e("div", { class: "t-banner" }, e("span"));
-      this.raiz.append(this.casillasEl, this.resaltes, this.piezasEl, this.svg, this.fx, this.bannerEl);
+      this.raiz.append(this.casillasEl, this.marcaAgua, this.resaltes, this.piezasEl, this.svg, this.fx, this.bannerEl);
       // Marco con las coordenadas por fuera del tablero, en los cuatro lados
       this.bordes = { arriba: e("div", { class: "t-borde arriba" }), abajo: e("div", { class: "t-borde abajo" }),
         izq: e("div", { class: "t-borde izq" }), der: e("div", { class: "t-borde der" }) };
@@ -128,6 +129,12 @@
       const t = infoTablero(this.config.tablero);
       this.raiz.style.setProperty("--claro", t.claro);
       this.raiz.style.setProperty("--oscuro", t.oscuro);
+      // Tableros con marco propio y marca de agua (diseño del 60 aniversario)
+      this.marco.classList.toggle("marco-propio", !!t.marco);
+      if (t.marco) this.marco.style.setProperty("--marco", t.marco); else this.marco.style.removeProperty("--marco");
+      this.marcaAgua.style.backgroundImage = t.marcaAgua ? `url("${t.marcaAgua}")` : "";
+      this.marcaAgua.hidden = !t.marcaAgua;
+      this.marcaAgua.classList.toggle("visible", !!t.marcaAgua && !!this.conMarca);
       Sonido.activo = !!this.config.sonido;
       for (const [sq, el] of Object.entries(this.elementos)) el.firstChild.src = rutaPieza(this.config.piezas, this.mapa[sq]);
     }
@@ -410,7 +417,15 @@
     setInteractivo(v) { this.op.interactivo = v; if (!v) this.deseleccionar(); }
     deseleccionar() { if (this.seleccion) { this.seleccion = null; this.redibujarResaltes(); } }
 
+    /* Marca de agua del tablero (logo del 60 aniversario): solo se muestra, destacada, cuando la partida va a empezar,
+       y se desvanece al seleccionar la primera pieza. Fuera de ese momento no aparece, para no distraer. */
+    mostrarMarca(v) {
+      this.conMarca = !!v;
+      this.marcaAgua.classList.toggle("visible", this.conMarca && !this.marcaAgua.hidden);
+    }
+
     seleccionar(sq) {
+      if (this.conMarca) this.mostrarMarca(false);
       const destinos = this.op.destinos(sq);
       this.seleccion = { sq, destinos: destinos || [], libre: destinos === null || !!this.op.cualquierDestino };
       this.redibujarResaltes();

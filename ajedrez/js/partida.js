@@ -251,6 +251,7 @@
         destinos: sq => Reglas.destinos(S.juego, sq),
         alMover: (de, a) => jugar(de, a)
       });
+      if (!reg.jugadas.length) S.tablero.mostrarMarca(true);   // logo del tablero (si lo tiene) hasta tocar la primera pieza
       S.zona = zona;
       S.tarjetas = { b: tarjetaJugador("b"), w: tarjetaJugador("w") };
       S.barra = barraAcciones();

@@ -715,3 +715,15 @@ input.pin.pin-activo { outline: 3px solid var(--acento); outline-offset: 1px; }
 .buscar-historicas { flex: 1 1 220px; min-width: 0; font-size: 17px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--linea); }
 .contador-historicas { white-space: nowrap; }
 @media (max-width: 700px) { .filtros-historicas .chip { font-size: 14px; padding: 6px 10px; } }
+
+/* ---------- Tablero del 60 aniversario (y otros con marco propio y marca de agua) ---------- */
+/* La marca de agua está oculta salvo al empezar la partida, ocupando las filas vacías del centro, y se desvanece al tocar la primera pieza */
+.t-marca-agua { position: absolute; inset: 25%; background: center / contain no-repeat; opacity: 0; transform: scale(.9); pointer-events: none;
+  transition: opacity .7s ease, transform .7s ease; }
+.t-marca-agua[hidden] { display: none; }
+.t-marca-agua.visible { opacity: .72; transform: scale(1); filter: drop-shadow(0 0 .8cqw rgba(255, 255, 255, .9)); animation: marca-latido 2.4s ease-in-out infinite; }
+@keyframes marca-latido { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .t-marca-agua.visible { animation: none; } }
+.tablero-marco.marco-propio { background: linear-gradient(145deg, color-mix(in srgb, var(--marco) 82%, #fff) 0%, var(--marco) 55%, color-mix(in srgb, var(--marco) 75%, #000) 100%); }
+.tablero-marco.marco-propio .tablero { box-shadow: 0 0 0 .35cqw color-mix(in srgb, var(--marco) 70%, #000); }
+.tablero-marco.marco-propio .t-borde { color: #f1eefc; }
