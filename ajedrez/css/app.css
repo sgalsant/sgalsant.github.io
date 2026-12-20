@@ -711,3 +711,7 @@ input.pin.pin-activo { outline: 3px solid var(--acento); outline-offset: 1px; }
   .historica .botones { flex-direction: row; }
   .historica .botones .btn { flex: 1; }
 }
+.barra-filtros-historicas { max-width: 1100px; margin: 0 auto 12px; align-items: center; gap: 10px; flex-wrap: wrap; }
+.buscar-historicas { flex: 1 1 220px; min-width: 0; font-size: 17px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--linea); }
+.contador-historicas { white-space: nowrap; }
+@media (max-width: 700px) { .filtros-historicas .chip { font-size: 14px; padding: 6px 10px; } }

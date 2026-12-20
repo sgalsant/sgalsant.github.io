@@ -161,3 +161,7 @@ Una partida guardada sin terminar que no se continúa en 10 días se da por term
 ## Lenguaje inclusivo
 
 Los textos usan formas neutras («participante», «profesorado», «docente», «alumnado», «quien juega», «rival») en lugar del masculino genérico, sin desdoblar con barras ni arrobas.
+
+## Partidas históricas
+
+100 partidas (`js/historicas.js`, unos 63 KB): las 10 iniciales, 28 partidas célebres con su historia (Morphy, Fischer–Spaski 1972, Kárpov–Kaspárov 1985, Deep Blue, Krámnik–Fritz, Duda–Carlsen 2020…) y partidas decisivas de los campeonatos del mundo de 1935 a 2023, 19 de ellas desde 2016 (mundiales de 2016, 2018, 2021 y 2023 y torneos de élite). Las jugadas se han tomado de las colecciones de pgnmentor.com (a través del repositorio público Dragjon/chessdatabase) y se han comprobado jugada a jugada. La lista «Partidas históricas» permite filtrar por época o solo campeonatos del mundo, y buscar por jugador, lugar o año.

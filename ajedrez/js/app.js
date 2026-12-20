@@ -375,6 +375,7 @@
         <div class="seccion"><h2>Aplicación</h2>
           <p>Aplicación de ajedrez para las pantallas táctiles del IES Ana Luisa Benítez.</p>
           <p>Reglas del ajedrez: <b>chess.js</b> de Jeff Hlywa, licencia BSD-2.</p>
+          <p>Partidas históricas: jugadas tomadas de las colecciones de partidas de <b>pgnmentor.com</b>; títulos y explicaciones propios.</p>
           <p>Problemas: selección de la <b>base de datos de problemas de Lichess</b> (database.lichess.org), de dominio público (CC0).</p>
           <p><a href="presentacion.html">Ver la presentación de la aplicación</a></p></div>
         <div class="seccion"><h2>Juegos de piezas</h2>

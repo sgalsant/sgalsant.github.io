@@ -45,27 +45,46 @@
       resultado: ultimo === "w" ? "1-0" : "0-1", causa: g.isCheckmate() ? "mate" : "rendicion", config: CONFIG_INICIAL };
   }
 
+  const FILTROS = [["todas", "Todas", () => true], ["antiguas", "Hasta 1949", h => h.anio && h.anio < 1950], ["s20", "1950-1999", h => h.anio >= 1950 && h.anio < 2000],
+    ["s21", "2000-2015", h => h.anio >= 2000 && h.anio < 2016], ["recientes", "Desde 2016", h => h.anio >= 2016], ["mundial", "🏆 Campeonatos del mundo", h => /^Mundial/.test(h.titulo) || /Campeonato del Mundo/.test(h.texto)]];
+  let filtro = "todas", busqueda = "";
+  const sinAcentos = t => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
   App.pantallas.historicas = {
     montar(raiz) {
       const { cuerpo } = App.pantalla(raiz, "Partidas históricas");
       const lista = el("div", { class: "lista-historicas" });
-      // por orden cronológico (la partida de ejemplo, sin año, al final)
-      HISTORICAS.map((h, i) => [h, i]).sort((a, b) => (a[0].anio || 9999) - (b[0].anio || 9999)).forEach(([h, i]) => {
-        const mov = h.jugadas.split(" ").length;
-        lista.append(el("div", { class: "historica" },
-          el("div", { class: "datos" },
-            el("b", {}, h.titulo),
-            el("span", { class: "quien" }, [h.blancas, h.negras].filter(Boolean).join(" – ") + ([h.lugar, h.anio].filter(Boolean).length ? " · " + [h.lugar, h.anio].filter(Boolean).join(", ") : "")),
-            el("span", { class: "nota" }, `${Math.ceil(mov / 2)} jugadas · ${h.texto}`)),
-          el("div", { class: "botones" },
-            el("button", { class: "btn prim", onclick: () => App.ir("escaparate", { primera: i, volver: "historicas" }) }, "▶ Reproducir"),
-            el("button", { class: "btn", onclick: () => App.ir("visor", { registro: registroHistorico(h), volver: "historicas" }) }, "⏯ Jugada a jugada"))));
-      });
+      const contador = el("span", { class: "nota contador-historicas" });
+      const chips = el("div", { class: "chips filtros-historicas" });
+      const buscador = el("input", { type: "search", class: "buscar-historicas", placeholder: "Buscar por jugador, lugar o año…", value: busqueda, "aria-label": "Buscar partidas" });
+      buscador.addEventListener("input", () => { busqueda = buscador.value; pintar(); });
+      function pintar() {
+        chips.replaceChildren(...FILTROS.map(([id, n]) => el("button", { class: "chip", "aria-pressed": String(filtro === id), onclick: () => { filtro = id; pintar(); } }, n)));
+        const f = FILTROS.find(x => x[0] === filtro)[2], q = sinAcentos(busqueda).trim();
+        // por orden cronológico (la partida de ejemplo, sin año, al final)
+        const elegidas = HISTORICAS.map((h, i) => [h, i]).filter(([h]) => f(h) && (!q || sinAcentos([h.titulo, h.blancas, h.negras, h.lugar, h.anio].join(" ")).includes(q)))
+          .sort((a, b) => (a[0].anio || 9999) - (b[0].anio || 9999));
+        contador.textContent = `${elegidas.length} ${elegidas.length === 1 ? "partida" : "partidas"}`;
+        lista.replaceChildren(...elegidas.map(([h, i]) => {
+          const mov = h.jugadas.split(" ").length;
+          return el("div", { class: "historica" },
+            el("div", { class: "datos" },
+              el("b", {}, h.titulo),
+              el("span", { class: "quien" }, [h.blancas, h.negras].filter(Boolean).join(" – ") + ([h.lugar, h.anio].filter(Boolean).length ? " · " + [h.lugar, h.anio].filter(Boolean).join(", ") : "")),
+              el("span", { class: "nota" }, `${Math.ceil(mov / 2)} jugadas · ${h.texto}`)),
+            el("div", { class: "botones" },
+              el("button", { class: "btn prim", onclick: () => App.ir("escaparate", { primera: i, volver: "historicas" }) }, "▶ Reproducir"),
+              el("button", { class: "btn", onclick: () => App.ir("visor", { registro: registroHistorico(h), volver: "historicas" }) }, "⏯ Jugada a jugada")));
+        }));
+        if (!elegidas.length) lista.append(el("div", { class: "vacio" }, "No hay partidas con ese filtro."));
+      }
       cuerpo.append(
         el("div", { class: "fila cabecera-historicas" },
-          el("p", { class: "nota" }, "Elige una partida para verla o déjate sorprender."),
+          el("p", { class: "nota" }, `${HISTORICAS.length} partidas famosas de la historia del ajedrez. Elige una para verla o déjate sorprender.`),
           el("button", { class: "btn prim", onclick: () => App.ir("escaparate", { volver: "historicas" }) }, "🎲 Al azar")),
+        el("div", { class: "fila barra-filtros-historicas" }, chips, buscador, contador),
         lista);
+      pintar();
     }
   };
 
