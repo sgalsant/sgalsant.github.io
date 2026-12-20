@@ -14,14 +14,14 @@
     const repetido = Store.todos("jugadores").find(j => normalizar(j.nombre) === normalizar(nombre) && normalizar(j.grupo || "") === normalizar(grupo));
     if (repetido) {
       if (repetido.activo === false) { repetido.activo = true; await Store.guardar("jugadores", repetido); }
-      UI.aviso("Ese jugador ya existía: se ha seleccionado");
+      UI.aviso("Esa ficha ya existía: se ha seleccionado");
       return repetido;
     }
     return Store.guardar("jugadores", { nombre, grupo, creado: new Date().toISOString(), activo: true });
   }
 
   /* Ventana para elegir un jugador del registro o crear uno nuevo. */
-  function elegirJugador({ titulo = "Elige jugador", excluir = [] } = {}) {
+  function elegirJugador({ titulo = "Elige participante", excluir = [] } = {}) {
     const buscar = el("input", { type: "search", placeholder: "Buscar por nombre o grupo…" });
     const lista = el("div", { class: "lista-jugadores" });
     const nuevoNombre = el("input", { type: "text", placeholder: "Nombre (sin apellidos)", maxlength: 30 });
@@ -31,7 +31,7 @@
       const q = normalizar(buscar.value);
       lista.innerHTML = "";
       const js = jugadoresActivos().filter(j => !q || normalizar(nombreCompleto(j)).includes(q));
-      if (!js.length) lista.append(el("p", { class: "nota" }, Store.todos("jugadores").length ? "Nadie coincide con la búsqueda." : "Todavía no hay jugadores. Crea el primero abajo."));
+      if (!js.length) lista.append(el("p", { class: "nota" }, Store.todos("jugadores").length ? "Nadie coincide con la búsqueda." : "Todavía no hay participantes. Crea la primera ficha abajo."));
       js.forEach(j => lista.append(el("button", {
         disabled: excluir.includes(j.id),
         onclick: () => { UI.modal.cerrarActual(); resolverExterno(j); }

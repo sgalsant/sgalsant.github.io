@@ -14,7 +14,7 @@
     { id: 1, nombre: "Iniciación", sub: "Para empezar", desde: 0, hasta: 900, color: "#2e8b57", ico: "🌱" },
     { id: 2, nombre: "Fácil", sub: "Primeras tácticas", desde: 900, hasta: 1200, color: "#1f7a9c", ico: "🙂" },
     { id: 3, nombre: "Medio", sub: "Hay que pensar un poco", desde: 1200, hasta: 1500, color: "#6a4c9c", ico: "🤔" },
-    { id: 4, nombre: "Difícil", sub: "Para buenos jugadores", desde: 1500, hasta: 1800, color: "#b36a00", ico: "🔥" },
+    { id: 4, nombre: "Difícil", sub: "Para quien ya juega bien", desde: 1500, hasta: 1800, color: "#b36a00", ico: "🔥" },
     { id: 5, nombre: "Experto", sub: "Solo para valientes", desde: 1800, hasta: 9999, color: "#b5473a", ico: "🏅" }
   ];
   const nivelDe = r => NIVELES.find(n => r >= n.desde && r < n.hasta) || NIVELES[NIVELES.length - 1];

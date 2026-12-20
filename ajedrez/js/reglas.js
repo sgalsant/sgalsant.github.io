@@ -8,7 +8,7 @@
     mate: "jaque mate", rendicion: "rendición", tiempo: "tiempo agotado",
     ahogado: "rey ahogado", repeticion: "triple repetición", cincuenta: "regla de los 50 movimientos",
     material: "material insuficiente", acuerdo: "tablas de mutuo acuerdo", tiempo_material: "tiempo agotado sin material para ganar",
-    abandonada: "partida abandonada"
+    abandonada: "partida abandonada", caducada: "no se continuó en el plazo"
   };
 
   function destinos(juego, sq) {

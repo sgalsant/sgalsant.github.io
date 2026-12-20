@@ -401,7 +401,7 @@
     const autor = el("input", { type: "text", maxlength: 40, value: E.rec.autor || "" });
     const cont = el("div", {},
       el("label", { class: "campo" }, el("span", {}, "Título"), titulo),
-      el("label", { class: "campo" }, el("span", {}, "Autor (nombre o «Profesor»)"), autor));
+      el("label", { class: "campo" }, el("span", {}, "Autoría (nombre o «Docente»)"), autor));
     const ok = await UI.modal({ titulo: "Guardar explicación", contenido: cont, botones: [
       { texto: "Cancelar", valor: false },
       { texto: "Guardar", valor: true, clase: "prim", antes: () => { if (!titulo.value.trim()) { UI.aviso("Pon un título"); return false; } } }

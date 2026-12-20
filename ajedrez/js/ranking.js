@@ -40,7 +40,7 @@
         el("div", { class: "filtros" }, selGrupo,
           el("span", { class: "nota", style: "flex:1" },
             `Victoria ${Reglas.PUNTOS.victoria} puntos · tablas ${Reglas.PUNTOS.tablas} · derrota ${Reglas.PUNTOS.derrota} por haber jugado. ` +
-            `Cuentan las partidas con al menos ${Reglas.MIN_MOVIMIENTOS} movimientos por jugador y las de torneo.` +
+            `Cuentan las partidas con al menos ${Reglas.MIN_MOVIMIENTOS} movimientos por participante y las de torneo.` +
             (aj.corteRanking ? ` Ranking desde el ${UI.fecha(aj.corteRanking)}.` : ""))),
         tablaCont);
       const pintar = () => {
@@ -48,7 +48,7 @@
         tablaCont.innerHTML = "";
         if (!filas.length) { tablaCont.append(el("div", { class: "vacio" }, "Todavía no hay partidas que puntúen. ¡Juega la primera!")); return; }
         const t = el("table", { class: "tabla" },
-          el("tr", {}, ...["#", "Jugador", "Grupo", "Puntos", "Partidas", "Ganadas", "Tablas", "Perdidas", "% puntos"].map((h, i) => el("th", { class: i >= 3 ? "n" : "" }, h))));
+          el("tr", {}, ...["#", "Participante", "Grupo", "Puntos", "Partidas", "Ganadas", "Tablas", "Perdidas", "% puntos"].map((h, i) => el("th", { class: i >= 3 ? "n" : "" }, h))));
         let pos = 0, ant = null;
         filas.forEach((f, i) => {
           if (!ant || ant.pts !== f.pts || ant.g !== f.g || ant.pj !== f.pj) pos = i + 1;

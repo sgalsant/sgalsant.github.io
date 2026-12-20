@@ -4,25 +4,25 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
 
 ## Qué incluye (fase 1)
 
-- **Presentación al abrir:** una pantalla de bienvenida invita a jugar («¿Echamos una partida?»), explica en tres frases qué se puede hacer y muestra un tablero animado. Se quita al tocar la pantalla y se puede desactivar en Profesor → Ajustes.
-- **Jugar en un toque:** al pulsar «Jugar» se elige el tiempo (3+2, 5, 5+3, 10, 10+5, 15+10, 30, sin reloj u otro) y la partida empieza con la configuración de siempre. «⚙ Configurar la partida» abre todos los parámetros y «🔒 Partida para el ranking» pide la contraseña del profesor para elegir a los jugadores.
-- **Partidas entre dos jugadores:**
+- **Presentación al abrir:** una pantalla de bienvenida invita a jugar («¿Echamos una partida?»), explica en tres frases qué se puede hacer y muestra un tablero animado. Se quita al tocar la pantalla y se puede desactivar en Profesorado → Ajustes.
+- **Jugar en un toque:** al pulsar «Jugar» se elige el tiempo (3+2, 5, 5+3, 10, 10+5, 15+10, 30, sin reloj u otro) y la partida empieza con la configuración de siempre. «⚙ Configurar la partida» abre todos los parámetros y «🔒 Partida para el ranking» pide la contraseña docente para elegir participantes.
+- **Partidas entre dos personas:**
   - No permite movimientos ilegales.
   - Reloj configurable con incremento por jugada.
   - Deshacer con permiso del rival y con un límite que se fija al empezar.
   - Ofrecer tablas y rendirse.
   - Todos los finales: mate, ahogado, triple repetición, regla de los 50 movimientos, material insuficiente y tiempo.
   - Guardado automático tras cada jugada, y reanudación desde el inicio.
-- **Registro de jugadores** con nombre de pila y grupo.
+- **Registro de participantes** con nombre de pila y grupo.
 - **Partida libre o partida para el ranking:**
-  - Sin el profesor, los alumnos no escriben nombres: juegan como «Blancas» y «Negras» (con sorteo opcional de quién lleva cada color). La partida se guarda, pero no cuenta para el ranking.
-  - Con el PIN del profesor, se eligen o crean los jugadores y la partida queda validada para el ranking.
+  - Sin el profesorado, el alumnado no escribe nombres: juega como «Blancas» y «Negras» (con sorteo opcional de quién lleva cada color). La partida se guarda, pero no cuenta para el ranking.
+  - Con la contraseña docente, se eligen o crean las fichas de participantes y la partida queda validada para el ranking.
 - **Inicio y fin de cada partida** con fecha y hora, visibles en el visor, la lista, el PGN (etiquetas Time, EndDate y EndTime) y las hojas de cálculo.
-- **Continuar partida:** las partidas en pausa ya no aparecen en el menú principal; están en «⏯ Continuar partida», que indica cuántas hay. Una partida protegida solo se puede dar por terminada con su contraseña o con la del profesor.
+- **Continuar partida:** las partidas en pausa ya no aparecen en el menú principal; están en «⏯ Continuar partida», que indica cuántas hay. Una partida protegida solo se puede dar por terminada con su contraseña o con la contraseña docente.
 - **Contraseña al salir:** al salir de una partida a medias se puede poner una contraseña de 5 cifras (opcional), que hará falta para continuarla. Si la partida ya tenía contraseña, no se vuelve a pedir.
-- **La contraseña se mantiene hasta el final de la partida:** se pide cada vez que se quiere continuar, no se borra al continuar y no se pide otra al parar o salir. Solo el profesor puede quitarla.
-- **Contraseña al parar:** al parar los relojes se puede poner una contraseña de 5 cifras, que hará falta para continuar. El profesor la quita con su PIN («La ha olvidado») o desde Profesor → Partidas.
-- **Ranking:** victoria 4 puntos, tablas 2 y derrota 1. Solo cuentan las partidas con al menos 10 movimientos por jugador.
+- **La contraseña se mantiene hasta el final de la partida:** se pide cada vez que se quiere continuar, no se borra al continuar y no se pide otra al parar o salir. Solo el profesorado puede quitarla.
+- **Contraseña al parar:** al parar los relojes se puede poner una contraseña de 5 cifras, que hará falta para continuar. El profesorado la quita con la contraseña docente («La ha olvidado») o desde Profesorado → Partidas.
+- **Ranking:** victoria 4 puntos, tablas 2 y derrota 1. Solo cuentan las partidas con al menos 10 movimientos por participante.
 - **Partidas guardadas y visor:**
   - Botones de avanzar, retroceder y reproducción automática.
   - Muestra los comentarios.
@@ -37,8 +37,8 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
 - **Librería visual:**
   - 20 juegos de piezas, 6 colores de tablero y 3 estilos de animación, con velocidad y sonido ajustables.
   - Cada pareja elige el aspecto al empezar y se guarda con la partida.
-- **Modo profesor (PIN):**
-  - Gestión de jugadores (editar, fusionar duplicados, desactivar).
+- **Modo docente (con contraseña):**
+  - Gestión de participantes (editar, fusionar duplicados, desactivar).
   - Borrar partidas o marcarlas como «no puntúa».
   - Reiniciar el ranking.
   - Activar los comentarios y fijar el tiempo de inactividad.
@@ -49,25 +49,25 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
   - Tema oscuro, con todas las medidas proporcionales a la altura de la pantalla: se ve igual en 1080p y en 4K.
   - Relojes enormes y portada con la clasificación.
   - Se activa automáticamente a partir de 1600 × 880 píxeles, o desde «Ajustes».
-- **Tres disposiciones de jugadores:**
+- **Tres disposiciones para jugar:**
   - Lado a lado.
   - Uno en cada extremo (pantalla de pared): el tablero gira y los textos quedan derechos.
-  - Cara a cara (pantalla tumbada en una mesa): cada panel mira hacia su jugador.
-- **Dos tableros a la vez** en pantallas grandes (a partir de 1600 × 880 píxeles): la pantalla se divide en dos partidas independientes que comparten jugadores y ranking. Se activa desde el inicio con «Dos tableros» y se sale con «Volver a un tablero». Se puede desactivar en Profesor → Ajustes. El navegador no conoce las pulgadas de la pantalla, así que se usa la resolución.
+  - Cara a cara (pantalla tumbada en una mesa): cada panel mira hacia quien lo usa.
+- **Dos tableros a la vez** en pantallas grandes (a partir de 1600 × 880 píxeles): la pantalla se divide en dos partidas independientes que comparten participantes y ranking. Se activa desde el inicio con «Dos tableros» y se sale con «Volver a un tablero». Se puede desactivar en Profesorado → Ajustes. El navegador no conoce las pulgadas de la pantalla, así que se usa la resolución.
 - **Adaptada a móviles y tabletas.** El nombre del instituto cambia de tamaño con la pantalla para no tapar nada.
-- **Pantalla completa:** al primer toque, la aplicación ocupa toda la pantalla, sin la barra del navegador. Se puede activar o quitar con ⛶ en la barra, o hacer que solo funcione con el botón (Profesor → Ajustes).
+- **Pantalla completa:** al primer toque, la aplicación ocupa toda la pantalla, sin la barra del navegador. Se puede activar o quitar con ⛶ en la barra, o hacer que solo funcione con el botón (Profesorado → Ajustes).
 - **Barra superior ocultable** con «▴»: el nombre del instituto sigue siempre visible, el tablero gana altura y «▾ Menú» vuelve a mostrar la barra.
-- **El tablero ocupa la mayor parte de la pantalla.** Las piezas comidas se muestran en el panel del jugador que las comió.
+- **El tablero ocupa la mayor parte de la pantalla.** Las piezas comidas se muestran en el panel de quien las comió.
 - **Escaparate:** cuando nadie usa la pantalla, se reproducen partidas históricas y se muestra el ranking.
-- **Descargar todo (ZIP)** desde el modo profesor: copia completa, partidas en PGN y hojas de cálculo del ranking, las partidas, los jugadores y los torneos. Las copias de varias pantallas se pueden reunir en una con «Importar y fusionar».
+- **Descargar todo (ZIP)** desde el modo docente: copia completa, partidas en PGN y hojas de cálculo del ranking, las partidas, las fichas de participantes y los torneos. Las copias de varias pantallas se pueden reunir en una con «Importar y fusionar».
 
 - **Reloj de torneo:**
-  - Dos estilos: pulsadores en cada extremo (la tarjeta de cada jugador es su pulsador; es el estilo por defecto) o reloj LED único con dos pulsadores.
+  - Dos estilos: pulsadores en cada extremo (la tarjeta de cada participante es su pulsador; es el estilo por defecto) o reloj LED único con dos pulsadores.
   - Hay que pulsar el reloj después de mover. Hasta entonces sigue corriendo tu tiempo y el rival no puede mover. Pulsar sin haber movido no cuenta.
   - Se puede cambiar a «el reloj cambia solo».
   - «Parar relojes» detiene los dos y deja el tablero a la vista; «Continuar» los reanuda.
 
-- **Valoración de la experiencia:** al terminar cada partida, cada jugador puede dar de 1 a 5 estrellas. En el modo profesor, «Valoraciones» muestra la media y el reparto; también van en la descarga completa.
+- **Valoración de la experiencia:** al terminar cada partida, cada participante puede dar de 1 a 5 estrellas. En el modo docente, «Valoraciones» muestra la media y el reparto; también van en la descarga completa.
 - **Menú:** Torneo y Tutorial ya aparecen, desactivados, hasta que estén listos.
 
 Pendiente: modo torneo (fase 2) y tutorial (fase 3).
@@ -98,9 +98,9 @@ Crea un acceso directo con:
 "C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk "file:///C:/ajedrez-ies/index.html"
 ```
 
-## Primeros pasos del profesor
+## Primeros pasos del profesorado
 
-1. Entra en **Profesor** con la contraseña de fábrica `02468` y **cámbiala** en «Ajustes». Mientras la sesión de profesor está abierta, aparece «🔓 Modo profesor» junto al nombre del instituto, con un botón «Salir». La sesión se cierra sola tras 60 segundos sin tocar la aplicación.
+1. Entra en **Profesorado** con la contraseña de fábrica `02468` y **cámbiala** en «Ajustes». Mientras la sesión docente está abierta, aparece «🔓 Modo docente» junto al nombre del instituto, con un botón «Salir». La sesión se cierra sola tras 60 segundos sin tocar la aplicación.
 2. Decide si activas los comentarios en las partidas (vienen desactivados).
 3. **Descarga una copia de seguridad cada cierto tiempo.** Los datos solo están en el navegador de la pantalla, y si alguien borra los datos del navegador se pierden.
 
@@ -137,9 +137,9 @@ Guarda el logo como `img/logo.png`. Aparecerá automáticamente junto al nombre 
 ## Problemas
 
 - Menú «🧩 Problemas»: 1200 problemas de la base de datos de Lichess (dominio público, CC0), 240 por nivel: Iniciación (<900), Fácil (900–1199), Medio (1200–1499), Difícil (1500–1799) y Experto (≥1800).
-- El alumno elige el nivel; la aplicación hace la jugada del rival y él busca la mejor respuesta. Hay pista (primero la pieza, luego la flecha), «Ver solución», «Repetir» y «Siguiente» (primero los no resueltos y menos intentados). Cualquier jugada que dé mate se acepta.
+- Cada estudiante elige el nivel; la aplicación hace la jugada rival y quien resuelve busca la mejor respuesta. Hay pista (primero la pieza, luego la flecha), «Ver solución», «Repetir» y «Siguiente» (primero los no resueltos y menos intentados). Cualquier jugada que dé mate se acepta.
 - No cuentan para el ranking. Para cada problema se guarda cuántas veces se ha intentado y cuántas se ha resuelto (también fallos, resueltos a la primera y soluciones vistas). Ver la solución cuenta como intento, no como resuelto, tampoco si después se repite y se hace bien.
-- Profesor > «🧩 Problemas»: resumen por nivel, descarga CSV y «Poner a cero». La descarga completa (ZIP) incluye problemas.csv.
+- Profesorado > «🧩 Problemas»: resumen por nivel, descarga CSV y «Poner a cero». La descarga completa (ZIP) incluye problemas.csv.
 - Para regenerar la selección: descargar lichess_db_puzzle.csv.zst de database.lichess.org y ejecutar `python3 generar-problemas.py lichess_db_puzzle.csv.zst [por_nivel]`.
 
 ## Instalar en el equipo
@@ -148,8 +148,16 @@ La aplicación se puede instalar como aplicación web (icono en el escritorio o 
 
 ## Ubicación de la pantalla
 
-Profesor > Ajustes > «📍 Ubicación de esta pantalla» (Aula 5, Taller 1, Biblioteca…). Se guarda en cada partida, valoración y problema, se muestra al pie del inicio y aparece en todos los archivos descargados (columna «Pantalla»). Los intentos de problemas se guardan por pantalla, de modo que al fusionar los datos de varias pantallas se suman.
+Profesorado > Ajustes > «📍 Ubicación de esta pantalla» (Aula 5, Taller 1, Biblioteca…). Se guarda en cada partida, valoración y problema, se muestra al pie del inicio y aparece en todos los archivos descargados (columna «Pantalla»). Los intentos de problemas se guardan por pantalla, de modo que al fusionar los datos de varias pantallas se suman.
 
 ## Contraseñas en pantallas táctiles
 
-Todas las contraseñas (profesor y partidas en pausa) se escriben con un teclado propio, pequeño y sin resalte al pulsar, cuyas cifras cambian de sitio en cada pulsación: quien mira desde lejos no puede deducir la contraseña por la posición del dedo. Para contraseñas con letras se puede pasar al teclado del dispositivo; un teclado físico funciona siempre. Mientras siga la contraseña de fábrica, el modo profesor avisa de que hay que cambiarla (sin mostrarla) y ofrece cambiarla en ese momento.
+Todas las contraseñas (docente y partidas en pausa) se escriben con un teclado propio, pequeño y sin resalte al pulsar, cuyas cifras cambian de sitio en cada pulsación: quien mira desde lejos no puede deducir la contraseña por la posición del dedo. Para contraseñas con letras se puede pasar al teclado del dispositivo; un teclado físico funciona siempre. Mientras siga la contraseña de fábrica, el modo docente avisa de que hay que cambiarla (sin mostrarla) y ofrece cambiarla en ese momento.
+
+## Caducidad de las partidas en pausa
+
+Una partida guardada sin terminar que no se continúa en 10 días se da por terminada automáticamente: queda como «sin terminar» (motivo «no se continuó en el plazo») y no puntúa. El plazo es el mismo para todas las partidas, cuenta desde la última vez que se jugó y se cambia en Profesorado → Ajustes → «Caducidad de las partidas en pausa» (Nunca, 3, 7, 10, 15 o 30 días). La comprobación se hace al abrir la aplicación y cada hora; «Continuar partida» indica la fecha en que caduca cada una.
+
+## Lenguaje inclusivo
+
+Los textos usan formas neutras («participante», «profesorado», «docente», «alumnado», «quien juega», «rival») en lugar del masculino genérico, sin desdoblar con barras ni arrobas.

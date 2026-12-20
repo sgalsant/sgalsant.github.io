@@ -35,8 +35,8 @@
       document.body.append(el("button", { id: "mostrar-barra", title: "Mostrar la barra", onclick: () => App.mostrarBarra(true) }, "▾ Menú"));
       // Indicador de modo profesor, junto al nombre del instituto
       document.getElementById("marca").append(el("span", { id: "marca-profesor", hidden: true },
-        el("span", {}, "🔓 Modo profesor"), el("span", { class: "sesion-tiempo" }),
-        el("button", { onclick: ev => { ev.stopPropagation(); App.cerrarSesion(); UI.aviso("Has salido del modo profesor"); } }, "Salir")));
+        el("span", {}, "🔓 Modo docente"), el("span", { class: "sesion-tiempo" }),
+        el("button", { onclick: ev => { ev.stopPropagation(); App.cerrarSesion(); UI.aviso("Has salido del modo docente"); } }, "Salir")));
       window.addEventListener("resize", () => this.aplicarDiseno());
       this.vigilarInactividad();
       // Pantalla completa automática: al primer toque (los navegadores exigen un gesto de la persona)
@@ -64,7 +64,28 @@
         if (actual && actual.nombre === "inicio") App.ir("inicio");
       });
       // Al abrir, la presentación (salvo en cada mitad de los dos tableros o si se ha desactivado)
+      await this.caducarPartidas();
+      setInterval(() => this.caducarPartidas(), 3600e3);   // también si la pantalla se queda encendida días
       this.ir(!MESA && Store.ajustes().presentacion !== false ? "presentacion" : "inicio");
+    },
+
+    /* ---------- Caducidad: las partidas en pausa que no se continúan en el plazo se dan por terminadas ---------- */
+    caduca: p => {
+      const dias = Store.ajustes().caducidadDias;
+      return dias ? new Date(new Date(p.modificado || p.inicio).getTime() + dias * 864e5) : null;
+    },
+    async caducarPartidas() {
+      const ahora = new Date();
+      for (const p of Store.todos("partidas")) {
+        if (p.estado !== "en_curso") continue;
+        if (actual && actual.nombre === "partida" && App.partidaAbierta === p.id) continue;   // la que se está jugando ahora
+        const fin = App.caduca(p);
+        if (fin && fin <= ahora) {
+          // el final es la última vez que se jugó (si no, la duración contaría los días en pausa)
+          p.estado = "abandonada"; p.causa = "caducada"; p.fin = p.modificado || p.inicio; p.caducadaEl = ahora.toISOString();
+          await Store.guardar("partidas", p);
+        }
+      }
     },
 
     /* ---------- Instalación como aplicación ---------- */
@@ -194,7 +215,7 @@
       clearInterval(App.sesionReloj);
       App.pintarSesion();
       if (!estaba) return;
-      if (porTiempo) UI.aviso("Sesión de profesor cerrada por inactividad", 3500);
+      if (porTiempo) UI.aviso("Sesión docente cerrada por inactividad", 3500);
       if (actual && actual.nombre === "profesor") {
         document.querySelectorAll(".modal-fondo").forEach(m => m.remove());
         App.ir("inicio");
@@ -245,10 +266,10 @@
         el("button", { class: "tarjeta " + clase, style: `background:${color}`, onclick: accion, disabled: clase.includes("deshabilitada"), "aria-disabled": clase.includes("deshabilitada") ? "true" : null },
           el("span", { class: "ico" }, ico), el("div", {}, el("b", {}, titulo), el("small", {}, sub)));
       rejilla.append(...[
-        tarjeta("♞", "Jugar", "Partida entre dos jugadores", "#1f7a3d", () => App.ir("nueva"), "principal"),
+        tarjeta("♞", "Jugar", "Partida entre dos personas", "#1f7a3d", () => App.ir("nueva"), "principal"),
         tarjeta("✎", "Explicación", "Explica jugadas en el tablero", "#6a4c9c", () => App.ir("explicacion")),
         tarjeta("📂", "Partidas guardadas", "Repasa las partidas", "#1d4f8c", () => App.ir("guardadas")),
-        tarjeta("🏆", "Ranking", "Los mejores del instituto", "#b07a00", () => App.ir("ranking")),
+        tarjeta("🏆", "Ranking", "Clasificación del instituto", "#b07a00", () => App.ir("ranking")),
         enCurso.length
           ? tarjeta("⏯", "Continuar partida", `${enCurso.length} en pausa`, "#b36a00", () => App.ir("continuar"), "continuar")
           : tarjeta("⏯", "Continuar partida", "Ninguna en pausa", "#b36a00", null, "deshabilitada"),
@@ -259,7 +280,7 @@
         ofrecer2 ? tarjeta("◫", "Dos tableros", "Dos partidas a la vez", "#0f6e74", async () => {
           await Store.guardarAjustes({ modoDos: true }); location.href = "dos.html"; }, "dos") : null,
         MESA ? tarjeta("▣", "Un solo tablero", "Volver a toda la pantalla", "#0f6e74", () => parent.postMessage({ ajedrez: "uno" }, "*"), "dos") : null,
-        tarjeta("🔒", "Profesor", "Gestión y ajustes", "#555b63", async () => { if (await UI.pedirPIN()) App.ir("profesor"); })
+        tarjeta("🔒", "Profesorado", "Gestión y ajustes", "#555b63", async () => { if (await UI.pedirPIN()) App.ir("profesor"); })
       ].filter(Boolean));
       // Portada y panel lateral (solo visibles en gran pantalla)
       const portada = el("div", { class: "portada" }, el("h2", {}, "♞ Ajedrez en el aula"), el("p", {}, "Juega, aprende y sube en el ranking del instituto"));
@@ -267,7 +288,7 @@
       const terminadas = Store.todos("partidas").filter(p => p.estado === "terminada");
       const semana = terminadas.filter(p => (Date.now() - new Date(p.fin || p.inicio)) < 7 * 864e5).length;
       const panel = el("aside", { class: "panel-inicio" },
-        el("div", { class: "caja" }, el("h3", {}, "🏆 Los mejores"),
+        el("div", { class: "caja" }, el("h3", {}, "🏆 Clasificación"),
           top.length
             ? el("ol", {}, ...top.map((f, i) => el("li", {}, el("span", { class: "p" }, ["🥇", "🥈", "🥉"][i] || i + 1),
                 el("span", {}, f.nombre, el("span", { class: "g" }, f.grupo || "")), el("span", { class: "pts" }, f.pts + " pts"))))
@@ -275,7 +296,7 @@
         el("div", { class: "caja cifras" },
           el("div", {}, el("b", {}, terminadas.length), el("span", {}, "partidas jugadas")),
           el("div", {}, el("b", {}, semana), el("span", {}, "esta semana")),
-          el("div", {}, el("b", {}, Store.todos("jugadores").filter(j => j.activo !== false).length), el("span", {}, "jugadores"))),
+          el("div", {}, el("b", {}, Store.todos("jugadores").filter(j => j.activo !== false).length), el("span", {}, "participantes"))),
         App.instalable() ? el("button", { class: "caja instalar-panel", onclick: () => App.instalar() },
           el("b", {}, "⬇ Instalar la aplicación"), el("span", {}, "Icono en el escritorio, a pantalla completa y sin internet")) : null);
       cuerpo.append(el("div", { class: "inicio-envoltura" }, portada, rejilla, panel),
@@ -287,13 +308,13 @@
   };
 
   /* ---------- Continuar partida: todas las partidas en pausa ---------- */
-  /* Dar por terminada una partida en pausa. Si está protegida, hace falta su contraseña o la del profesor. */
+  /* Dar por terminada una partida en pausa. Si está protegida, hace falta su contraseña o la contraseña docente. */
   async function dejarSinTerminar(p) {
     if (p.clavePausa && !App.profesorActivo()) {
       const campo = el("input", { type: "password", inputmode: "numeric", autocomplete: "off", maxlength: 5, class: "pin", placeholder: "•••••" });
       const r = await UI.modal({ titulo: "🔒 Partida protegida", contenido: el("div", {},
-        el("p", {}, "Para dar por terminada esta partida hace falta su contraseña o la del profesor."), campo),
-        botones: [{ texto: "Cancelar", valor: null }, { texto: "Soy el profesor", valor: "profesor" },
+        el("p", {}, "Para dar por terminada esta partida hace falta su contraseña o la contraseña docente."), campo),
+        botones: [{ texto: "Cancelar", valor: null }, { texto: "Soy docente", valor: "profesor" },
           { texto: "Aceptar", clase: "prim", valor: "clave", antes: () => {
             if (UI.huella(p.id + ":" + campo.value.trim()) === p.clavePausa) return true;
             Sonido.tocar("error"); UI.aviso("Contraseña incorrecta"); campo.value = ""; campo.focus(); return false;
@@ -309,6 +330,10 @@
   }
   App.dejarSinTerminar = dejarSinTerminar;
 
+  const paradaEl = iso => {
+    const d = new Date(iso), hora = d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+    return d.toDateString() === new Date().toDateString() ? `a las ${hora}` : `el ${d.toLocaleDateString("es-ES", { day: "numeric", month: "numeric" })} a las ${hora}`;
+  };
   pantallas.continuar = {
     montar(raiz) {
       const { cuerpo } = App.pantalla(raiz, "Continuar partida");
@@ -325,12 +350,15 @@
         enCurso.forEach(p => lista.append(el("div", { class: "fila-pausada" },
           el("button", { class: "retomar", onclick: () => App.ir("partida", { reanudar: p.id }) },
             el("span", { class: "nombres" }, (p.clavePausa ? "🔒 " : "") + (p.oficial === false ? "Partida libre" : `${p.blancas.nombre} – ${p.negras.nombre}`)),
-            el("span", { class: "detalle" }, `empezada ${UI.fecha(p.inicio)} · parada a las ${new Date(p.modificado || p.inicio).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}` +
+            el("span", { class: "detalle" }, `empezada ${UI.fecha(p.inicio)} · parada ${paradaEl(p.modificado || p.inicio)}` +
               ` · ${Math.ceil(p.jugadas.length / 2)} ${Math.ceil(p.jugadas.length / 2) === 1 ? "jugada" : "jugadas"}` + (p.jugadas.length ? ` · última: ${Reglas.sanES(p.jugadas[p.jugadas.length - 1].san)}` : "") +
-              (p.ritmo ? ` · relojes ${UI.reloj(p.relojes.w)} / ${UI.reloj(p.relojes.b)}` : "")),
+              (p.ritmo ? ` · relojes ${UI.reloj(p.relojes.w)} / ${UI.reloj(p.relojes.b)}` : "") +
+              (App.caduca(p) ? ` · se da por terminada el ${App.caduca(p).toLocaleDateString("es-ES", { day: "numeric", month: "numeric" })} si no se continúa` : "")),
             el("span", { class: "btn prim peq" }, "▶ Continuar")),
           el("button", { class: "btn borde-peligro peq", title: "Dejar sin terminar", onclick: async () => { if (await dejarSinTerminar(p)) pintar(); } }, "✕ Dejar sin terminar"))));
-        cuerpo.append(el("p", { class: "nota" }, "Toca una partida para continuarla donde se quedó. Las que tienen 🔒 piden su contraseña."), lista);
+        const dias = Store.ajustes().caducidadDias;
+        cuerpo.append(el("p", { class: "nota" }, "Toca una partida para continuarla donde se quedó. Las que tienen 🔒 piden su contraseña." +
+          (dias ? ` Si una partida no se continúa en ${dias} ${dias === 1 ? "día" : "días"}, se da por terminada automáticamente.` : "")), lista);
       };
       pintar();
     }

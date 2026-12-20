@@ -110,6 +110,7 @@
         pinCambiado: false,
         comentarios: false,
         inactividadMin: 5,
+        caducidadDias: 10,      // las partidas en pausa se dan por terminadas si no se continúan en este plazo (0 = nunca)
         corteRanking: null,
         ultimaConfig: Object.assign({}, window.CONFIG_INICIAL)
       }, cache.ajustes.get("general") || {});

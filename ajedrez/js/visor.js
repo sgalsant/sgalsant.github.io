@@ -66,7 +66,7 @@
       const acciones = el("div", { class: "fila" },
         el("button", { class: "btn peq", onclick: explicarDesdeAqui }, "✎ Explicar desde aquí"),
         el("button", { class: "btn peq", onclick: exportar }, "⬇ Exportar"),
-        (ajustes.comentarios || esExp) && !rec.importada ? el("button", { class: "btn peq", onclick: comentarProfesor }, "💬 Comentar (profesor)") : null);
+        (ajustes.comentarios || esExp) && !rec.importada ? el("button", { class: "btn peq", onclick: comentarProfesor }, "💬 Comentar (docente)") : null);
       lateral.append(info, nav, V.lista, V.comentario, acciones);
 
       await V.tablero.ponerPosicion(pasos[0].fen, { animar: false });
@@ -149,7 +149,7 @@
   }
 
   async function comentarProfesor() {
-    if (!(await UI.pedirPIN("Comentario del profesor"))) return;
+    if (!(await UI.pedirPIN("Comentario docente"))) return;
     const p = V.pasos[V.i];
     const t = await UI.pedirTexto(V.i === 0 ? "Comentario de la posición inicial" : `Comentario para ${p.etiqueta}`, { valor: p.comentario || "", multilinea: true });
     if (t === null) return;

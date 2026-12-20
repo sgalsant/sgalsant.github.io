@@ -22,11 +22,11 @@
       };
       const pintarFiltros = () => {
         filtros.innerHTML = "";
-        const buscar = el("input", { type: "search", placeholder: pestaña === "partidas" ? "Buscar jugador…" : "Buscar título o autor…", value: estado.texto });
+        const buscar = el("input", { type: "search", placeholder: pestaña === "partidas" ? "Buscar participante…" : "Buscar título o autor…", value: estado.texto });
         buscar.oninput = () => { estado.texto = buscar.value; pintar(); };
         filtros.append(buscar);
         if (pestaña === "partidas") {
-          const sel = el("select", {}, el("option", { value: "" }, "Todos los jugadores"),
+          const sel = el("select", {}, el("option", { value: "" }, "Cualquier participante"),
             ...Comp.jugadoresActivos().map(j => el("option", { value: j.id, selected: estado.jugador === j.id }, Comp.nombreCompleto(j))));
           sel.onchange = () => { estado.jugador = sel.value; pintar(); };
           const selEstado = el("select", {}, ...[["", "Todas"], ["en_curso", "En pausa"], ["terminada", "Terminadas"], ["abandonada", "Sin terminar"]]
@@ -107,7 +107,7 @@
           App.ir("guardadas");
           return;
         }
-        UI.modal({ titulo: "Copia de seguridad", contenido: "<p>Este archivo es una copia de seguridad completa. Se importa desde el modo profesor, en «Copias de seguridad».</p>" });
+        UI.modal({ titulo: "Copia de seguridad", contenido: "<p>Este archivo es una copia de seguridad completa. Se importa desde el modo docente, en «Copias de seguridad».</p>" });
         return;
       }
       const trozos = texto.replace(/\r/g, "").split(/\n\s*\n(?=\[)/).filter(t => t.trim());

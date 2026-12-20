@@ -105,12 +105,12 @@
   }
 
   /* Contraseña del profesor. Si ya hay una sesión de profesor abierta, no se vuelve a pedir. */
-  async function pedirPIN(titulo = "Modo profesor") {
+  async function pedirPIN(titulo = "Modo docente") {
     if (window.App && App.profesorActivo()) { App.renovarSesion(); return true; }
     const pin = Store.ajustes().pin;
     const campo = el("input", { type: "password", inputmode: /^\d+$/.test(pin) ? "numeric" : "text", autocomplete: "off", maxlength: 20, class: "pin" });
-    const cont = el("div", {}, el("p", {}, "Introduce la contraseña del profesor."), campo,
-      el("p", { class: "nota", style: "margin-top:10px" }, "La sesión de profesor se cierra sola tras 60 segundos sin tocar la pantalla."));
+    const cont = el("div", {}, el("p", {}, "Introduce la contraseña docente."), campo,
+      el("p", { class: "nota", style: "margin-top:10px" }, "La sesión docente se cierra sola tras 60 segundos sin tocar la pantalla."));
     const valor = await modal({ titulo, contenido: cont, botones: [
       { texto: "Cancelar", valor: null },
       { texto: "Entrar", valor: () => campo.value, clase: "prim", antes: () => {

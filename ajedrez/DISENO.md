@@ -18,29 +18,29 @@ Versión del diseño: 19-12-2026. Estado: **fase 1 implementada** (ver README.md
 
 | Pantalla | Contenido |
 |---|---|
-| **Inicio** | Botones grandes: Jugar, Explicación, Partidas guardadas, Ranking, Tutorial (fase 2) y Profesor |
-| **Nueva partida** | Elegir los dos jugadores (de la lista o crear uno nuevo), el ritmo de juego, el límite de deshacer y la configuración visual |
+| **Inicio** | Botones grandes: Jugar, Explicación, Partidas guardadas, Ranking, Tutorial (fase 2) y Profesorado |
+| **Nueva partida** | Elegir los dos participantes (de la lista o crear uno nuevo), el ritmo de juego, el límite de deshacer y la configuración visual |
 | **Partida** | Tablero, dos relojes, lista de jugadas, piezas capturadas y botones de Deshacer, Ofrecer tablas y Rendirse |
 | **Explicación** | Tablero de trabajo con paleta de piezas, dos modos, flechas, navegación y guardado |
-| **Partidas guardadas** | Lista con filtros (jugador, fecha, tipo) y visor |
-| **Ranking** | Tabla de jugadores con puntos y estadísticas |
-| **Profesor (PIN)** | Gestión de jugadores, partidas y ranking, ajustes y copias de seguridad |
+| **Partidas guardadas** | Lista con filtros (participante, fecha, tipo) y visor |
+| **Ranking** | Tabla de participantes con puntos y estadísticas |
+| **Profesorado (contraseña)** | Gestión de participantes, partidas y ranking, ajustes y copias de seguridad |
 
 ## 3. Partida
 
 ### 3.1 Antes de empezar
 
-- **Jugadores:** se eligen de un registro con nombre de pila y grupo, por ejemplo "Lucía – 2ºB". Si no existe, se crea en el momento. Un jugador no puede jugar contra sí mismo. Se puede sortear quién lleva blancas.
+- **Participantes:** se eligen de un registro con nombre de pila y grupo, por ejemplo "Lucía – 2ºB". Si no existe, se crea en el momento. Un participante no puede jugar contra sí mismo. Se puede sortear quién lleva blancas.
 - **Ritmo:** 5+0, 10+0, 10+5, 15+10, sin reloj o personalizado (minutos más segundos de incremento).
-- **Límite de deshacer:** 0, 1, 3, 5 o sin límite. Es por jugador y por partida.
+- **Límite de deshacer:** 0, 1, 3, 5 o sin límite. Es por participante y por partida.
 - **Configuración visual:** juego de piezas, colores del tablero, estilo de animación, velocidad y sonido. La elige cada pareja; por defecto aparece la última que se usó en esa pantalla.
 
 ### 3.2 Durante la partida
 
 - **Mover:** se toca la pieza y luego el destino, o se arrastra. Se resaltan las jugadas legales, el último movimiento y el rey en jaque.
 - **Promoción:** aparece un selector grande con dama, torre, alfil y caballo.
-- **Reloj:** botón grande para cada jugador. El reloj se pausa durante las peticiones (deshacer o tablas) y en la pausa manual.
-- **Deshacer:** el jugador lo pide y el rival acepta o rechaza en un aviso. Cada petición aceptada gasta una del cupo. Lo que se deshace queda anotado en el registro interno de la partida.
+- **Reloj:** botón grande para cada participante. El reloj se pausa durante las peticiones (deshacer o tablas) y en la pausa manual.
+- **Deshacer:** quien juega lo pide y el rival acepta o rechaza en un aviso. Cada petición aceptada gasta una del cupo. Lo que se deshace queda anotado en el registro interno de la partida.
 - **Ofrecer tablas:** el rival acepta o rechaza.
 - **Rendirse:** pide confirmación.
 - **Guardado automático** tras cada jugada. Una partida interrumpida (por el timbre, un apagado…) se puede reanudar desde Inicio.
@@ -59,8 +59,8 @@ Versión del diseño: 19-12-2026. Estado: **fase 1 implementada** (ver README.md
 ### 3.4 Puntuación
 
 - Victoria **4**, tablas **2** y derrota **1**.
-- **Solo puntúa** si cada jugador ha hecho **al menos 10 movimientos**. Si no, se guarda marcada como "No puntúa". Las partidas de torneo puntúan siempre.
-- El ranking **no se reinicia** salvo que lo haga el profesor. Antes de reiniciar se ofrece exportar una copia.
+- **Solo puntúa** si cada participante ha hecho **al menos 10 movimientos**. Si no, se guarda marcada como "No puntúa". Las partidas de torneo puntúan siempre.
+- El ranking **no se reinicia** salvo que lo haga el profesorado. Antes de reiniciar se ofrece exportar una copia.
 - La tabla muestra puntos, partidas, victorias, tablas, derrotas y porcentaje. En caso de empate a puntos se ordena por victorias y, después, por menos partidas jugadas.
 
 ## 4. Modo explicación
@@ -80,7 +80,7 @@ Versión del diseño: 19-12-2026. Estado: **fase 1 implementada** (ver README.md
 
 ## 5. Partidas guardadas y visor
 
-- **Lista** con filtros por jugador, fecha y tipo (partida o explicación).
+- **Lista** con filtros por participante, fecha y tipo (partida o explicación).
 - **Visor:**
   - Botones de principio, atrás, adelante, final y reproducción automática con velocidad ajustable.
   - Lista de jugadas que se puede tocar para saltar a una de ellas.
@@ -90,7 +90,7 @@ Versión del diseño: 19-12-2026. Estado: **fase 1 implementada** (ver README.md
 - **Exportar:**
   - Las partidas en PGN.
   - Las explicaciones en el formato propio de la aplicación (JSON), y también en PGN si todas sus jugadas son legales.
-- **Comentarios en partidas:** los alumnos pueden escribirlos durante la partida y el profesor después, en el visor. Están **desactivados inicialmente** y se activan en los ajustes del profesor.
+- **Comentarios en partidas:** el alumnado pueden escribirlos durante la partida y el profesorado después, en el visor. Están **desactivados inicialmente** y se activan en los ajustes del profesorado.
 
 ## 6. Librería visual
 
@@ -135,30 +135,30 @@ Los cruces siguen los reglamentos de la FIDE: el Manual de la FIDE, sección C (
 
 ### 8.1 Creación
 
-- Solo lo crea el **profesor** (con PIN).
+- Solo lo crea el **docente** (con PIN).
 - Las partidas del torneo **suman al ranking general** (4/2/1) **sin mínimo de movimientos**.
 - Todo se guarda en local en la pantalla, como el resto de la aplicación.
 
 - **Datos del torneo:** nombre, ritmo (blitz 3+2 o 5+0, o rápidas 10+0 o 10+5) y sistema de juego.
-- **Inscripción:** se apuntan los jugadores del registro, o se crean en el momento.
+- **Inscripción:** se apuntan las personas que juegan del registro, o se crean en el momento.
 - **Orden inicial:** por puntos del ranking general. A igualdad de puntos, por sorteo.
 
 ### 8.2 Sistemas de juego
 
 | Sistema | Cuándo | Reglas |
 |---|---|---|
-| **Liguilla (todos contra todos)** | De 3 a 10 jugadores | Tablas de Berger (FIDE C.05, anexo 1). Con número impar de jugadores, uno descansa en cada ronda. Opción de doble vuelta. |
-| **Sistema suizo** | 8 jugadores o más | Sistema holandés (FIDE C.04.3). La aplicación sugiere el número de rondas, ajustable por el organizador: unas 5 para 16 jugadores y 7 para 64. |
+| **Liguilla (todos contra todos)** | De 3 a 10 participantes | Tablas de Berger (FIDE C.05, anexo 1). Con número impar de participantes, uno descansa en cada ronda. Opción de doble vuelta. |
+| **Sistema suizo** | 8 participantes o más | Sistema holandés (FIDE C.04.3). La aplicación sugiere el número de rondas, ajustable por el organizador: unas 5 para 16 participantes y 7 para 64. |
 
 Reglas del suizo que cumplirá la aplicación:
 
-- **Rivales:** dos jugadores no se enfrentan dos veces.
-- **Grupos de puntuación:** se empareja dentro de cada grupo. Los jugadores que sobran bajan al grupo siguiente.
+- **Rivales:** dos participantes no se enfrentan dos veces.
+- **Grupos de puntuación:** se empareja dentro de cada grupo. Las personas que juegan que sobran bajan al grupo siguiente.
 - **Colores:**
   - Nadie juega tres veces seguidas con el mismo color.
-  - La diferencia entre blancas y negras de un jugador nunca pasa de 2.
-  - Se intenta dar a cada jugador el color que le toca.
-- **Descanso (*bye*):** con número impar, descansa el jugador peor clasificado que no haya descansado antes. El descanso vale 1 punto, como en la FIDE.
+  - La diferencia entre blancas y negras de una persona nunca pasa de 2.
+  - Se intenta dar a cada participante el color que le toca.
+- **Descanso (*bye*):** con número impar, descansa quien juega peor clasificado que no haya descansado antes. El descanso vale 1 punto, como en la FIDE.
 
 Sobre el sistema holandés: los programas homologados por la FIDE (JaVaFo, bbpPairings) no funcionan en un navegador. Programaré las reglas de C.04.3 y las comprobaré con torneos de ejemplo.
 
@@ -176,14 +176,14 @@ Sobre el sistema holandés: los programas homologados por la FIDE (JaVaFo, bbpPa
   - Se juegan en la pantalla, una tras otra.
   - O en tableros físicos, y se introduce el resultado a mano.
 - **Entre rondas:**
-  - Se pueden dar de baja jugadores, que no se emparejan más.
-  - Se pueden apuntar jugadores tarde, con 0 puntos en las rondas que no jugaron.
+  - Se pueden dar de baja participantes, que no se emparejan más.
+  - Se pueden apuntar participantes tarde, con 0 puntos en las rondas que no jugaron.
 - **Correcciones:** el organizador puede corregir un resultado mal introducido antes de emparejar la ronda siguiente.
 - **Final:** la clasificación final se puede exportar. El torneo queda guardado con sus rondas y partidas, y se puede ver en el visor.
 
-## 9. Modo profesor (PIN)
+## 9. Modo docente (PIN)
 
-- Jugadores: crear, renombrar, fusionar duplicados y desactivar.
+- Participantes: crear, renombrar, fusionar duplicados y desactivar.
 - Partidas: borrar partidas y explicaciones, y marcar una partida como "no puntúa".
 - Ranking: reiniciarlo.
 - Ajustes: activar comentarios, elegir la configuración por defecto, fijar el tiempo de inactividad para volver a Inicio y cambiar el PIN.
@@ -192,7 +192,7 @@ Sobre el sistema holandés: los programas homologados por la FIDE (JaVaFo, bbpPa
 ## 10. Usabilidad en la pantalla táctil
 
 - Botones de al menos 60 px y texto grande, porque se usa de pie y a distancia.
-- El tablero no gira entre turnos, ya que los jugadores están uno al lado del otro.
+- El tablero no gira entre turnos, ya que las personas que juegan están uno al lado del otro.
 - Pensado para pantalla horizontal: tablero a un lado y relojes y jugadas al otro.
 - Sin teclado salvo para escribir nombres, títulos y comentarios.
 - Jugadas en notación algebraica española (R, D, T, A, C) en pantalla; el PGN exportado usa la notación estándar inglesa.
@@ -201,11 +201,11 @@ Sobre el sistema holandés: los programas homologados por la FIDE (JaVaFo, bbpPa
 ## 11. Privacidad
 
 - Solo se guardan el nombre de pila y el grupo, nunca apellidos.
-- Los datos no salen de la pantalla salvo que el profesor exporte una copia.
+- Los datos no salen de la pantalla salvo que el profesorado exporte una copia.
 
 ## 12. Fases
 
-1. **Fase 1:** estructura, tablero y librería visual, partida completa (reloj, deshacer, tablas, finales), jugadores, guardado y reanudación, visor, ranking, modo explicación, modo profesor y copias de seguridad.
+1. **Fase 1:** estructura, tablero y librería visual, partida completa (reloj, deshacer, tablas, finales), participantes, guardado y reanudación, visor, ranking, modo explicación, modo docente y copias de seguridad.
 2. **Fase 2:** modo torneo (liguilla y suizo).
 3. **Fase 3:** tutorial interactivo (movimiento de cada pieza, reglas especiales, mate en 1).
 4. **Fase 4 (opcional):** servidor para tener un ranking común en todo el centro.

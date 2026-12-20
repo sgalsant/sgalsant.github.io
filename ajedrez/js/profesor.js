@@ -5,16 +5,16 @@
 
   App.pantallas.profesor = {
     montar(raiz) {
-      const { cuerpo } = App.pantalla(raiz, "Modo profesor");
+      const { cuerpo } = App.pantalla(raiz, "Modo docente");
       const aj = Store.ajustes();
       if (!aj.pinCambiado) cuerpo.append(el("div", { class: "seccion aviso-fabrica" },
         el("b", {}, "⚠ Hay que cambiar la contraseña por defecto. "),
-        "Sigue puesta la contraseña de fábrica, que viene en la documentación: cualquiera que la conozca puede entrar como profesor. ",
+        "Sigue puesta la contraseña de fábrica, que viene en la documentación: cualquier persona que la conozca puede entrar en el modo docente. ",
         el("button", { class: "btn prim peq", onclick: cambiarPIN }, "Cambiar la contraseña ahora")));
       const tabs = el("div", { class: "chips pestanas-profesor", style: "margin-bottom:16px" });
       const cont = el("div");
       cuerpo.append(tabs, cont);
-      const SECCIONES = [["jugadores", "👥 Jugadores"], ["partidas", "♟ Partidas"], ["explicaciones", "✎ Explicaciones"], ["ranking", "🏆 Ranking"], ["ajustes", "⚙ Ajustes"], ["valoraciones", "⭐ Valoraciones"], ["problemas", "🧩 Problemas"], ["copias", "💾 Copias de seguridad"], ["torneos", "🏁 Torneos"]];
+      const SECCIONES = [["jugadores", "👥 Participantes"], ["partidas", "♟ Partidas"], ["explicaciones", "✎ Explicaciones"], ["ranking", "🏆 Ranking"], ["ajustes", "⚙ Ajustes"], ["valoraciones", "⭐ Valoraciones"], ["problemas", "🧩 Problemas"], ["copias", "💾 Copias de seguridad"], ["torneos", "🏁 Torneos"]];
       const pintar = () => {
         tabs.innerHTML = "";
         SECCIONES.forEach(([id, n]) => tabs.append(el("button", { class: "chip", "aria-pressed": String(seccion === id), onclick: () => { seccion = id; pintar(); } }, n)));
@@ -50,9 +50,9 @@
     const js = Store.todos("jugadores").sort((a, b) => (a.activo === false) - (b.activo === false) || a.nombre.localeCompare(b.nombre, "es"));
     const partidasDe = id => Store.todos("partidas").filter(p => p.blancas.id === id || p.negras.id === id).length;
     cont.append(el("div", { class: "fila", style: "margin-bottom:12px" },
-      el("button", { class: "btn prim", onclick: async () => { await Comp.elegirJugador({ titulo: "Nuevo jugador" }); repintar(); } }, "+ Nuevo jugador"),
-      el("span", { class: "nota" }, "Desactivar oculta al jugador de las listas, pero conserva sus partidas y puntos. «Fusionar» junta dos fichas de la misma persona.")));
-    if (!js.length) { cont.append(el("div", { class: "vacio" }, "No hay jugadores.")); return; }
+      el("button", { class: "btn prim", onclick: async () => { await Comp.elegirJugador({ titulo: "Nueva ficha de participante" }); repintar(); } }, "+ Añadir participante"),
+      el("span", { class: "nota" }, "Desactivar oculta la ficha de las listas, pero conserva sus partidas y puntos. «Fusionar» junta dos fichas de la misma persona.")));
+    if (!js.length) { cont.append(el("div", { class: "vacio" }, "No hay participantes.")); return; }
     cont.append(tablaConAcciones(["Nombre", "Grupo", { t: "Partidas", n: true }], js.map(j => {
       const n = partidasDe(j.id);
       return {
@@ -60,10 +60,10 @@
         celdas: [el("b", {}, j.nombre, j.activo === false ? el("span", { class: "etiqueta" }, "desactivado") : null), j.grupo || "—", n],
         acciones: [
           { texto: "✎ Editar nombre y grupo", accion: () => editarJugador(j).then(repintar) },
-          { texto: "⇄ Fusionar con otro jugador…", accion: () => fusionar(j).then(repintar) },
+          { texto: "⇄ Fusionar con otra ficha…", accion: () => fusionar(j).then(repintar) },
           { texto: j.activo === false ? "👁 Activar" : "🚫 Desactivar (se oculta de las listas)", accion: async () => { j.activo = j.activo === false; await Store.guardar("jugadores", j); repintar(); } },
           n === 0 ? { texto: "🗑 Borrar", clase: "borde-peligro", accion: async () => {
-            if (await UI.confirmar("Borrar jugador", `¿Borrar a ${esc(j.nombre)}? No tiene partidas.`)) { await Store.borrar("jugadores", j.id); repintar(); }
+            if (await UI.confirmar("Borrar participante", `¿Borrar a ${esc(j.nombre)}? No tiene partidas.`)) { await Store.borrar("jugadores", j.id); repintar(); }
           } } : null]
       };
     })));
@@ -73,7 +73,7 @@
   async function editarJugador(j) {
     const nombre = el("input", { type: "text", maxlength: 30, value: j.nombre });
     const grupo = el("input", { type: "text", maxlength: 10, value: j.grupo || "" });
-    const ok = await UI.modal({ titulo: "Editar jugador", contenido: el("div", { class: "rejilla-2" },
+    const ok = await UI.modal({ titulo: "Editar participante", contenido: el("div", { class: "rejilla-2" },
       el("label", { class: "campo" }, el("span", {}, "Nombre"), nombre), el("label", { class: "campo" }, el("span", {}, "Grupo"), grupo)),
       botones: [{ texto: "Cancelar", valor: false }, { texto: "Guardar", valor: true, clase: "prim" }] });
     if (!ok || !nombre.value.trim()) return;
@@ -91,14 +91,14 @@
   async function fusionar(j) {
     const destino = await Comp.elegirJugador({ titulo: `Fusionar «${j.nombre}» con…`, excluir: [j.id] });
     if (!destino) return;
-    if (!(await UI.confirmar("Fusionar jugadores", `Las partidas de <b>${esc(Comp.nombreCompleto(j))}</b> pasarán a <b>${esc(Comp.nombreCompleto(destino))}</b> y se borrará la primera ficha. ¿Continuar?`))) return;
+    if (!(await UI.confirmar("Fusionar fichas", `Las partidas de <b>${esc(Comp.nombreCompleto(j))}</b> pasarán a <b>${esc(Comp.nombreCompleto(destino))}</b> y se borrará la primera ficha. ¿Continuar?`))) return;
     for (const p of Store.todos("partidas")) {
       let cambia = false;
       for (const lado of ["blancas", "negras"]) if (p[lado].id === j.id) { p[lado] = { id: destino.id, nombre: destino.nombre, grupo: destino.grupo || "" }; cambia = true; }
       if (cambia) await Store.guardar("partidas", p);
     }
     await Store.borrar("jugadores", j.id);
-    UI.aviso("Jugadores fusionados");
+    UI.aviso("Fichas fusionadas");
   }
 
   /* ---------- Partidas ---------- */
@@ -167,12 +167,12 @@
           for (const v of vs) await Store.borrar("valoraciones", v.id);
           repintar();
         } }, "Borrar todas")));
-    const t = el("table", { class: "tabla" }, el("tr", {}, ...["Fecha", "Jugador", "Grupo", "Valoración"].map(h => el("th", {}, h))));
+    const t = el("table", { class: "tabla" }, el("tr", {}, ...["Fecha", "Participante", "Grupo", "Valoración"].map(h => el("th", {}, h))));
     vs.slice(0, 200).forEach(v => t.append(el("tr", {}, el("td", {}, UI.fecha(v.fecha)), el("td", {}, v.nombre), el("td", {}, v.grupo || "—"),
       el("td", { class: "estrellas-txt" }, estrellasTxt(v.estrellas)))));
     cont.append(t);
   }
-  const csvValoraciones = () => csv([["Fecha", "Jugador", "Grupo", "Estrellas", "Pantalla"]]
+  const csvValoraciones = () => csv([["Fecha", "Participante", "Grupo", "Estrellas", "Pantalla"]]
     .concat(Store.todos("valoraciones").sort((a, b) => (a.fecha || "").localeCompare(b.fecha || "")).map(v => [UI.fecha(v.fecha), v.nombre, v.grupo, v.estrellas, v.pantalla])));
 
   /* ---------- Problemas: intentos y resueltos (no cuentan para el ranking) ---------- */
@@ -210,7 +210,7 @@
       el("p", { class: "nota" }, "Al reiniciar, las partidas anteriores se conservan (se pueden ver), pero dejan de sumar puntos. Antes se descarga una copia del ranking actual."),
       el("div", { class: "fila" },
         el("button", { class: "btn peligro", onclick: async () => {
-          if (!(await UI.confirmar("Reiniciar ranking", "Todos los jugadores volverán a 0 puntos. ¿Seguro?", "Reiniciar", "Cancelar"))) return;
+          if (!(await UI.confirmar("Reiniciar ranking", "Todas las personas del ranking volverán a 0 puntos. ¿Seguro?", "Reiniciar", "Cancelar"))) return;
           descargarRanking();
           await Store.guardarAjustes({ corteRanking: new Date().toISOString() });
           UI.aviso("Ranking reiniciado"); repintar();
@@ -237,15 +237,15 @@
       el("div", { class: "seccion" }, el("h2", {}, "📍 Ubicación de esta pantalla"),
         el("p", { class: "nota" }, "Indica dónde está esta pantalla. Se guarda en cada partida, valoración y problema, y aparece en todos los datos que se descargan, para saber de dónde viene cada uno al reunir los de varias pantallas."),
         el("div", { class: "fila" }, ubicacion, el("button", { class: "btn", onclick: guardarUbicacion }, "Guardar")),
-        el("datalist", { id: "ubicaciones-tipicas" }, ...["Aula 1", "Aula 2", "Aula 3", "Aula 4", "Aula 5", "Aula 6", "Taller 1", "Taller 2", "Biblioteca", "Salón de actos", "Sala de profesores", "Pasillo", "Cafetería"].map(v => el("option", { value: v })))),
+        el("datalist", { id: "ubicaciones-tipicas" }, ...["Aula 1", "Aula 2", "Aula 3", "Aula 4", "Aula 5", "Aula 6", "Taller 1", "Taller 2", "Biblioteca", "Salón de actos", "Sala del profesorado", "Pasillo", "Cafetería"].map(v => el("option", { value: v })))),
       el("div", { class: "seccion" }, el("h2", {}, "Comentarios en las partidas"),
-        el("p", { class: "nota" }, "Si se activan, los alumnos pueden comentar jugadas durante la partida y el profesor puede comentar después en el visor. En el modo explicación los comentarios están siempre disponibles."),
+        el("p", { class: "nota" }, "Si se activan, el alumnado puede comentar jugadas durante la partida y el profesorado puede comentar después en el visor. En el modo explicación los comentarios están siempre disponibles."),
         chips([[false, "Desactivados"], [true, "Activados"]], aj.comentarios, v => Store.guardarAjustes({ comentarios: v }))),
       el("div", { class: "seccion" }, el("h2", {}, "Diseño de pantalla"),
         el("p", { class: "nota" }, "«Gran pantalla» es el diseño oscuro para pantallas de 65 pulgadas o más: todo se escala con la altura de la pantalla para leerse de lejos. En automático se usa cuando la pantalla mide al menos 1600 × 880 píxeles."),
         chips([["auto", "Automático"], ["gran", "Gran pantalla"], ["estandar", "Estándar"]], aj.diseno || "auto", async v => { await Store.guardarAjustes({ diseno: v }); App.aplicarDiseno(); })),
       el("div", { class: "seccion" }, el("h2", {}, "Dos tableros a la vez"),
-        el("p", { class: "nota" }, "En pantallas grandes (a partir de 1600 × 880 píxeles, lo habitual en pantallas de aula de 55 pulgadas o más) el inicio ofrece «Dos tableros»: la pantalla se divide en dos partidas independientes que comparten jugadores y ranking. El navegador no puede saber las pulgadas reales, por eso se usa la resolución."),
+        el("p", { class: "nota" }, "En pantallas grandes (a partir de 1600 × 880 píxeles, lo habitual en pantallas de aula de 55 pulgadas o más) el inicio ofrece «Dos tableros»: la pantalla se divide en dos partidas independientes que comparten participantes y ranking. El navegador no puede saber las pulgadas reales, por eso se usa la resolución."),
         chips([["auto", "Ofrecerlo en pantallas grandes"], ["nunca", "No ofrecerlo"]], Store.ajustes().dosTableros || "auto", v => Store.guardarAjustes(v === "nunca" ? { dosTableros: v, modoDos: false } : { dosTableros: v }))),
       el("div", { class: "seccion" }, el("h2", {}, "Pantalla completa"),
         el("p", { class: "nota" }, "Al primer toque, la aplicación ocupa toda la pantalla y se oculta la barra del navegador. También se puede activar o quitar con el botón de pantalla completa de la barra. (En iPhone el navegador no lo permite: allí conviene «Añadir a pantalla de inicio».)"),
@@ -259,11 +259,14 @@
       el("div", { class: "seccion" }, el("h2", {}, "Volver al inicio si nadie toca la pantalla"),
         el("p", { class: "nota" }, "Si hay una partida en juego, se pone en pausa y se guarda."),
         chips([[0, "Nunca"], [2, "2 min"], [5, "5 min"], [10, "10 min"], [20, "20 min"]], aj.inactividadMin, v => Store.guardarAjustes({ inactividadMin: v }))),
+      el("div", { class: "seccion" }, el("h2", {}, "Caducidad de las partidas en pausa"),
+        el("p", { class: "nota" }, "Una partida guardada sin terminar que no se continúa en este plazo se da por terminada automáticamente: queda como «sin terminar» y no puntúa. El plazo es el mismo para todas las partidas y cuenta desde la última vez que se jugó."),
+        chips([[0, "Nunca"], [3, "3 días"], [7, "7 días"], [10, "10 días"], [15, "15 días"], [30, "30 días"]], aj.caducidadDias, async v => { await Store.guardarAjustes({ caducidadDias: v }); await App.caducarPartidas(); })),
       el("div", { class: "seccion" }, el("h2", {}, "Aspecto por defecto"),
         el("div", { class: "fila", style: "justify-content:space-between" }, Comp.resumenAspecto(aj.ultimaConfig),
           el("button", { class: "btn", onclick: async () => { const c = await Comp.editarAspecto(aj.ultimaConfig); if (c) { await Store.guardarAjustes({ ultimaConfig: c }); repintar(); } } }, "Cambiar"))),
-      el("div", { class: "seccion" }, el("h2", {}, "Contraseña del profesor"),
-        el("p", { class: "nota" }, "La sesión de profesor se cierra sola tras 60 segundos sin tocar la pantalla, o con «Salir» junto al nombre del instituto."),
+      el("div", { class: "seccion" }, el("h2", {}, "Contraseña docente"),
+        el("p", { class: "nota" }, "La sesión docente se cierra sola tras 60 segundos sin tocar la pantalla, o con «Salir» junto al nombre del instituto."),
         el("button", { class: "btn", onclick: cambiarPIN }, "Cambiar contraseña")));
   }
 
@@ -271,7 +274,7 @@
     const actual = el("input", { type: "password", class: "pin", maxlength: 20, autocomplete: "off" });
     const a = el("input", { type: "password", class: "pin", maxlength: 20, autocomplete: "off" });
     const b = el("input", { type: "password", class: "pin", maxlength: 20, autocomplete: "off" });
-    const nuevo = await UI.modal({ titulo: "Cambiar la contraseña del profesor", contenido: el("div", {},
+    const nuevo = await UI.modal({ titulo: "Cambiar la contraseña docente", contenido: el("div", {},
       el("label", { class: "campo" }, el("span", {}, "Contraseña actual"), actual),
       el("label", { class: "campo" }, el("span", {}, "Contraseña nueva (de 5 a 20 cifras o letras)"), a),
       el("label", { class: "campo" }, el("span", {}, "Repite la contraseña nueva"), b)),
@@ -292,7 +295,7 @@
     return /[";\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
   }).join(";")).join("\r\n");
   const hoy = () => new Date().toISOString().slice(0, 10);
-  const csvRanking = (filas = Ranking.calcular()) => csv([["Posición", "Jugador", "Grupo", "Puntos", "Partidas", "Ganadas", "Tablas", "Perdidas"]]
+  const csvRanking = (filas = Ranking.calcular()) => csv([["Posición", "Participante", "Grupo", "Puntos", "Partidas", "Ganadas", "Tablas", "Perdidas"]]
     .concat(filas.map((f, i) => [i + 1, f.nombre, f.grupo, f.pts, f.pj, f.g, f.e, f.p])));
   const nombreSeguro = s => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w-]+/g, "_").replace(/^_|_$/g, "");
 
@@ -312,11 +315,11 @@
         `Pantalla: ${pantalla || "(sin nombre)"}`,
         `Descargado: ${UI.fecha(new Date().toISOString())}`,
         ``,
-        `copia_completa.json  Copia de todo. Se puede importar en otra pantalla (Profesor > Copias de seguridad > Importar y fusionar).`,
+        `copia_completa.json  Copia de todo. Se puede importar en otra pantalla (Docente > Copias de seguridad > Importar y fusionar).`,
         `partidas.pgn         Todas las partidas terminadas, para abrirlas en cualquier programa de ajedrez.`,
         `partidas.csv         Lista de partidas (se abre con Excel o LibreOffice).`,
         `ranking.csv          Clasificación actual.`,
-        `jugadores.csv        Jugadores registrados.`,
+        `jugadores.csv        Participantes registrados.`,
         `torneos.csv          Torneos y sus partidas.`,
         `explicaciones.json   Explicaciones guardadas.`,
         `valoraciones.csv     Valoraciones de la experiencia (1 a 5 estrellas) al terminar cada partida.`,
@@ -335,7 +338,7 @@
       { nombre: "ranking.csv", texto: csvRanking(ranking) },
       { nombre: "jugadores.csv", texto: csv([["Nombre", "Grupo", "Activo", "Alta"]]
         .concat(Store.todos("jugadores").map(j => [j.nombre, j.grupo, j.activo === false ? "no" : "sí", UI.fecha(j.creado)]))) },
-      { nombre: "torneos.csv", texto: csv([["Torneo", "Sistema", "Fecha", "Jugadores", "Rondas", "Partidas"]]
+      { nombre: "torneos.csv", texto: csv([["Torneo", "Sistema", "Fecha", "Participantes", "Rondas", "Partidas"]]
         .concat(torneos.map(t => [t.nombre, t.sistema, UI.fecha(t.creado), (t.jugadores || []).length, (t.emparejamientos || []).length,
           partidas.filter(p => p.torneoId === t.id).length]))) },
       { nombre: "explicaciones.json", texto: JSON.stringify(Store.todos("explicaciones"), null, 1) },
@@ -352,9 +355,9 @@
     nombre.onchange = () => Store.guardarAjustes({ nombrePantalla: nombre.value.trim() });
     cont.append(
       el("div", { class: "seccion" }, el("h2", {}, "Descargar toda la información"),
-        el("p", {}, `Esta pantalla guarda ${n("jugadores")} jugadores, ${n("partidas")} partidas, ${n("torneos")} torneos, ${n("explicaciones")} explicaciones y ${n("valoraciones")} valoraciones.`),
+        el("p", {}, `Esta pantalla guarda ${n("jugadores")} participantes, ${n("partidas")} partidas, ${n("torneos")} torneos, ${n("explicaciones")} explicaciones y ${n("valoraciones")} valoraciones.`),
         el("label", { class: "campo", style: "max-width:520px" }, el("span", {}, "📍 Ubicación de esta pantalla (aparece en los archivos descargados; también se cambia en Ajustes)"), nombre),
-        el("p", { class: "nota" }, "Se descarga un archivo ZIP con: la copia completa (para importarla en otra pantalla), todas las partidas en PGN y hojas de cálculo con el ranking, las partidas, los jugadores y los torneos."),
+        el("p", { class: "nota" }, "Se descarga un archivo ZIP con: la copia completa (para importarla en otra pantalla), todas las partidas en PGN y hojas de cálculo con el ranking, las partidas, las fichas de participantes y los torneos."),
         el("div", { class: "fila" },
           el("button", { class: "btn prim", onclick: () => {
             Store.guardarAjustes({ nombrePantalla: nombre.value.trim() });
