@@ -248,7 +248,7 @@
         el("p", { class: "nota" }, "En pantallas grandes (a partir de 1600 × 880 píxeles, lo habitual en pantallas de aula de 55 pulgadas o más) el inicio ofrece «Dos tableros»: la pantalla se divide en dos partidas independientes que comparten jugadores y ranking. El navegador no puede saber las pulgadas reales, por eso se usa la resolución."),
         chips([["auto", "Ofrecerlo en pantallas grandes"], ["nunca", "No ofrecerlo"]], Store.ajustes().dosTableros || "auto", v => Store.guardarAjustes(v === "nunca" ? { dosTableros: v, modoDos: false } : { dosTableros: v }))),
       el("div", { class: "seccion" }, el("h2", {}, "Pantalla completa"),
-        el("p", { class: "nota" }, "Al primer toque, la aplicación ocupa toda la pantalla y se oculta la barra del navegador. También se puede activar o quitar con el botón ⛶ de la barra. (En iPhone el navegador no lo permite: allí conviene «Añadir a pantalla de inicio».)"),
+        el("p", { class: "nota" }, "Al primer toque, la aplicación ocupa toda la pantalla y se oculta la barra del navegador. También se puede activar o quitar con el botón de pantalla completa de la barra. (En iPhone el navegador no lo permite: allí conviene «Añadir a pantalla de inicio».)"),
         chips([[true, "Automática"], [false, "Solo con el botón"]], Store.ajustes().pantallaCompleta !== false, v => Store.guardarAjustes({ pantallaCompleta: v }))),
       el("div", { class: "seccion" }, el("h2", {}, "Presentación al abrir"),
         el("p", { class: "nota" }, "Pantalla de bienvenida que invita a jugar y explica brevemente la aplicación. Se quita al tocar la pantalla."),

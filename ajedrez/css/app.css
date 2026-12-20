@@ -674,3 +674,12 @@ input.pin.pin-activo { outline: 3px solid var(--acento); outline-offset: 1px; }
   .juego.lado .barra-acciones { padding-top: 6px; }
   .juego.lado .barra-acciones .btn { min-height: 40px; }
 }
+.boton-completa svg, #completa svg { display: block; margin: auto; }
+
+/* ---------- Continuar partida en pantallas estrechas: la ficha arriba y «Dejar sin terminar» debajo ---------- */
+@media (max-width: 700px) {
+  .fila-pausada { flex-direction: column; gap: 0; background: var(--panel); border: 1px solid var(--linea); border-radius: var(--radio); overflow: hidden; }
+  .fila-pausada .retomar { grid-template-columns: 1fr; border: none; border-radius: 0; }
+  .fila-pausada .retomar .btn { grid-row: auto; grid-column: 1; justify-self: stretch; text-align: center; margin-top: 8px; }
+  .lista-pausadas .fila-pausada > .btn { border: none; border-top: 1px solid var(--linea); border-radius: 0; min-height: 44px; }
+}

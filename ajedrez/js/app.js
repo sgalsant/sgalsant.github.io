@@ -44,7 +44,7 @@
         if (MESA) { try { parent.postMessage({ ajedrez: "gesto" }, location.origin === "null" ? "*" : location.origin); } catch (e) {} return; }
         if (App.puedeCompleta() && !App.enCompleta() && !App.completaApagada && Store.ajustes().pantallaCompleta !== false) App.entrarCompleta();
       }, true);
-      const alCambiar = () => document.querySelectorAll(".boton-completa").forEach(b => (b.textContent = App.enCompleta() ? "🗗" : "⛶"));
+      const alCambiar = () => document.querySelectorAll(".boton-completa").forEach(b => (b.innerHTML = App.iconoCompleta()));
       document.addEventListener("fullscreenchange", alCambiar);
       document.addEventListener("webkitfullscreenchange", alCambiar);
       if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
@@ -131,7 +131,7 @@
         volver ? el("button", { class: "btn peq", onclick: () => App.ir(volver) }, "← Volver") : null,
         el("h1", {}, titulo),
         el("div", { class: "acciones" }, acciones),
-        App.puedeCompleta() && !MESA ? el("button", { class: "btn peq boton-completa", title: "Pantalla completa (sin la barra del navegador)", onclick: () => App.alternarCompleta() }, App.enCompleta() ? "🗗" : "⛶") : null,
+        App.puedeCompleta() && !MESA ? el("button", { class: "btn peq boton-completa", title: "Pantalla completa (sin la barra del navegador)", onclick: () => App.alternarCompleta(), html: App.iconoCompleta() }) : null,
         el("button", { class: "btn peq ocultar-barra", title: "Ocultar la barra (el nombre del instituto sigue visible)", onclick: () => App.mostrarBarra(false) }, "▴"));
       const cuerpo = el("div", { class: "contenido" });
       const p = el("div", { class: "pantalla" }, barra, cuerpo);
@@ -140,6 +140,9 @@
     },
 
     /* ---------- Pantalla completa (solo se ve la aplicación, sin la barra del navegador) ---------- */
+    // Icono dibujado (SVG): esquinas hacia fuera para entrar, hacia dentro para salir
+    iconoCompleta: (dentro = App.enCompleta()) => `<svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${dentro
+      ? '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>' : '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'}</svg>`,
     puedeCompleta: () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled),
     enCompleta: () => !!(document.fullscreenElement || document.webkitFullscreenElement),
     entrarCompleta() {
