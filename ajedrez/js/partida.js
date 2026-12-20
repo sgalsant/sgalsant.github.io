@@ -248,6 +248,7 @@
       });
       S.zona = zona;
       S.tarjetas = { b: tarjetaJugador("b"), w: tarjetaJugador("w") };
+      S.barra = barraAcciones();
       crearRelojLed();
       S.listaEl = el("div", { class: "jugadas" });
       colocarDisposicion();
@@ -319,7 +320,7 @@
       [S.tarjetas.w.raiz, S.tarjetas.b.raiz].forEach(r => (r.style.transform = ""));
       if (S.conLed) ordenarLed("w");
       J.classList.add("lado");
-      J.append(S.zona, el("div", { class: "lateral" }, S.conLed ? S.led.raiz : null, S.tarjetas.b.raiz, S.listaEl, S.tarjetas.w.raiz));
+      J.append(S.zona, el("div", { class: "lateral" }, S.conLed ? S.led.raiz : null, S.tarjetas.b.raiz, S.listaEl, S.tarjetas.w.raiz, S.barra.raiz));
       pintarRelojes();
       return;
     }
@@ -411,6 +412,25 @@
     // Con los pulsadores en cada extremo, la tarjeta entera es el pulsador del reloj
     r.addEventListener("click", ev => { if (!ev.target.closest("button") && !S.conLed) pulsarReloj(color); });
     return { raiz: r, reloj, capturas, bDeshacer, bTablas, bRendir, imgRey };
+  }
+
+  /* Barra de acciones (solo en el móvil, lado a lado): deshacer, tablas y rendirse van al pie de la pantalla,
+     lejos del pulsador del reloj, para no tocarlos sin querer. Se pregunta quién lo pide. */
+  function barraAcciones() {
+    const accion = (texto, clave, fn, pregunta) => el("button", { class: "btn" + (clave === "bRendir" ? " borde-peligro" : ""), onclick: async () => {
+      const colores = ["w", "b"].filter(c => !S.tarjetas[c][clave].disabled);
+      if (!colores.length) return;
+      const nombre = c => (c === "w" ? "♔ " : "♚ ") + (c === "w" ? S.reg.blancas : S.reg.negras).nombre;
+      const color = colores.length === 1 && clave === "bDeshacer" ? colores[0] : await UI.modal({ titulo: "¿Quién lo pide?", contenido: `<p>${pregunta}</p>`,
+        botones: [{ texto: "Cancelar", valor: null }, ...colores.map(c => ({ texto: nombre(c), valor: c, clase: "prim" }))] });
+      if (color && S) fn(color);
+    } }, texto);
+    const b = {
+      bDeshacer: accion("↶ Deshacer", "bDeshacer", pedirDeshacer, "¿Quién quiere deshacer su última jugada?"),
+      bTablas: accion("½ Tablas", "bTablas", ofrecerTablas, "¿Quién ofrece tablas?"),
+      bRendir: accion("🏳 Rendirse", "bRendir", rendirse, "¿Quién se rinde?")
+    };
+    return { raiz: el("div", { class: "barra-acciones" }, b.bDeshacer, b.bTablas, b.bRendir), ...b };
   }
 
   /* ---------- Reloj ---------- */
@@ -560,6 +580,7 @@
       t.bRendir.disabled = S.terminada;
       t.imgRey.src = rutaPieza(S.reg.config.piezas, c + "K");
     }
+    for (const k of ["bDeshacer", "bTablas", "bRendir"]) S.barra[k].disabled = S.tarjetas.w[k].disabled && S.tarjetas.b[k].disabled;
     pintarCapturas();
     const pasos = Reglas.pasosDePartida(S.reg);
     Comp.listaJugadas(S.listaEl, pasos, pasos.length - 1, null);

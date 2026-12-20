@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>
+:root{--ok:#1f7a3d;--linea:#e2dccf;--suave:#6b6b6b;--peligro:#c62828;--acento:#1d4f8c}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#ddd;display:flex;gap:28px;padding:24px;align-items:flex-start}
+.movil{width:360px;background:#f3f0e8;border-radius:28px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.25);position:relative;height:760px;display:flex;flex-direction:column}
+.cab{background:#fff;padding:10px 14px;font-weight:800;font-size:15px;border-bottom:1px solid var(--linea);display:flex;gap:8px;align-items:center;height:34px}
+.cab .op{margin-left:auto;border:1px solid var(--linea);border-radius:10px;padding:4px 10px;font-weight:600;font-size:14px;background:#faf8f3}
+.tablero{margin:10px auto 8px;width:330px;height:330px;background:conic-gradient(#b58863 25%,#f0d9b5 0 50%,#b58863 0 75%,#f0d9b5 0) 0 0/82.5px 82.5px;border:8px solid #5a3a1e;border-radius:6px;box-sizing:border-box}
+.t{font-size:22px;font-weight:800;margin:6px 14px 2px;color:#222}.s{font-size:13px;color:#555;margin:0 14px 8px;line-height:1.35}
+.tarjeta{margin:0 12px 8px;background:#fff;border:3px solid var(--linea);border-radius:16px;padding:8px 12px}
+.foco{border-color:var(--ok);box-shadow:0 0 0 4px rgba(31,122,61,.15)}
+.fila{display:flex;align-items:center;gap:10px}.nom{font-weight:700;font-size:18px}
+.rel{font-weight:800;font-variant-numeric:tabular-nums;border-radius:12px;padding:2px 12px;background:#eee9de;font-size:26px;margin-left:auto}
+.rel.on{background:var(--ok);color:#fff}
+.btn{border:1px solid var(--linea);border-radius:10px;background:#faf8f3;padding:7px 8px;font-size:14px;text-align:center;flex:1}
+.btn.r{color:var(--peligro);border-color:#e6b3b3}
+.zona{position:relative}.marca{position:absolute;inset:-3px;border:3px dashed #e07b00;border-radius:16px;pointer-events:none}
+.et{position:absolute;right:8px;top:-11px;background:#e07b00;color:#fff;font-size:11px;font-weight:800;padding:1px 7px;border-radius:8px}
+.pul{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--ok);color:#fff;border-radius:18px;margin:0 12px 8px;height:118px}
+.pul b{font-size:52px;line-height:1;font-variant-numeric:tabular-nums}.pul span{font-size:14px;opacity:.9}
+.jug{margin:0 12px;background:#fff;border:1px solid var(--linea);border-radius:14px;height:40px;font-size:13px;color:#888;display:flex;align-items:center;padding:0 12px}
+.iconos{display:flex;flex-direction:column;gap:6px;width:62px}.iconos .btn{padding:8px 0;font-size:16px}
+.pie{margin-top:auto;display:flex;gap:6px;padding:8px 12px 12px;border-top:1px solid var(--linea);background:#fff}
+</style></head><body>
+
+<!-- A -->
+<div class="movil"><div class="cab">A</div>
+<div class="t">A · Reloj-pulsador grande, acciones abajo del todo</div>
+<div class="s">La tarjeta del que mueve es solo un gran pulsador. Deshacer, tablas y rendirse pasan a una barra fija al pie de la pantalla, lejos del reloj.</div>
+<div class="tablero" style="width:250px;height:250px;background-size:62.5px 62.5px"></div>
+<div class="zona"><div class="pul"><b>2:31</b><span>♔ Blancas · 👆 toca para pulsar tu reloj</span></div><div class="marca" style="margin:0 12px 8px"></div><div class="et">zona de pulsar</div></div>
+<div class="tarjeta"><div class="fila"><span>♚</span><span class="nom">Negras</span><span class="rel">2:57</span></div></div>
+<div class="jug">1. e4 d5 2. d4</div>
+<div class="pie"><span class="btn">↶ Deshacer</span><span class="btn">½ Tablas</span><span class="btn r">🏳 Rendirse</span></div>
+</div>
+
+<!-- B -->
+<div class="movil"><div class="cab">B <span class="op">☰ Opciones</span></div>
+<div class="t">B · Acciones en un menú de la barra superior</div>
+<div class="s">Las tarjetas solo tienen nombre y reloj: toda la tarjeta es el pulsador. Deshacer, tablas y rendirse se eligen en «☰ Opciones» (se pregunta quién lo pide).</div>
+<div class="tablero" style="width:250px;height:250px;background-size:62.5px 62.5px"></div>
+<div class="zona"><div class="tarjeta foco" style="padding:14px 12px"><div class="fila"><span style="font-size:22px">♔</span><span class="nom" style="font-size:20px">Blancas</span><span class="rel on" style="font-size:44px">2:31</span></div>
+<div style="text-align:center;color:var(--ok);font-weight:700;font-size:14px;margin-top:6px">👆 Toca para pulsar tu reloj</div></div><div class="marca" style="margin:0 12px 8px"></div><div class="et">zona de pulsar</div></div>
+<div class="tarjeta"><div class="fila"><span>♚</span><span class="nom">Negras</span><span class="rel">2:57</span></div></div>
+<div class="jug">1. e4 d5 2. d4</div>
+</div>
+
+<!-- C -->
+<div class="movil"><div class="cab">C</div>
+<div class="t">C · Reloj a la izquierda, acciones en columna a la derecha</div>
+<div class="s">Dentro de la tarjeta, el reloj ocupa dos tercios y es el pulsador; las acciones son iconos en una columna separada a la derecha.</div>
+<div class="tablero" style="width:250px;height:250px;background-size:62.5px 62.5px"></div>
+<div class="tarjeta foco"><div class="fila" style="align-items:stretch">
+<div class="zona" style="flex:1"><div style="background:var(--ok);color:#fff;border-radius:14px;height:138px;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:15px">♔ Blancas</span><b style="font-size:50px;font-variant-numeric:tabular-nums">2:31</b><span style="font-size:12px">👆 toca para pulsar</span></div><div class="marca" style="inset:-3px"></div><div class="et">zona de pulsar</div></div>
+<div class="iconos"><span class="btn">↶</span><span class="btn">½</span><span class="btn r">🏳</span></div></div></div>
+<div class="tarjeta"><div class="fila"><span>♚</span><span class="nom">Negras</span><span class="rel">2:57</span></div></div>
+<div class="jug">1. e4 d5 2. d4</div>
+</div>
+
+<!-- D -->
+<div class="movil"><div class="cab">D</div>
+<div class="t">D · Como ahora, con las acciones plegadas</div>
+<div class="s">Se mantiene la disposición actual, pero los botones de la tarjeta grande se esconden tras «⋯», como en la del rival. Cambio mínimo.</div>
+<div class="tablero" style="width:250px;height:250px;background-size:62.5px 62.5px"></div>
+<div class="zona"><div class="tarjeta foco" style="padding:14px 12px"><div class="fila"><span style="font-size:22px">♔</span><span class="nom" style="font-size:20px">Blancas</span><span class="btn" style="flex:none;padding:4px 10px">⋯</span><span class="rel on" style="font-size:44px">2:31</span></div>
+<div style="text-align:center;color:var(--ok);font-weight:700;font-size:14px;margin-top:6px">👆 Toca para pulsar tu reloj</div></div><div class="marca" style="margin:0 12px 8px"></div><div class="et">zona de pulsar</div></div>
+<div class="tarjeta"><div class="fila"><span>♚</span><span class="nom">Negras</span><span class="btn" style="flex:none;padding:4px 10px;margin-left:auto">⋯</span><span class="rel" style="margin-left:0">2:57</span></div></div>
+<div class="jug">1. e4 d5 2. d4</div>
+</div>
+</body></html>

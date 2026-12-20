@@ -643,3 +643,34 @@ body.sesion-profesor #marca { background: linear-gradient(135deg, #1d4f8c, #8a5a
 .enlace { background: none; border: none; color: var(--acento); text-decoration: underline; cursor: pointer; font-size: 14px; padding: 4px; }
 input.pin.pin-activo { outline: 3px solid var(--acento); outline-offset: 1px; }
 .aviso-fabrica .btn { margin-left: 8px; }
+
+/* ---------- Opción A (móvil, lado a lado): el que mueve es un gran pulsador; las acciones, al pie ---------- */
+.barra-acciones { display: none; }
+@media (orientation: portrait), (max-width: 900px) {
+  .juego.lado .barra-acciones { display: flex; gap: 8px; order: 10; position: sticky; bottom: 0; z-index: 5; margin-top: auto;
+    background: var(--fondo, #f3f0e8); padding: 8px 0 calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--linea); }
+  .juego.lado .barra-acciones .btn { flex: 1 1 0; min-width: 0; font-size: 15px; min-height: 44px; padding: 6px 4px; white-space: nowrap; }
+  .juego.lado .jugador .botones, .juego.lado .jugador .nombre .mas { display: none !important; }
+  /* tarjeta de quien mueve: todo es pulsador, con el tiempo grande en el centro */
+  .juego.lado .jugador.en-foco { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 10px 12px 12px; gap: 2px; }
+  .juego.lado .jugador.en-foco .nombre { font-size: 17px; justify-content: center; }
+  .juego.lado .jugador.en-foco .nombre img { width: 26px; height: 26px; }
+  .juego.lado .jugador.en-foco .reloj { font-size: 60px; line-height: 1.05; min-width: 0; width: 100%; box-sizing: border-box; padding: 6px 10px; border-radius: 14px; }
+  .juego.lado .jugador.en-foco .capturas { justify-content: center; }
+  .juego.lado .jugador.en-foco.pulsable { cursor: pointer; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .juego.lado .jugador.en-foco .reloj { font-size: 44px; }
+}
+@media (orientation: portrait) {
+  /* el tablero cede lo justo para que quepan el pulsador, el rival y la barra de acciones sin taparse */
+  .juego.lado .zona-tablero { width: min(100%, calc(100dvh - var(--barra) - 330px)); }
+}
+@media (orientation: portrait) and (max-height: 720px) {
+  .juego.lado .zona-tablero { width: min(100%, calc(100dvh - var(--barra) - 262px)); }
+  .juego.lado .jugador.en-foco { grid-template-columns: auto 1fr; justify-items: stretch; text-align: left; padding: 6px 10px 8px; gap: 4px 10px; }
+  .juego.lado .jugador.en-foco .reloj { font-size: 44px; padding: 2px 10px; }
+  .juego.lado .jugador.en-foco .pulsa { font-size: 13px; text-align: center; }
+  .juego.lado .barra-acciones { padding-top: 6px; }
+  .juego.lado .barra-acciones .btn { min-height: 40px; }
+}
