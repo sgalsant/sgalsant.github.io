@@ -14,7 +14,7 @@
         zonaTablero, info,
         el("div", { class: "esc-llamada" }, "👆 Toca la pantalla para jugar"));
       raiz.append(cont);
-      X = { tablero: new Tablero(zonaTablero, { config }), info, temporizadores: [], vivo: true, orden: barajar(HISTORICAS.map((_, i) => i)), n: 0 };
+      X = { tablero: new Tablero(zonaTablero, { config }), info, tiempo: UI.temporizadores(), vivo: true, orden: barajar(HISTORICAS.map((_, i) => i)), n: 0 };
       // Se sale con un toque (no al desplazarse para leer, que en el móvil no dispara «click») o con el botón
       X.salir = ev => { ev.preventDefault(); ev.stopPropagation(); App.ir("inicio"); };
       cont.append(el("button", { class: "esc-cerrar", onclick: X.salir }, "✕ Volver al menú"));
@@ -24,7 +24,7 @@
     desmontar() {
       if (!X) return;
       X.vivo = false;
-      X.temporizadores.forEach(clearTimeout);
+      X.tiempo.terminar();
       X.tablero.destruir();
       X = null;
     },
@@ -32,7 +32,7 @@
   };
 
   const barajar = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const esperar = ms => new Promise(r => X && X.temporizadores.push(setTimeout(r, ms)));
+  const esperar = ms => (X ? X.tiempo.esperar(ms) : new Promise(() => {}));
 
   function pintarInfo(h) {
     const top = Ranking.calcular().slice(0, 6);

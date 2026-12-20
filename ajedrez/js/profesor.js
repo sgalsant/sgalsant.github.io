@@ -155,7 +155,7 @@
     Problemas.NIVELES.forEach(n => {
       const rs = regs.filter(r => r.nivel === n.id);
       t.append(el("tr", {}, el("td", {}, el("b", {}, `${n.ico} ${n.nombre}`)), el("td", { class: "n" }, Problemas.deNivel(n.id).length),
-        el("td", { class: "n" }, rs.filter(r => r.intentos).length), el("td", { class: "n" }, rs.filter(r => r.resueltos).length),
+        el("td", { class: "n" }, new Set(rs.filter(r => r.intentos).map(r => r.problema)).size), el("td", { class: "n" }, new Set(rs.filter(r => r.resueltos).map(r => r.problema)).size),
         el("td", { class: "n" }, suma(rs, "intentos")), el("td", { class: "n" }, suma(rs, "resueltos")),
         el("td", { class: "n" }, suma(rs, "alaPrimera")), el("td", { class: "n" }, suma(rs, "soluciones"))));
     });
@@ -170,9 +170,9 @@
           repintar();
         } }, "Poner a cero")));
   }
-  const csvProblemas = () => csv([["Problema (Lichess)", "Nivel", "Dificultad", "Intentos", "Resueltos", "A la primera", "Fallos", "Soluciones vistas", "Último intento"]]
+  const csvProblemas = () => csv([["Problema (Lichess)", "Nivel", "Dificultad", "Intentos", "Resueltos", "A la primera", "Fallos", "Soluciones vistas", "Último intento", "Pantalla"]]
     .concat(Store.todos("problemas").sort((a, b) => (a.nivel - b.nivel) || (a.dificultad - b.dificultad)).map(r => [r.problema,
-      (Problemas.NIVELES.find(n => n.id === r.nivel) || {}).nombre || "", r.dificultad, r.intentos || 0, r.resueltos || 0, r.alaPrimera || 0, r.fallos || 0, r.soluciones || 0, UI.fecha(r.ultimo)])));
+      (Problemas.NIVELES.find(n => n.id === r.nivel) || {}).nombre || "", r.dificultad, r.intentos || 0, r.resueltos || 0, r.alaPrimera || 0, r.fallos || 0, r.soluciones || 0, UI.fecha(r.ultimo), r.pantalla || ""])));
 
   /* ---------- Ranking ---------- */
   function ranking(cont, repintar) {
@@ -194,10 +194,7 @@
   }
 
   function descargarRanking() {
-    const filas = Ranking.calcular();
-    const csv = ["Posición;Jugador;Grupo;Puntos;Partidas;Ganadas;Tablas;Perdidas"]
-      .concat(filas.map((f, i) => [i + 1, f.nombre, f.grupo, f.pts, f.pj, f.g, f.e, f.p].join(";"))).join("\n");
-    UI.descargar(`ranking_${new Date().toISOString().slice(0, 10)}.csv`, "\ufeff" + csv, "text/csv");
+    UI.descargar(`ranking_${hoy()}.csv`, csvRanking(), "text/csv");
   }
 
   /* ---------- Ajustes ---------- */
@@ -205,7 +202,14 @@
     const aj = Store.ajustes();
     const chips = (opciones, actual, alElegir) => el("div", { class: "chips" }, ...opciones.map(([v, n]) =>
       el("button", { class: "chip", "aria-pressed": String(v === actual), onclick: async () => { await alElegir(v); repintar(); } }, n)));
+    const ubicacion = el("input", { type: "text", maxlength: 40, placeholder: "Por ejemplo: Aula 5, Taller 1, Biblioteca", value: aj.nombrePantalla || "", list: "ubicaciones-tipicas" });
+    const guardarUbicacion = async () => { await Store.guardarAjustes({ nombrePantalla: ubicacion.value.trim() }); UI.aviso("✓ Ubicación guardada"); };
+    ubicacion.onchange = guardarUbicacion;
     cont.append(
+      el("div", { class: "seccion" }, el("h2", {}, "📍 Ubicación de esta pantalla"),
+        el("p", { class: "nota" }, "Indica dónde está esta pantalla. Se guarda en cada partida, valoración y problema, y aparece en todos los datos que se descargan, para saber de dónde viene cada uno al reunir los de varias pantallas."),
+        el("div", { class: "fila" }, ubicacion, el("button", { class: "btn", onclick: guardarUbicacion }, "Guardar")),
+        el("datalist", { id: "ubicaciones-tipicas" }, ...["Aula 1", "Aula 2", "Aula 3", "Aula 4", "Aula 5", "Aula 6", "Taller 1", "Taller 2", "Biblioteca", "Salón de actos", "Sala de profesores", "Pasillo", "Cafetería"].map(v => el("option", { value: v })))),
       el("div", { class: "seccion" }, el("h2", {}, "Comentarios en las partidas"),
         el("p", { class: "nota" }, "Si se activan, los alumnos pueden comentar jugadas durante la partida y el profesor puede comentar después en el visor. En el modo explicación los comentarios están siempre disponibles."),
         chips([[false, "Desactivados"], [true, "Activados"]], aj.comentarios, v => Store.guardarAjustes({ comentarios: v }))),
@@ -260,6 +264,8 @@
     return /[";\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
   }).join(";")).join("\r\n");
   const hoy = () => new Date().toISOString().slice(0, 10);
+  const csvRanking = (filas = Ranking.calcular()) => csv([["Posición", "Jugador", "Grupo", "Puntos", "Partidas", "Ganadas", "Tablas", "Perdidas"]]
+    .concat(filas.map((f, i) => [i + 1, f.nombre, f.grupo, f.pts, f.pj, f.g, f.e, f.p])));
   const nombreSeguro = s => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w-]+/g, "_").replace(/^_|_$/g, "");
 
   /* Paquete ZIP con todo: copia para importar, PGN, hojas de cálculo (CSV) del ranking, partidas, jugadores y torneos. */
@@ -297,9 +303,8 @@
         .concat(partidas.map(p => [UI.fecha(p.inicio), UI.fecha(p.fin), UI.duracion(p.inicio, p.fin), p.oficial === false ? "libre" : "ranking", p.blancas.nombre, p.blancas.grupo, p.negras.nombre, p.negras.grupo,
           p.estado === "terminada" ? Reglas.resultadoCorto(p.resultado) : Reglas.textoResultado(p), Reglas.CAUSAS[p.causa] || "",
           Math.ceil(p.jugadas.length / 2), p.ritmo ? `${p.ritmo.min}+${p.ritmo.inc}` : "sin reloj",
-          Reglas.puntosPartida(p) ? "sí" : "no", p.torneoNombre || "", p.ronda || "", pantalla]))) },
-      { nombre: "ranking.csv", texto: csv([["Posición", "Jugador", "Grupo", "Puntos", "Partidas", "Ganadas", "Tablas", "Perdidas"]]
-        .concat(ranking.map((f, i) => [i + 1, f.nombre, f.grupo, f.pts, f.pj, f.g, f.e, f.p]))) },
+          Reglas.puntosPartida(p) ? "sí" : "no", p.torneoNombre || "", p.ronda || "", p.pantalla || pantalla]))) },
+      { nombre: "ranking.csv", texto: csvRanking(ranking) },
       { nombre: "jugadores.csv", texto: csv([["Nombre", "Grupo", "Activo", "Alta"]]
         .concat(Store.todos("jugadores").map(j => [j.nombre, j.grupo, j.activo === false ? "no" : "sí", UI.fecha(j.creado)]))) },
       { nombre: "torneos.csv", texto: csv([["Torneo", "Sistema", "Fecha", "Jugadores", "Rondas", "Partidas"]]
@@ -315,12 +320,12 @@
   function copias(cont, repintar) {
     const n = c => Store.todos(c).length;
     const aj = Store.ajustes();
-    const nombre = el("input", { type: "text", maxlength: 40, placeholder: "Por ejemplo: Aula 2.3", value: aj.nombrePantalla || "" });
+    const nombre = el("input", { type: "text", maxlength: 40, placeholder: "Por ejemplo: Aula 5, Taller 1, Biblioteca", value: aj.nombrePantalla || "" });
     nombre.onchange = () => Store.guardarAjustes({ nombrePantalla: nombre.value.trim() });
     cont.append(
       el("div", { class: "seccion" }, el("h2", {}, "Descargar toda la información"),
         el("p", {}, `Esta pantalla guarda ${n("jugadores")} jugadores, ${n("partidas")} partidas, ${n("torneos")} torneos, ${n("explicaciones")} explicaciones y ${n("valoraciones")} valoraciones.`),
-        el("label", { class: "campo", style: "max-width:520px" }, el("span", {}, "Nombre de esta pantalla (aparece en los archivos descargados)"), nombre),
+        el("label", { class: "campo", style: "max-width:520px" }, el("span", {}, "📍 Ubicación de esta pantalla (aparece en los archivos descargados; también se cambia en Ajustes)"), nombre),
         el("p", { class: "nota" }, "Se descarga un archivo ZIP con: la copia completa (para importarla en otra pantalla), todas las partidas en PGN y hojas de cálculo con el ranking, las partidas, los jugadores y los torneos."),
         el("div", { class: "fila" },
           el("button", { class: "btn prim", onclick: () => {

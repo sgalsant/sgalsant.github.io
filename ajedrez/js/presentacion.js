@@ -32,7 +32,7 @@
           zona),
         el("div", { class: "pres-llamada" }, el("span", {}, "👆"), " Toca la pantalla para empezar"));
       raiz.append(cont);
-      P = { tablero: new Tablero(zona, { config }), vivo: true, temporizadores: [] };
+      P = { tablero: new Tablero(zona, { config }), vivo: true, tiempo: UI.temporizadores() };
       const salir = ev => { ev.preventDefault(); App.ir("inicio"); };
       setTimeout(() => {
         if (!P) return;
@@ -47,14 +47,14 @@
     desmontar() {
       if (!P) return;
       P.vivo = false;
-      P.temporizadores.forEach(clearTimeout);
+      P.tiempo.terminar();
       P.tablero.destruir();
       P = null;
     },
     alInactividad() {}   // es una pantalla de reposo
   };
 
-  const esperar = ms => new Promise(r => P && P.temporizadores.push(setTimeout(r, ms)));
+  const esperar = ms => (P ? P.tiempo.esperar(ms) : new Promise(() => {}));
 
   async function animar() {
     while (P && P.vivo) {

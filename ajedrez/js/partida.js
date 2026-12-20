@@ -507,14 +507,11 @@
   /* ---------- Jugadas ---------- */
   async function jugar(de, a) {
     if (S.ocupado || S.terminada) return;
-    const pieza = S.juego.get(de);
-    let promocion;
-    if (pieza && pieza.type === "p" && (a[1] === "8" || a[1] === "1")) {
-      S.ocupado = true;
-      promocion = await Comp.elegirPromocion(pieza.color, S.reg.config.piezas, giroPara(pieza.color));
-      S.ocupado = false;
-      if (!promocion) { S.tablero.recolocar(); return; }
-    }
+    S.ocupado = true;
+    const promocion = await Comp.promocionDe(S.juego, de, a, S.reg.config.piezas, giroPara);
+    if (!S) return;
+    S.ocupado = false;
+    if (promocion === null) { S.tablero.recolocar(); return; }
     if (S.corriendo) descontar();   // descuenta el tiempo de quien mueve antes de cambiar el turno
     let m;
     try { m = S.juego.move({ from: de, to: a, promotion: promocion }); }

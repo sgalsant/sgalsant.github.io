@@ -169,5 +169,15 @@
     if (r.top < c.top) cont.scrollTop -= c.top - r.top + 6;
     else if (r.bottom > c.bottom) cont.scrollTop += r.bottom - c.bottom + 6;
   };
-  window.UI = { verEnLista, huella, duracion, finCorto, $, $$, esc, el, modal, confirmar, pedirTexto, pedirPIN, aviso, fecha, reloj, descargar, descargarBlob, leerArchivo, leerArchivoBinario };
+  /* Temporizadores de una pantalla. «esperar(ms)» devuelve una promesa; «cancelar()» anula las esperas pendientes;
+     «terminar()» además impide nuevas (al salir de la pantalla las esperas no se cumplen y las animaciones se paran solas). */
+  function temporizadores() {
+    let ids = [], vivo = true;
+    return {
+      esperar: ms => new Promise(r => { if (vivo) ids.push(setTimeout(r, ms)); }),
+      cancelar() { ids.forEach(clearTimeout); ids = []; },
+      terminar() { vivo = false; this.cancelar(); }
+    };
+  }
+  window.UI = { verEnLista, temporizadores, huella, duracion, finCorto, $, $$, esc, el, modal, confirmar, pedirTexto, pedirPIN, aviso, fecha, reloj, descargar, descargarBlob, leerArchivo, leerArchivoBinario };
 })();

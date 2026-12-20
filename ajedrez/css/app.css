@@ -24,10 +24,10 @@ h1, h2, h3 { margin: 0; }
 
 /* ---------- Marca del centro ---------- */
 #marca { position: fixed; top: 0; left: 0; z-index: 1000; height: var(--marca-h);
-  display: flex; align-items: center; gap: 10px; padding: 8px 18px 8px 14px;
-  background: var(--acento); color: #fff; font-weight: 700; font-size: 19px;
+  display: flex; align-items: center;
+  background: var(--acento); color: #fff; font-weight: 700;
   border-bottom-right-radius: 18px; box-shadow: 0 2px 10px rgba(0,0,0,.18); pointer-events: none; }
-#marca img { height: 46px; width: auto; display: block; background: #fff; border-radius: 8px; padding: 2px; }
+#marca img { width: auto; display: block; background: #fff; border-radius: 8px; padding: 2px; }
 
 /* ---------- Pantallas ---------- */
 #app { height: 100%; }
@@ -54,7 +54,7 @@ h1, h2, h3 { margin: 0; }
 .chip[aria-pressed="true"] { background: var(--acento); border-color: var(--acento); color: #fff; }
 
 /* ---------- Inicio ---------- */
-.inicio { display: grid; grid-template-columns: repeat(3, minmax(220px, 1fr)); gap: 22px; max-width: 1200px; margin: 20px auto; }
+.inicio { display: grid; gap: 22px; max-width: 1200px; margin: 20px auto; }
 .inicio .tarjeta { min-height: 190px; border-radius: 22px; border: none; color: #fff; cursor: pointer; text-align: left;
   padding: 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 6px 18px rgba(0,0,0,.12); }
 .inicio .tarjeta:active { transform: scale(.98); }
@@ -122,11 +122,11 @@ input.pin { font-size: 32px; letter-spacing: 10px; text-align: center; }
 
 /* ---------- Disposición de juego ---------- */
 .juego { flex: 1; display: grid; grid-template-columns: auto minmax(340px, 1fr); gap: 20px; padding: 14px 20px; min-height: 0; }
-.zona-tablero { width: min(calc(100vh - var(--barra) - 30px), 62vw); align-self: start; }
+.zona-tablero { align-self: start; }
 .lateral { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
 @media (orientation: portrait), (max-width: 900px) {
   .juego { grid-template-columns: 1fr; }
-  .zona-tablero { width: min(100%, calc(100vh - 330px)); justify-self: center; }
+  .zona-tablero { justify-self: center; }
   .juego { overflow: auto; padding: 10px; gap: 12px; }
   .lateral { min-height: auto; }
   .jugadas { max-height: 32vh; }
@@ -150,7 +150,6 @@ input.pin { font-size: 32px; letter-spacing: 10px; text-align: center; }
 .t-pieza.arrastrando { z-index: 8; filter: drop-shadow(0 10px 8px rgba(0,0,0,.4)); }
 .t-resalte { position: absolute; width: 12.5%; height: 12.5%; }
 .t-resalte.ultima { background: rgba(255, 214, 0, .42); }
-.t-resalte.seleccion { background: rgba(20, 120, 255, .38); }
 .t-resalte.punto::after { content: ""; position: absolute; left: 35%; top: 35%; width: 30%; height: 30%; border-radius: 50%; background: rgba(20, 60, 120, .45); }
 .t-resalte.anillo { border-radius: 50%; box-shadow: inset 0 0 0 6px rgba(20, 60, 120, .45); }
 .t-resalte.jaque { background: radial-gradient(circle, rgba(255,0,0,.95) 0%, rgba(231,0,0,.55) 35%, rgba(169,0,0,0) 72%); animation: latido 1s ease-in-out infinite; }
@@ -174,7 +173,7 @@ input.pin { font-size: 32px; letter-spacing: 10px; text-align: center; }
 .jugador .reloj.poco { background: var(--peligro) !important; color: #fff; }
 .jugador .botones { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
 .jugador .capturas { grid-column: 1 / -1; display: flex; flex-wrap: wrap; min-height: 28px; align-items: center; }
-.jugador .capturas img { width: 26px; height: 26px; margin-right: -6px; }
+.jugador .capturas img { margin-right: -6px; }
 .jugador .capturas .ventaja { margin-left: 12px; font-weight: 700; color: var(--suave); font-size: 16px; }
 .jugadas { flex: 1; min-height: 120px; overflow: auto; background: var(--panel); border: 1px solid var(--linea); border-radius: var(--radio); padding: 8px; }
 .jugadas table { width: 100%; border-collapse: collapse; font-size: 19px; }
@@ -227,12 +226,11 @@ input.pin { font-size: 32px; letter-spacing: 10px; text-align: center; }
 /* ---------- Tablero girado y disposición «cara a cara» ---------- */
 .tablero-marco { width: 100%; aspect-ratio: 1; transition: transform .35s ease; }
 .tablero.enfrentado .t-pieza.negra img { transform: rotate(180deg); }
-.juego.enfrentado { gap: 12px; padding: 10px; overflow: hidden; }
+.juego.enfrentado { overflow: hidden; }
 .juego.enfrentado .extremo { position: relative; min-width: 0; min-height: 0; }
 .juego.enfrentado .jugador { height: 100%; align-content: center; }
 .juego.enfrentado.horizontal { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-.juego.enfrentado.horizontal .zona-tablero { width: min(calc(100vh - var(--barra) - 24px), calc(100vw - 460px)); align-self: center; justify-self: center; }
-@supports (height: 100dvh) { .juego.enfrentado.horizontal .zona-tablero { width: min(calc(100dvh - var(--barra) - 24px), calc(100vw - 460px)); } }
+.juego.enfrentado.horizontal .zona-tablero { align-self: center; justify-self: center; }
 .juego.enfrentado.horizontal .giro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(var(--giro)); }
 .juego.enfrentado.vertical { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; justify-items: center; align-content: space-evenly; }
 .juego.enfrentado.vertical .zona-tablero { width: min(calc(100vw - 24px), calc(100vh - var(--barra) - 330px)); justify-self: center; }
@@ -245,8 +243,7 @@ input.pin { font-size: 32px; letter-spacing: 10px; text-align: center; }
 @media (max-width: 760px), (max-height: 560px) {
   :root { --barra: 50px; --marca-h: 50px; }
   html, body { font-size: 16px; }
-  #marca { font-size: 14px; padding: 4px 12px 4px 10px; gap: 6px; border-bottom-right-radius: 12px; }
-  #marca img { height: 36px; }
+  #marca { border-bottom-right-radius: 12px; }
   .barra { gap: 8px; padding-right: 8px; }
   .barra h1 { font-size: 17px; }
   .barra .btn.peq { min-height: 38px; padding: 0 10px; font-size: 14px; }
@@ -256,7 +253,7 @@ input.pin { font-size: 32px; letter-spacing: 10px; text-align: center; }
   .rejilla-2 { grid-template-columns: 1fr; }
   .btn { min-height: 46px; font-size: 16px; padding: 0 14px; }
   .chip { min-height: 44px; font-size: 15px; padding: 0 14px; }
-  .inicio { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 6px auto; }
+  .inicio { gap: 12px; margin: 6px auto; }
   .inicio .tarjeta { min-height: 118px; padding: 16px; border-radius: 16px; }
   .inicio .tarjeta .ico { font-size: 38px; }
   .inicio .tarjeta b { font-size: 21px; }
@@ -269,7 +266,6 @@ input.pin { font-size: 32px; letter-spacing: 10px; text-align: center; }
   .jugador .nombre img { width: 26px; height: 26px; }
   .jugador .reloj { font-size: 30px; min-width: 110px; padding: 2px 10px; }
   .jugador .botones .btn.peq { min-height: 38px; font-size: 14px; padding: 0 10px; }
-  .jugador .capturas img { width: 20px; height: 20px; }
   .jugadas table { font-size: 16px; }
   .modal { padding: 16px; border-radius: 16px; }
   .modal h2 { font-size: 20px; }
@@ -282,12 +278,10 @@ input.pin { font-size: 32px; letter-spacing: 10px; text-align: center; }
   .filtros select, .filtros input { min-width: 0; width: 100%; }
   .navegacion .btn { font-size: 18px; min-height: 44px; }
   .sets { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
-  .juego.enfrentado.horizontal .zona-tablero { width: min(calc(100dvh - var(--barra) - 20px), calc(100vw - 300px)); }
   .juego.enfrentado.vertical .zona-tablero { width: min(calc(100vw - 16px), calc(100dvh - var(--barra) - 250px)); }
 }
 @media (max-width: 480px) {
   .marca-nombre { max-width: 7.5em; white-space: normal; line-height: 1.05; }
-  .inicio { grid-template-columns: 1fr 1fr; }
   .inicio .tarjeta { min-height: 104px; padding: 12px; }
   .inicio .tarjeta small { display: none; }
   .inicio .tarjeta b { font-size: 18px; }
@@ -295,7 +289,7 @@ input.pin { font-size: 32px; letter-spacing: 10px; text-align: center; }
 
 /* ---------- «Uno en cada extremo» (pantalla de pared): tablero girado, todo lo demás derecho ---------- */
 .tablero.derechas .t-pieza img, .tablero.derechas .t-coord, .tablero.derechas .t-banner span { transform: rotate(var(--contra)); }
-.juego.extremos { gap: 16px; padding: 12px 16px; overflow: hidden; }
+.juego.extremos { overflow: hidden; }
 .juego.extremos .extremo { min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .juego.extremos .giro { width: 100%; }
 .juego.extremos .jugador { grid-template-columns: 1fr; justify-items: center; text-align: center; }
@@ -303,14 +297,12 @@ input.pin { font-size: 32px; letter-spacing: 10px; text-align: center; }
 .juego.extremos .jugador .nombre span { white-space: normal; }
 .juego.extremos .jugador .botones, .juego.extremos .jugador .capturas { justify-content: center; }
 .juego.extremos.horizontal { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-.juego.extremos.horizontal .zona-tablero { width: min(calc(100vh - var(--barra) - 28px), calc(100vw - 560px)); align-self: center; justify-self: center; }
-@supports (height: 100dvh) { .juego.extremos.horizontal .zona-tablero { width: min(calc(100dvh - var(--barra) - 28px), calc(100vw - 560px)); } }
+.juego.extremos.horizontal .zona-tablero { align-self: center; justify-self: center; }
 .juego.extremos.horizontal .jugador .botones { flex-direction: column; align-items: stretch; width: 100%; max-width: 360px; }
 .juego.extremos.vertical { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; justify-items: center; align-content: space-evenly; }
 .juego.extremos.vertical .zona-tablero { width: min(calc(100vw - 24px), calc(100vh - var(--barra) - 330px)); justify-self: center; }
 .juego.extremos.vertical .extremo { width: min(100%, 760px); }
 @media (max-width: 760px), (max-height: 560px) {
-  .juego.extremos.horizontal .zona-tablero { width: min(calc(100dvh - var(--barra) - 20px), calc(100vw - 330px)); }
   .juego.extremos.vertical .zona-tablero { width: min(calc(100vw - 16px), calc(100dvh - var(--barra) - 250px)); }
 }
 
@@ -344,21 +336,18 @@ input.pin { font-size: 32px; letter-spacing: 10px; text-align: center; }
 .reloj-led .pulsador:active { transform: translateY(.4em); box-shadow: 0 .1em 0 #0a0c10; }
 @keyframes led-latido { 50% { box-shadow: 0 .5em 0 #0d4a1b, 0 0 1em rgba(57, 211, 83, .35); } }
 .lateral .reloj-led { font-size: 9px; }
-.juego.reloj-led.extremos.horizontal .zona-tablero { width: min(calc(100vh - var(--barra) - 190px), calc(100vw - 560px)); }
 .juego.reloj-led.extremos.vertical .zona-tablero { width: min(calc(100vw - 24px), calc(100vh - var(--barra) - 500px)); }
 @supports (height: 100dvh) {
-  .juego.reloj-led.extremos.horizontal .zona-tablero { width: min(calc(100dvh - var(--barra) - 190px), calc(100vw - 560px)); }
   .juego.reloj-led.extremos.vertical .zona-tablero { width: min(calc(100vw - 24px), calc(100dvh - var(--barra) - 500px)); }
 }
 @media (max-width: 760px), (max-height: 560px) {
   .reloj-led, .lateral .reloj-led { font-size: 6.5px; }
-  .juego.reloj-led.extremos.horizontal .zona-tablero { width: min(calc(100dvh - var(--barra) - 130px), calc(100vw - 330px)); }
   .caja-pausa { font-size: 20px; padding: 12px 16px; }
 }
 
 /* ---------- Barra superior ocultable (la marca del centro sigue visible) ---------- */
 .barra .ocultar-barra { flex: none; }
-#mostrar-barra { position: fixed; top: 8px; right: 10px; z-index: 1001; display: none; align-items: center; gap: 6px;
+#mostrar-barra { position: fixed; top: 8px; z-index: 1001; display: none; align-items: center; gap: 6px;
   min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(0, 0, 0, .12); background: rgba(255, 255, 255, .85);
   font-size: 15px; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, .15); opacity: .75; }
 #mostrar-barra:hover, #mostrar-barra:active { opacity: 1; }
@@ -386,9 +375,6 @@ body.barra-oculta .juego.extremos .extremo:first-child, body.barra-oculta .juego
 }
 .juego.extremos, .juego.enfrentado { gap: 10px; padding: 10px; }
 .jugador .capturas img { width: 30px; height: 30px; }
-@media (orientation: portrait), (max-width: 900px) {
-  .zona-tablero { width: min(100%, calc(100dvh - var(--barra) - 300px)); }
-}
 @media (max-width: 760px), (max-height: 560px) {
   #mostrar-barra { top: 4px; right: 6px; min-height: 38px; font-size: 14px; }
   .juego.extremos.horizontal .zona-tablero { width: min(calc(100dvh - var(--barra) - 16px), calc(100vw - 320px)); }
@@ -416,7 +402,6 @@ body.barra-oculta .juego.extremos .extremo:first-child, body.barra-oculta .juego
 /* ---------- Menú de inicio: «Jugar» como tarjeta principal; Torneo y Tutorial desactivados ---------- */
 .inicio { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .inicio .tarjeta.principal { grid-row: span 2; }
-.inicio .tarjeta.principal .ico { font-size: 1.8em; }
 .inicio .tarjeta.deshabilitada { opacity: .45; filter: grayscale(.6); pointer-events: none; cursor: default; }
 @media (max-width: 1100px) { .inicio { grid-template-columns: repeat(3, minmax(0, 1fr)); } .inicio .tarjeta.principal { grid-row: auto; } }
 @media (max-width: 760px), (max-height: 560px) { .inicio { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } }

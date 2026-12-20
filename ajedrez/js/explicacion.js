@@ -247,12 +247,8 @@
     if (!razon) {
       const j = juegoDe(fenParaMover(fen, mapaDe(fen)[de][0]));
       if (!j) { E.tablero.recolocar(); return; }
-      const pieza = j.get(de);
-      let promocion;
-      if (pieza && pieza.type === "p" && (a[1] === "8" || a[1] === "1")) {
-        promocion = await Comp.elegirPromocion(pieza.color, E.config.piezas);
-        if (!promocion) { E.tablero.recolocar(); return; }
-      }
+      const promocion = await Comp.promocionDe(j, de, a, E.config.piezas);
+      if (promocion === null) { E.tablero.recolocar(); return; }
       const num = j.moveNumber();
       let m;
       try { m = j.move({ from: de, to: a, promotion: promocion }); } catch (e) { E.tablero.recolocar(); return; }

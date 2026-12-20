@@ -162,5 +162,13 @@
     else cont.scrollTop = cont.scrollHeight;
   }
 
-  window.Comp = { jugadoresActivos, nombreCompleto, crearJugador, elegirJugador, resumenAspecto, editarAspecto, elegirPromocion, listaJugadas, normalizar };
+  /* Si la jugada de «de» a «a» corona un peón, pregunta a qué pieza. Devuelve su letra, undefined si la jugada
+     no corona o null si se cancela. «rotar» puede ser un número de grados o una función del color que corona. */
+  async function promocionDe(juego, de, a, set, rotar = 0) {
+    const pieza = juego.get(de);
+    if (!pieza || pieza.type !== "p" || (a[1] !== "8" && a[1] !== "1")) return undefined;
+    return (await elegirPromocion(pieza.color, set, typeof rotar === "function" ? rotar(pieza.color) : rotar)) || null;
+  }
+
+  window.Comp = { jugadoresActivos, nombreCompleto, crearJugador, elegirJugador, resumenAspecto, editarAspecto, elegirPromocion, promocionDe, listaJugadas, normalizar };
 })();

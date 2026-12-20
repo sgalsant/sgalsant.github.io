@@ -145,3 +145,7 @@ Guarda el logo como `img/logo.png`. Aparecerá automáticamente junto al nombre 
 ## Instalar en el equipo
 
 La aplicación se puede instalar como aplicación web (icono en el escritorio o en la pantalla de inicio, se abre sin barra del navegador y funciona sin internet). En el inicio aparece «⬇ Instalar en este equipo» cuando el navegador lo permite (Chrome y Edge en Windows, Android, ChromeOS, Linux y macOS) y, en iPhone/iPad, con las instrucciones de Safari («Compartir» > «Añadir a pantalla de inicio»).
+
+## Ubicación de la pantalla
+
+Profesor > Ajustes > «📍 Ubicación de esta pantalla» (Aula 5, Taller 1, Biblioteca…). Se guarda en cada partida, valoración y problema, se muestra al pie del inicio y aparece en todos los archivos descargados (columna «Pantalla»). Los intentos de problemas se guardan por pantalla, de modo que al fusionar los datos de varias pantallas se suman.

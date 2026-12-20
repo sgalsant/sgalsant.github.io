@@ -40,11 +40,31 @@
 
   const lista = () => window.PROBLEMAS || [];
   const deNivel = n => lista().filter(p => nivelDe(p[3]).id === n);
-  const registro = lid => Store.obtener("problemas", "p_" + lid);
+  /* Cada pantalla guarda sus propios registros («p_<problema>@<pantalla>»): así, al fusionar los datos de varias
+     pantallas, los intentos y resueltos se suman en lugar de sobrescribirse. Los registros antiguos («p_<problema>»)
+     se consideran de esta pantalla y se convierten la primera vez que se vuelven a anotar. */
+  const CAMPOS = ["intentos", "resueltos", "alaPrimera", "fallos", "soluciones"];
+  async function idDispositivo() {
+    let d = Store.ajustes().dispositivo;
+    if (!d) { d = Store.uuid().slice(0, 8); await Store.guardarAjustes({ dispositivo: d }); }
+    return d;
+  }
+  // Suma de los registros de todas las pantallas para cada problema
+  function totales() {
+    const m = new Map();
+    for (const r of Store.todos("problemas")) {
+      const t = m.get(r.problema) || Object.fromEntries(CAMPOS.map(k => [k, 0]));
+      CAMPOS.forEach(k => (t[k] += r[k] || 0));
+      m.set(r.problema, t);
+    }
+    return m;
+  }
+  const registro = lid => totales().get(lid);
   const estadisticas = probs => {
     let intentos = 0, resueltos = 0, tocados = 0, conseguidos = 0;
+    const tot = totales();
     for (const p of probs) {
-      const r = registro(p[0]);
+      const r = tot.get(p[0]);
       if (!r) continue;
       intentos += r.intentos || 0; resueltos += r.resueltos || 0;
       if (r.intentos) tocados++;
@@ -54,11 +74,15 @@
   };
 
   async function anotar(P, cambios) {
-    const id = "p_" + P.p[0];
-    const r = Object.assign({ id, problema: P.p[0], nivel: P.nivel.id, dificultad: P.p[3], intentos: 0, resueltos: 0, fallos: 0, soluciones: 0 }, Store.obtener("problemas", id) || {});
+    const id = "p_" + P.p[0] + "@" + (await idDispositivo());
+    const antiguo = Store.obtener("problemas", "p_" + P.p[0]);
+    const r = Object.assign({ problema: P.p[0], nivel: P.nivel.id, dificultad: P.p[3], intentos: 0, resueltos: 0, fallos: 0, soluciones: 0 },
+      Store.obtener("problemas", id) || antiguo || {}, { id });
     for (const [k, v] of Object.entries(cambios)) r[k] = (r[k] || 0) + v;
     r.ultimo = new Date().toISOString();
+    r.pantalla = Store.ajustes().nombrePantalla || "";
     await Store.guardar("problemas", r);
+    if (antiguo) await Store.borrar("problemas", antiguo.id);
     pintarDatosProblema();
   }
 
@@ -97,7 +121,7 @@
       const zona = el("div", { class: "zona-tablero" });
       const lateral = el("div", { class: "lateral" });
       pantalla.append(el("div", { class: "juego visor problema" }, zona, lateral));
-      P = { nivel, config, zona, ocupado: true, temporizadores: [], vistos: new Set(), conSolucion: new Set() };
+      P = { nivel, config, zona, ocupado: true, tiempo: UI.temporizadores(), vistos: new Set(), conSolucion: new Set() };
       P.tablero = new Tablero(zona, {
         config, interactivo: true,
         puedeMover: (sq, cod) => !P.ocupado && !P.fin && cod[0] === P.color,
@@ -118,20 +142,21 @@
     },
     desmontar() {
       if (!P) return;
-      P.temporizadores.forEach(clearTimeout);
+      P.tiempo.terminar();
       P.tablero.destruir();
       P = null;
     }
   };
 
-  const esperar = ms => new Promise(r => P && P.temporizadores.push(setTimeout(r, ms)));
+  const esperar = ms => (P ? P.tiempo.esperar(ms) : new Promise(() => {}));
 
   /* Siguiente problema del nivel: primero los que nunca se han resuelto, y de ellos los menos intentados. */
   function elegir() {
     const probs = deNivel(P.nivel.id).filter(p => !P.p || p[0] !== P.p[0]);
-    const sinResolver = probs.filter(p => !(registro(p[0]) || {}).resueltos);
+    const tot = totales();
+    const sinResolver = probs.filter(p => !(tot.get(p[0]) || {}).resueltos);
     const base = sinResolver.length ? sinResolver : probs;
-    const nuevos = base.filter(p => !P.vistos.has(p[0]) && !(registro(p[0]) || {}).intentos);
+    const nuevos = base.filter(p => !P.vistos.has(p[0]) && !(tot.get(p[0]) || {}).intentos);
     const pool = nuevos.length ? nuevos : base.filter(p => !P.vistos.has(p[0])).length ? base.filter(p => !P.vistos.has(p[0])) : base;
     return pool[Math.floor(Math.random() * pool.length)] || deNivel(P.nivel.id)[0];
   }
@@ -152,7 +177,7 @@
 
   async function cargar(p) {
     if (!P || !p) return;
-    P.temporizadores.forEach(clearTimeout); P.temporizadores = [];
+    P.tiempo.cancelar();
     P.p = p; P.vistos.add(p[0]);
     P.sol = p[2].split(" ");
     // Si ya se vio la solución de este problema, repetirlo es solo práctica: no cuenta como intento ni como resuelto
@@ -206,14 +231,11 @@
 
   async function jugar(de, a) {
     if (!P || P.ocupado || P.fin) return;
-    const pieza = P.juego.get(de);
-    let promocion;
-    if (pieza && pieza.type === "p" && (a[1] === "8" || a[1] === "1")) {
-      P.ocupado = true;
-      promocion = await Comp.elegirPromocion(pieza.color, P.config.piezas);
-      P.ocupado = false;
-      if (!promocion) { P.tablero.recolocar(); return; }
-    }
+    P.ocupado = true;
+    const promocion = await Comp.promocionDe(P.juego, de, a, P.config.piezas);
+    if (!P) return;
+    P.ocupado = false;
+    if (promocion === null) { P.tablero.recolocar(); return; }
     let m;
     try { m = P.juego.move({ from: de, to: a, promotion: promocion }); } catch (e) { P.tablero.recolocar(); return; }
     P.ocupado = true;

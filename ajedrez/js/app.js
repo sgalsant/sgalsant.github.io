@@ -276,7 +276,8 @@
         App.instalable() ? el("button", { class: "caja instalar-panel", onclick: () => App.instalar() },
           el("b", {}, "⬇ Instalar la aplicación"), el("span", {}, "Icono en el escritorio, a pantalla completa y sin internet")) : null);
       cuerpo.append(el("div", { class: "inicio-envoltura" }, portada, rejilla, panel),
-        el("div", { class: "pie" }, el("button", { onclick: () => App.ir("creditos") }, "Créditos y licencias"), " · ",
+        el("div", { class: "pie" }, Store.ajustes().nombrePantalla ? [el("span", { class: "ubicacion" }, "📍 " + Store.ajustes().nombrePantalla), " · "] : null,
+          el("button", { onclick: () => App.ir("creditos") }, "Créditos y licencias"), " · ",
           el("button", { onclick: () => { location.href = "presentacion.html"; } }, "Presentación de la aplicación"),
           App.instalable() ? el("div", {}, el("button", { class: "boton-instalar", onclick: () => App.instalar() }, "⬇ Instalar la aplicación en este equipo")) : null));
     }
