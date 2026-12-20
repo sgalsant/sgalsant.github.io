@@ -42,7 +42,12 @@
 
       // Información
       const info = el("div", { class: "info-partida" });
-      if (esExp) {
+      if (rec.historica) {
+        const h = rec.historica;
+        info.innerHTML = `<b>${esc(h.titulo)}</b>
+          <div class="nota">♔ ${esc(h.blancas)}${h.negras ? ` · ♚ ${esc(h.negras)}` : ""}${h.lugar ? ` · ${esc(h.lugar)}, ${h.anio}` : ""}</div>
+          <div class="nota">${esc(h.texto)}</div>`;
+      } else if (esExp) {
         info.innerHTML = `<b>${esc(rec.titulo)}</b><div class="nota">${esc(rec.autor || "")} · ${UI.fecha(rec.fecha)} · ${pasos.length - 1} pasos</div>`;
       } else {
         const pts = Reglas.puntosPartida(rec);

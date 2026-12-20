@@ -5,7 +5,7 @@
   let X = null;
 
   App.pantallas.escaparate = {
-    montar(raiz) {
+    montar(raiz, params = {}) {
       const aj = Store.ajustes();
       const config = Object.assign({}, CONFIG_INICIAL, aj.ultimaConfig, { animacion: "divertido", sonido: false, velocidad: 0.8 });
       const zonaTablero = el("div", { class: "esc-tablero" });
@@ -15,9 +15,12 @@
         el("div", { class: "esc-llamada" }, "👆 Toca la pantalla para jugar"));
       raiz.append(cont);
       X = { tablero: new Tablero(zonaTablero, { config }), info, tiempo: UI.temporizadores(), vivo: true, orden: barajar(HISTORICAS.map((_, i) => i)), n: 0 };
+      // Si se ha elegido una en la lista, va primero; después siguen las demás al azar
+      if (params.primera != null) X.orden = [params.primera, ...X.orden.filter(i => i !== params.primera)];
+      const volver = params.volver || "inicio";
       // Se sale con un toque (no al desplazarse para leer, que en el móvil no dispara «click») o con el botón
-      X.salir = ev => { ev.preventDefault(); ev.stopPropagation(); App.ir("inicio"); };
-      cont.append(el("button", { class: "esc-cerrar", onclick: X.salir }, "✕ Volver al menú"));
+      X.salir = ev => { ev.preventDefault(); ev.stopPropagation(); App.ir(volver); };
+      cont.append(el("button", { class: "esc-cerrar", onclick: X.salir }, volver === "historicas" ? "✕ Volver a la lista" : "✕ Volver al menú"));
       setTimeout(() => X && cont.addEventListener("click", X.salir), 400);
       siguientePartida();
     },
@@ -29,6 +32,41 @@
       X = null;
     },
     alInactividad() {}   // ya es la pantalla de reposo
+  };
+
+  /* ---------- Lista de partidas históricas: elegir una o verlas al azar ---------- */
+  // Registro de partida para el visor (no se guarda): el ganador de una partida sin mate es quien hizo la última jugada
+  function registroHistorico(h) {
+    const g = new Reglas.Chess();
+    const jugadas = h.jugadas.split(" ").map(san => { const m = g.move(san); return { san: m.san, de: m.from, a: m.to, promocion: m.promotion || null }; });
+    const ultimo = jugadas.length % 2 ? "w" : "b";
+    return { id: "historica-" + h.titulo, tipo: "partida", estado: "terminada", historica: h, importada: true, oficial: false,
+      blancas: { id: null, nombre: h.blancas }, negras: { id: null, nombre: h.negras || "" }, jugadas,
+      resultado: ultimo === "w" ? "1-0" : "0-1", causa: g.isCheckmate() ? "mate" : "rendicion", config: CONFIG_INICIAL };
+  }
+
+  App.pantallas.historicas = {
+    montar(raiz) {
+      const { cuerpo } = App.pantalla(raiz, "Partidas históricas");
+      const lista = el("div", { class: "lista-historicas" });
+      // por orden cronológico (la partida de ejemplo, sin año, al final)
+      HISTORICAS.map((h, i) => [h, i]).sort((a, b) => (a[0].anio || 9999) - (b[0].anio || 9999)).forEach(([h, i]) => {
+        const mov = h.jugadas.split(" ").length;
+        lista.append(el("div", { class: "historica" },
+          el("div", { class: "datos" },
+            el("b", {}, h.titulo),
+            el("span", { class: "quien" }, [h.blancas, h.negras].filter(Boolean).join(" – ") + ([h.lugar, h.anio].filter(Boolean).length ? " · " + [h.lugar, h.anio].filter(Boolean).join(", ") : "")),
+            el("span", { class: "nota" }, `${Math.ceil(mov / 2)} jugadas · ${h.texto}`)),
+          el("div", { class: "botones" },
+            el("button", { class: "btn prim", onclick: () => App.ir("escaparate", { primera: i, volver: "historicas" }) }, "▶ Reproducir"),
+            el("button", { class: "btn", onclick: () => App.ir("visor", { registro: registroHistorico(h), volver: "historicas" }) }, "⏯ Jugada a jugada"))));
+      });
+      cuerpo.append(
+        el("div", { class: "fila cabecera-historicas" },
+          el("p", { class: "nota" }, "Elige una partida para verla o déjate sorprender."),
+          el("button", { class: "btn prim", onclick: () => App.ir("escaparate", { volver: "historicas" }) }, "🎲 Al azar")),
+        lista);
+    }
   };
 
   const barajar = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

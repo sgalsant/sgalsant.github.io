@@ -516,3 +516,11 @@ body.gran .enlace { font-size: calc(20 * var(--u)); }
 @media (orientation: portrait), (max-width: 900px) {
   .pres-tablero { width: min(80vw, 46vh); }   /* tamaño máximo: el programa lo reduce al hueco disponible */
 }
+body.gran .cabecera-historicas, body.gran .lista-historicas { max-width: none; margin-left: calc(40 * var(--u)); margin-right: calc(40 * var(--u)); }
+body.gran .cabecera-historicas .nota { font-size: calc(26 * var(--u)); }
+body.gran .lista-historicas { display: grid; grid-template-columns: 1fr 1fr; gap: calc(16 * var(--u)); }
+body.gran .historica { background: var(--vidrio); border-color: var(--vidrio-borde); border-radius: calc(20 * var(--u)); padding: calc(14 * var(--u)) calc(20 * var(--u)); gap: calc(16 * var(--u)); }
+body.gran .historica .datos b { font-size: calc(28 * var(--u)); }
+body.gran .historica .quien { font-size: calc(19 * var(--u)); color: rgba(255, 255, 255, .9); }
+body.gran .historica .nota { font-size: calc(16 * var(--u)); }
+body.gran .historica .botones .btn { font-size: calc(19 * var(--u)); min-height: calc(52 * var(--u)); padding: 0 calc(16 * var(--u)); }

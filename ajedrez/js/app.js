@@ -276,7 +276,7 @@
         enCurso.length
           ? tarjeta("⏯", "Continuar partida", `${enCurso.length} en pausa`, "#b36a00", () => App.ir("continuar"), "continuar")
           : tarjeta("⏯", "Continuar partida", "Ninguna en pausa", "#b36a00", null, "deshabilitada"),
-        tarjeta("✨", "Partidas históricas", "Las más famosas", "#7a3fa0", () => App.ir("escaparate"), "historicas"),
+        tarjeta("✨", "Partidas históricas", "Las más famosas", "#7a3fa0", () => App.ir("historicas"), "historicas"),
         tarjeta("🧩", "Problemas", "Encuentra la mejor jugada", "#2e8b57", () => App.ir("problemas"), "problemas"),
         tarjeta("🏁", "Torneo", "Próximamente", "#b5473a", null, "deshabilitada"),
         tarjeta("🎓", "Tutorial", "Próximamente", "#2a8c8c", null, "deshabilitada"),
