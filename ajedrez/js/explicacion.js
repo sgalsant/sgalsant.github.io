@@ -180,9 +180,10 @@
 
   function aplicarHerramienta() {
     E.tablero.op.herramienta = E.herramienta === "flecha" ? "flecha" : "mover";
+    E.tablero.op.colorFlecha = E.colorFlecha;   // color de la flecha que se ve mientras se arrastra
     E.tablero.deseleccionar();
     pintarHerramientas();
-    if (E.herramienta === "flecha") UI.aviso("Arrastra de una casilla a otra para dibujar una flecha. Toca una casilla para marcarla.");
+    if (E.herramienta === "flecha") UI.aviso("Arrastra desde una casilla: la flecha va recta (o en «L» de caballo) y no sale del tablero. Toca una casilla para marcarla.");
   }
 
   function mostrarPaso(animar = true, pista = null) {

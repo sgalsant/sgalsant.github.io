@@ -386,15 +386,20 @@
         c.setAttribute("fill", "none"); c.setAttribute("stroke", COLORES_FLECHA[m.color] || m.color); c.setAttribute("stroke-width", 0.08); c.setAttribute("opacity", 0.85);
         this.svg.append(c);
       }
-      for (const f of this.flechas) {
+      for (const f of this.previa ? [...this.flechas, this.previa] : this.flechas) {
         const [x1, y1] = centro(f.de), [x2, y2] = centro(f.a);
-        const largo = Math.hypot(x2 - x1, y2 - y1);
+        const ddx = x2 - x1, ddy = y2 - y1;
+        // Salto de caballo: dos casillas en línea y una de lado, como se mueve el caballo
+        const caballo = (Math.abs(ddx) === 1 && Math.abs(ddy) === 2) || (Math.abs(ddx) === 2 && Math.abs(ddy) === 1);
+        const [cx, cy] = caballo ? (Math.abs(ddx) === 2 ? [x2, y1] : [x1, y2]) : [x1, y1];
+        const largo = Math.hypot(x2 - cx, y2 - cy);
         const k = (largo - 0.35) / largo;
-        const l = document.createElementNS(ns, "line");
-        l.setAttribute("x1", x1); l.setAttribute("y1", y1);
-        l.setAttribute("x2", x1 + (x2 - x1) * k); l.setAttribute("y2", y1 + (y2 - y1) * k);
+        const fin = [cx + (x2 - cx) * k, cy + (y2 - cy) * k];
+        const l = document.createElementNS(ns, "polyline");
+        l.setAttribute("points", (caballo ? [[x1, y1], [cx, cy], fin] : [[x1, y1], fin]).map(p => p.join(",")).join(" "));
+        l.setAttribute("fill", "none");
         l.setAttribute("stroke", COLORES_FLECHA[f.color] || f.color); l.setAttribute("stroke-width", 0.16);
-        l.setAttribute("stroke-linecap", "round"); l.setAttribute("opacity", 0.8);
+        l.setAttribute("stroke-linecap", "round"); l.setAttribute("stroke-linejoin", "round"); l.setAttribute("opacity", f === this.previa ? 0.55 : 0.8);
         l.setAttribute("marker-end", `url(#punta-${f.color}${this.idUnico()})`);
         this.svg.append(l);
       }
@@ -416,6 +421,27 @@
       return this.seleccion.destinos.some(d => d.a === sq);
     }
 
+    /* Casilla final de una flecha que sale de «de» hacia el punto (cx, cy):
+       - si el dedo está sobre un salto de caballo, ese salto (se dibuja en «L»);
+       - si no, la dirección recta más cercana de las 8 (horizontal, vertical o diagonal), con el largo que marca
+         el dedo y recortada para no salir del tablero. Cerca de la casilla de inicio devuelve la misma (marca). */
+    destinoFlecha(de, cx, cy) {
+      const [lx, ly, lado] = this.aLocal(cx, cy);
+      const t = lado / 8;
+      const [x0, y0] = this.xyDeCasilla(de);
+      const dx = lx / t - (x0 + 0.5), dy = ly / t - (y0 + 0.5);
+      const dentro = (x, y) => x >= 0 && x <= 7 && y >= 0 && y <= 7;
+      const gx = x0 + Math.round(dx), gy = y0 + Math.round(dy);
+      const ax = Math.abs(gx - x0), ay = Math.abs(gy - y0);
+      if (((ax === 1 && ay === 2) || (ax === 2 && ay === 1)) && dentro(gx, gy) && Math.abs(dx - (gx - x0)) < 0.5 && Math.abs(dy - (gy - y0)) < 0.5) return this.casillaDeXY(gx, gy);
+      if (Math.hypot(dx, dy) < 0.5) return de;
+      const dir = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
+      const sx = Math.round(Math.cos(dir * Math.PI / 4)), sy = Math.round(Math.sin(dir * Math.PI / 4));
+      let n = Math.max(1, Math.round(sx && sy ? (Math.abs(dx) + Math.abs(dy)) / 2 : Math.max(Math.abs(dx), Math.abs(dy))));
+      while (n > 0 && !dentro(x0 + sx * n, y0 + sy * n)) n--;
+      return n ? this.casillaDeXY(x0 + sx * n, y0 + sy * n) : de;
+    }
+
     alPulsar(ev) {
       if (ev.button > 0) return;
       const sq = this.casillaDePunto(ev.clientX, ev.clientY);
@@ -423,12 +449,27 @@
       ev.preventDefault();
 
       if (this.op.herramienta === "flecha" && this.op.alDibujar) {
-        const fin = e => {
-          window.removeEventListener("pointerup", fin);
-          const a = this.casillaDePunto(e.clientX, e.clientY);
-          if (a) this.op.alDibujar(sq, a);
+        // La flecha se ve mientras se arrastra, siempre recta (8 direcciones) o en «L» de caballo, y sin salir del tablero
+        let a = sq;
+        const mover = e => {
+          const n = this.destinoFlecha(sq, e.clientX, e.clientY);
+          if (n === a) return;
+          a = n;
+          this.previa = a !== sq ? { de: sq, a, color: this.op.colorFlecha } : null;
+          this.dibujarFlechas();
         };
+        const fin = e => {
+          window.removeEventListener("pointermove", mover);
+          window.removeEventListener("pointerup", fin);
+          window.removeEventListener("pointercancel", fin);
+          if (e.type === "pointerup") a = this.destinoFlecha(sq, e.clientX, e.clientY);
+          this.previa = null;
+          this.dibujarFlechas();
+          if (e.type === "pointerup") this.op.alDibujar(sq, a);
+        };
+        window.addEventListener("pointermove", mover);
         window.addEventListener("pointerup", fin);
+        window.addEventListener("pointercancel", fin);
         return;
       }
       if (!this.op.interactivo) return;
