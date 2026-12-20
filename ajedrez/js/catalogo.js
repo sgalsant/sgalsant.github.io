@@ -7,7 +7,7 @@ window.PIEZAS = [
   "licencia": "Diseño propio del centro",
   "tipo": "centro",
   "cat": "Del centro",
-  "nota": "Símbolos de las enseñanzas del centro: libro (ESO y Bachillerato), engranaje (Fabricación Mecánica), veta (Madera, Mueble y Corcho), hoja (Agraria), rueda (Transporte y Mantenimiento de Vehículos) y microchip (Informática y Comunicaciones)."
+  "nota": "«Siluetas de futuro»: cada pieza tiene la forma de una enseñanza del centro: rey y libro abierto, dama y engranaje, torre de tablones, alfil de hojas, caballo con rueda y peón chip."
  },
  {
   "id": "cburnett",

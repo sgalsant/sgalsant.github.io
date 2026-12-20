@@ -168,4 +168,4 @@ Los textos usan formas neutras («participante», «profesorado», «docente», 
 
 ## Diseño «60 aniversario IES ALB»
 
-Juego de piezas (`piezas/alb60/`, con los símbolos de las enseñanzas del centro) y tablero del mismo nombre (casillas #EAE8F5 / #A29BC7, marco #2E268F), elegibles en «Aspecto». El logo del aniversario (`img/alb60/marca-agua-alb60.png`) solo aparece, destacado, cuando va a empezar una partida con ese tablero, y se desvanece al seleccionar la primera pieza; en el resto de pantallas no se muestra.
+Juego de piezas (`piezas/alb60/`, «Siluetas de futuro»: cada pieza tiene la forma de una enseñanza del centro) y tablero del mismo nombre (casillas #EAE8F5 / #A29BC7, marco #2E268F), elegibles en «Aspecto». El logo del aniversario (`img/alb60/marca-agua-alb60.png`) solo aparece, destacado, cuando va a empezar una partida con ese tablero, y se desvanece al seleccionar la primera pieza; en el resto de pantallas no se muestra.
