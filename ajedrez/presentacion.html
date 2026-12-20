@@ -83,6 +83,17 @@
   #ir-app:hover { opacity: 1; }
   .boton-app { display: inline-block; align-self: flex-start; margin-top: 26px; font-size: 40px; font-weight: 900; text-decoration: none; color: #1b1b1b;
     background: var(--oro); border-radius: 999px; padding: 22px 54px; box-shadow: 0 14px 40px rgba(242, 193, 78, .45); }
+  .invitacion h1 { font-size: 150px !important; margin: 6px 0 30px; }
+  .invitacion .pre { font-size: 30px; }
+  .pasos-invitacion { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
+  .pasos-invitacion li { display: flex; align-items: center; gap: 24px; font-size: 38px; color: #e8eefc; }
+  .pasos-invitacion li span { flex: none; width: 70px; height: 70px; border-radius: 50%; background: var(--oro); color: #1b1b1b; font-weight: 900; font-size: 38px; display: grid; place-items: center; }
+  .qr-invitacion { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .qr-invitacion .qr { width: 420px; }
+  .qr-invitacion .url { font-size: 34px; }
+  .boton-app.latido { margin-top: 44px; font-size: 46px; animation: latido 2s ease-in-out infinite; }
+  @keyframes latido { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  #ir-app[hidden] { display: none; }
   @media print { .diapo { display: flex !important; position: relative; page-break-after: always; } #controles, #barra, #ir-app { display: none; } }
 </style>
 </head>
@@ -401,16 +412,20 @@
   </section>
 
   <!-- 20. Cierre -->
-  <section class="diapo portada cierre">
+  <section class="diapo portada cierre invitacion">
     <div class="marca">IES Ana Luisa Benítez</div>
     <div class="dos">
       <div class="texto">
-        <h1>¿Echamos una partida?</h1>
-        <p class="sub">Pruébala ahora: abre la aplicación en la pantalla del aula o en tu móvil.</p>
-        <p class="url" style="margin-top:20px">sgalsant.github.io/ajedrez</p>
-        <a class="boton-app" href="index.html">▶ Abrir la aplicación</a>
+        <span class="pre">♞ Ajedrez en el aula</span>
+        <h1>¡Tu turno!</h1>
+        <ol class="pasos-invitacion">
+          <li><span>1</span><div>Abre <b>sgalsant.github.io/ajedrez</b> en la pantalla del aula o escanea el código con el móvil.</div></li>
+          <li><span>2</span><div>Toca la pantalla para empezar.</div></li>
+          <li><span>3</span><div>Reta a tu rival, elige el tiempo… <b>¡y a jugar!</b></div></li>
+        </ol>
+        <a class="boton-app latido" href="index.html">▶ Entrar en la aplicación</a>
       </div>
-      <div style="display:flex;justify-content:center"><div class="qr" style="width:440px"><img src="img/presentacion/qr.svg" alt="Código QR de la aplicación"></div></div>
+      <div class="qr-invitacion"><div class="qr"><img src="img/presentacion/qr.svg" alt="Código QR de la aplicación"></div><p class="url">sgalsant.github.io/ajedrez</p></div>
     </div>
   </section>
 
@@ -433,6 +448,7 @@
     diapos.forEach((d, k) => d.classList.toggle("activa", k === n));
     document.querySelector("#barra div").style.width = ((n + 1) / diapos.length * 100) + "%";
     history.replaceState(null, "", "#" + (n + 1));
+    document.getElementById("ir-app").hidden = n > 2;   // el botón flotante, solo en las tres primeras diapositivas
   }
   function escalar() {
     const s = Math.min(innerWidth / 1920, innerHeight / 1080);
