@@ -4,6 +4,7 @@
   const { el } = UI;
   let P = null;
   // El tablero animado reproduce, en bucle y en orden aleatorio, las partidas históricas (js/historicas.js)
+  const MAX_MOVIMIENTOS = 20;
 
   App.pantallas.presentacion = {
     montar(raiz) {
@@ -32,6 +33,25 @@
         el("div", { class: "pres-llamada" }, el("span", {}, "👆"), " Toca la pantalla para empezar"));
       raiz.append(cont);
       P = { tablero: new Tablero(zona, { config }), vivo: true, tiempo: UI.temporizadores(), nombre: cont.querySelector(".pres-nombre"), ultima: -1 };
+      // En pantallas en vertical el tablero va debajo de los textos: se ajusta al hueco que queda hasta el botón
+      // «Toca la pantalla para empezar», para que se vea entero aunque haya más o menos texto.
+      const llamada = cont.querySelector(".pres-llamada");
+      // Si no cabe con un tamaño razonable, se ocultan textos secundarios por orden (el dato, la frase, la lista).
+      const secundarios = [".pres-dato", ".pres-sub", ".pres-puntos"].map(q => cont.querySelector(q)).filter(Boolean);
+      P.ajustar = () => {
+        if (!P) return;
+        zona.style.width = "";
+        secundarios.forEach(e => (e.style.display = ""));
+        if (getComputedStyle(cont.querySelector(".pres-contenido")).gridTemplateColumns.split(" ").length > 1) return;   // en horizontal, como siempre
+        // medidas sin la animación de entrada del tablero (la columna no se transforma; offsetWidth no incluye transformaciones)
+        const natural = Math.min(zona.offsetWidth, window.innerWidth * 0.86);
+        const hueco = () => llamada.getBoundingClientRect().top - zona.parentNode.getBoundingClientRect().top - 18;
+        const minimo = Math.min(natural, window.innerWidth * 0.55);
+        for (const e of secundarios) { if (hueco() >= minimo) break; e.style.display = "none"; }
+        zona.style.width = Math.round(Math.max(140, Math.min(hueco(), natural))) + "px";
+      };
+      window.addEventListener("resize", P.ajustar);
+      requestAnimationFrame(P.ajustar);
       const salir = ev => { ev.preventDefault(); App.ir("inicio"); };
       setTimeout(() => {
         if (!P) return;
@@ -46,6 +66,7 @@
     desmontar() {
       if (!P) return;
       P.vivo = false;
+      window.removeEventListener("resize", P.ajustar);
       P.tiempo.terminar();
       P.tablero.destruir();
       P = null;
@@ -76,12 +97,16 @@
       const h = elegir();
       P.nombre.classList.remove("visible");
       const juego = new Reglas.Chess();
+      // Se reproducen, como mucho, los 20 últimos movimientos (contando blancas y negras): se empieza en la posición anterior
+      const todas = h.jugadas.split(" ");
+      const desde = Math.max(0, todas.length - MAX_MOVIMIENTOS);
+      todas.slice(0, desde).forEach(san => juego.move(san));
       P.tablero.limpiarEfectos();
       await P.tablero.ponerPosicion(juego.fen(), { animar: false, sonido: false });
       P.tablero.marcarUltima(null, null);
       P.tablero.marcarJaque(null);
       await esperar(1200);
-      for (const san of h.jugadas.split(" ")) {
+      for (const san of todas.slice(desde)) {
         if (!P || !P.vivo) return;
         const m = juego.move(san);
         P.tablero.marcarUltima(m.from, m.to);

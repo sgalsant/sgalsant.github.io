@@ -513,3 +513,6 @@ body.gran .enlace { font-size: calc(20 * var(--u)); }
   .pres-nombre span { font-size: min(3.2vw, 1.8vh); margin-top: 2px; }
   .pres-tablero .t-banner span { font-size: min(6vw, 3.4vh); }
 }
+@media (orientation: portrait), (max-width: 900px) {
+  .pres-tablero { width: min(80vw, 46vh); }   /* tamaño máximo: el programa lo reduce al hueco disponible */
+}
