@@ -156,7 +156,7 @@ Todas las contraseñas (docente y partidas en pausa) se escriben con un teclado 
 
 ## Caducidad de las partidas en pausa
 
-Una partida guardada sin terminar que no se continúa en 10 días se da por terminada automáticamente: queda como «sin terminar» (motivo «no se continuó en el plazo») y no puntúa. El plazo es el mismo para todas las partidas, cuenta desde la última vez que se jugó y se cambia en Profesorado → Ajustes → «Caducidad de las partidas en pausa» (Nunca, 3, 7, 10, 15 o 30 días). La comprobación se hace al abrir la aplicación y cada hora; «Continuar partida» indica la fecha en que caduca cada una.
+Una partida guardada sin terminar que no se continúa en 10 días se da por terminada automáticamente: queda como «sin terminar» (motivo «no se continuó en el plazo») y no puntúa. El plazo es el mismo para todas las partidas, cuenta desde la última vez que se jugó y se cambia en Profesorado → Ajustes → «Caducidad de las partidas en pausa» (Nunca, 3, 7, 10, 15 o 30 días). No se comprueba periódicamente: se hace al mostrar una lista de partidas (inicio, «Continuar partida», «Partidas guardadas», modo docente), al abrir una para continuarla y al descargar datos. «Continuar partida» indica la fecha en que caduca cada una.
 
 ## Lenguaje inclusivo
 

@@ -301,6 +301,7 @@
 
   /* Paquete ZIP con todo: copia para importar, PGN, hojas de cálculo (CSV) del ranking, partidas, jugadores y torneos. */
   function paqueteCompleto() {
+    App.caducarPartidas();   // los datos descargados ya reflejan las partidas caducadas
     const aj = Store.ajustes();
     const pantalla = aj.nombrePantalla || "";
     const partidas = Store.todos("partidas").sort((a, b) => (a.inicio || "").localeCompare(b.inicio || ""));
@@ -364,8 +365,9 @@
             const { blob, nombre: archivo } = paqueteCompleto();
             UI.descargarBlob(archivo, blob);
           } }, "⬇ Descargar todo (ZIP)"),
-          el("button", { class: "btn", onclick: () => UI.descargar(`ajedrez_copia_${nombreSeguro(aj.nombrePantalla) || "pantalla"}_${hoy()}.json`, JSON.stringify(Object.assign(Store.exportar(), { pantalla: aj.nombrePantalla || "" }))) }, "⬇ Solo la copia (JSON)"),
+          el("button", { class: "btn", onclick: () => App.caducarPartidas() && UI.descargar(`ajedrez_copia_${nombreSeguro(aj.nombrePantalla) || "pantalla"}_${hoy()}.json`, JSON.stringify(Object.assign(Store.exportar(), { pantalla: aj.nombrePantalla || "" }))) }, "⬇ Solo la copia (JSON)"),
           el("button", { class: "btn", onclick: () => {
+            App.caducarPartidas();
             const pgn = Store.todos("partidas").filter(p => p.estado === "terminada").sort((a, b) => (a.inicio || "").localeCompare(b.inicio || "")).map(Reglas.pgnDePartida).join("\n");
             UI.descargar(`partidas_${hoy()}.pgn`, pgn, "application/x-chess-pgn");
           } }, "⬇ Solo las partidas (PGN)"))),

@@ -217,6 +217,10 @@
       if (params.reanudar) reg = Store.obtener("partidas", params.reanudar);
       else reg = crearRegistro(params.nueva);
       if (!reg) { App.ir("inicio"); return; }
+      if (params.reanudar && reg.estado !== "en_curso") {
+        UI.aviso(reg.causa === "caducada" ? `Esta partida ya no se puede continuar: no se jugó en ${Store.ajustes().caducidadDias} días.` : "Esta partida ya ha terminado.", 4000);
+        App.ir("continuar"); return;
+      }
       const juego = new Reglas.Chess(reg.fenInicial || Reglas.DEFAULT_POSITION);
       reg.jugadas.forEach(j => juego.move({ from: j.de, to: j.a, promotion: j.promocion || undefined }));
 

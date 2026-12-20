@@ -64,8 +64,6 @@
         if (actual && actual.nombre === "inicio") App.ir("inicio");
       });
       // Al abrir, la presentación (salvo en cada mitad de los dos tableros o si se ha desactivado)
-      await this.caducarPartidas();
-      setInterval(() => this.caducarPartidas(), 3600e3);   // también si la pantalla se queda encendida días
       this.ir(!MESA && Store.ajustes().presentacion !== false ? "presentacion" : "inicio");
     },
 
@@ -74,8 +72,11 @@
       const dias = Store.ajustes().caducidadDias;
       return dias ? new Date(new Date(p.modificado || p.inicio).getTime() + dias * 864e5) : null;
     },
-    async caducarPartidas() {
-      const ahora = new Date();
+    /* No se comprueba periódicamente: solo cuando hace falta, es decir, al mostrar una lista de partidas
+       (inicio, «Continuar partida», «Partidas guardadas», modo docente), al abrir una para continuarla y al descargar datos.
+       Marca las caducadas en el momento (la lista que se pinta justo después ya sale bien) y las guarda. */
+    caducarPartidas() {
+      const ahora = new Date(), guardados = [];
       for (const p of Store.todos("partidas")) {
         if (p.estado !== "en_curso") continue;
         if (actual && actual.nombre === "partida" && App.partidaAbierta === p.id) continue;   // la que se está jugando ahora
@@ -83,9 +84,10 @@
         if (fin && fin <= ahora) {
           // el final es la última vez que se jugó (si no, la duración contaría los días en pausa)
           p.estado = "abandonada"; p.causa = "caducada"; p.fin = p.modificado || p.inicio; p.caducadaEl = ahora.toISOString();
-          await Store.guardar("partidas", p);
+          guardados.push(Store.guardar("partidas", p));
         }
       }
+      return Promise.all(guardados);
     },
 
     /* ---------- Instalación como aplicación ---------- */
@@ -141,6 +143,7 @@
       const raiz = document.getElementById("app");
       raiz.innerHTML = "";
       const def = pantallas[nombre];
+      if (["inicio", "continuar", "guardadas", "profesor"].includes(nombre) || (nombre === "partida" && params.reanudar)) App.caducarPartidas();
       actual = { nombre, def };
       def.montar(raiz, params);
       window.scrollTo(0, 0);
