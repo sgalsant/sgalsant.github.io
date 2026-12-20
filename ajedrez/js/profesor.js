@@ -9,7 +9,7 @@
       const aj = Store.ajustes();
       if (!aj.pinCambiado) cuerpo.append(el("div", { class: "seccion aviso-fabrica" },
         el("b", {}, "⚠ La contraseña es la de fábrica (02468). "), "Cámbiala en «Ajustes» para que los alumnos no puedan entrar aquí."));
-      const tabs = el("div", { class: "chips", style: "margin-bottom:16px" });
+      const tabs = el("div", { class: "chips pestanas-profesor", style: "margin-bottom:16px" });
       const cont = el("div");
       cuerpo.append(tabs, cont);
       const SECCIONES = [["jugadores", "👥 Jugadores"], ["partidas", "♟ Partidas"], ["explicaciones", "✎ Explicaciones"], ["ranking", "🏆 Ranking"], ["ajustes", "⚙ Ajustes"], ["valoraciones", "⭐ Valoraciones"], ["problemas", "🧩 Problemas"], ["copias", "💾 Copias de seguridad"], ["torneos", "🏁 Torneos"]];
@@ -23,6 +23,26 @@
     }
   };
 
+  /* ---------- Tablas con un menú de acciones por fila ----------
+     Cada fila muestra sus datos y un único botón «⋯» (o se toca la fila) que abre un menú con las acciones.
+     En pantallas estrechas cada fila se presenta como una tarjeta, con el nombre de cada dato delante. */
+  function menuAcciones(titulo, acciones) {
+    const lista = el("div", { class: "menu-acciones" });
+    acciones.filter(Boolean).forEach(a => lista.append(el("button", { class: "btn " + (a.clase || ""), onclick: () => { UI.modal.cerrarActual(); a.accion(); } }, a.texto)));
+    return UI.modal({ titulo, contenido: lista, botones: [{ texto: "Cerrar", valor: null }] });
+  }
+  function tablaConAcciones(cabeceras, filas) {
+    const t = el("table", { class: "tabla tabla-acciones" }, el("tr", {}, ...cabeceras.map(h => el("th", { class: h.n ? "n" : null }, h.t || h)), el("th", {}, "")));
+    filas.forEach(({ celdas, titulo, acciones, clase }) => {
+      const abrir = () => menuAcciones(titulo, acciones);
+      const tr = el("tr", { class: "clic " + (clase || ""), onclick: ev => { if (!ev.target.closest("button")) abrir(); } },
+        ...celdas.map((c, i) => el("td", { class: cabeceras[i].n ? "n" : null, "data-etiqueta": cabeceras[i].t || cabeceras[i] }, c)),
+        el("td", { class: "acciones" }, el("button", { class: "btn peq", title: "Acciones", "aria-label": "Acciones de " + titulo, onclick: abrir }, "⋯")));
+      t.append(tr);
+    });
+    return t;
+  }
+
   /* ---------- Jugadores ---------- */
   function jugadores(cont, repintar) {
     const js = Store.todos("jugadores").sort((a, b) => (a.activo === false) - (b.activo === false) || a.nombre.localeCompare(b.nombre, "es"));
@@ -31,17 +51,21 @@
       el("button", { class: "btn prim", onclick: async () => { await Comp.elegirJugador({ titulo: "Nuevo jugador" }); repintar(); } }, "+ Nuevo jugador"),
       el("span", { class: "nota" }, "Desactivar oculta al jugador de las listas, pero conserva sus partidas y puntos. «Fusionar» junta dos fichas de la misma persona.")));
     if (!js.length) { cont.append(el("div", { class: "vacio" }, "No hay jugadores.")); return; }
-    const t = el("table", { class: "tabla" }, el("tr", {}, ...["Nombre", "Grupo", "Partidas", ""].map(h => el("th", {}, h))));
-    js.forEach(j => t.append(el("tr", { style: j.activo === false ? "opacity:.5" : "" },
-      el("td", {}, el("b", {}, j.nombre)), el("td", {}, j.grupo || "—"), el("td", { class: "n" }, partidasDe(j.id)),
-      el("td", {}, el("div", { class: "fila" },
-        el("button", { class: "btn peq", onclick: () => editarJugador(j).then(repintar) }, "Editar"),
-        el("button", { class: "btn peq", onclick: () => fusionar(j).then(repintar) }, "Fusionar con…"),
-        el("button", { class: "btn peq", onclick: async () => { j.activo = j.activo === false; await Store.guardar("jugadores", j); repintar(); } }, j.activo === false ? "Activar" : "Desactivar"),
-        partidasDe(j.id) === 0 ? el("button", { class: "btn peq borde-peligro", onclick: async () => {
-          if (await UI.confirmar("Borrar jugador", `¿Borrar a ${esc(j.nombre)}? No tiene partidas.`)) { await Store.borrar("jugadores", j.id); repintar(); }
-        } }, "Borrar") : null)))));
-    cont.append(t);
+    cont.append(tablaConAcciones(["Nombre", "Grupo", { t: "Partidas", n: true }], js.map(j => {
+      const n = partidasDe(j.id);
+      return {
+        titulo: j.nombre + (j.grupo ? ` · ${j.grupo}` : ""), clase: j.activo === false ? "inactivo" : "",
+        celdas: [el("b", {}, j.nombre, j.activo === false ? el("span", { class: "etiqueta" }, "desactivado") : null), j.grupo || "—", n],
+        acciones: [
+          { texto: "✎ Editar nombre y grupo", accion: () => editarJugador(j).then(repintar) },
+          { texto: "⇄ Fusionar con otro jugador…", accion: () => fusionar(j).then(repintar) },
+          { texto: j.activo === false ? "👁 Activar" : "🚫 Desactivar (se oculta de las listas)", accion: async () => { j.activo = j.activo === false; await Store.guardar("jugadores", j); repintar(); } },
+          n === 0 ? { texto: "🗑 Borrar", clase: "borde-peligro", accion: async () => {
+            if (await UI.confirmar("Borrar jugador", `¿Borrar a ${esc(j.nombre)}? No tiene partidas.`)) { await Store.borrar("jugadores", j.id); repintar(); }
+          } } : null]
+      };
+    })));
+
   }
 
   async function editarJugador(j) {
@@ -80,42 +104,44 @@
     const ps = Store.todos("partidas").sort((a, b) => (b.inicio || "").localeCompare(a.inicio || ""));
     cont.append(el("p", { class: "nota" }, "«No puntúa» saca una partida del ranking sin borrarla (por ejemplo, si se jugó de broma)."));
     if (!ps.length) { cont.append(el("div", { class: "vacio" }, "No hay partidas.")); return; }
-    const t = el("table", { class: "tabla" }, el("tr", {}, ...["Inicio", "Fin", "Partida", "Resultado", "Ranking", ""].map(h => el("th", {}, h))));
-    ps.forEach(p => {
+    cont.append(tablaConAcciones(["Inicio", "Fin", "Partida", "Resultado", "Ranking"], ps.map(p => {
       const cuenta = !!Reglas.puntosPartida(p);
-      t.append(el("tr", {},
-        el("td", {}, UI.fecha(p.inicio)), el("td", {}, UI.finCorto(p.inicio, p.fin)),
-        el("td", {}, el("b", {}, `${p.blancas.nombre} – ${p.negras.nombre}`), p.torneoNombre ? el("span", { class: "etiqueta ok" }, p.torneoNombre) : null,
-          p.oficial === false ? el("span", { class: "etiqueta" }, "libre") : null, p.clavePausa ? el("span", { class: "etiqueta aviso" }, "🔒 contraseña") : null),
-        el("td", {}, Reglas.textoResultado(p)),
-        el("td", {}, p.estado !== "terminada" || p.importada || p.oficial === false ? "—" : cuenta ? el("span", { class: "etiqueta ok" }, "puntúa") : el("span", { class: "etiqueta aviso" }, p.anulada ? "anulada" : "no puntúa")),
-        el("td", {}, el("div", { class: "fila" },
-          el("button", { class: "btn peq", onclick: () => App.ir("visor", { id: p.id, volver: "profesor" }) }, "Ver"),
-          p.clavePausa ? el("button", { class: "btn peq", onclick: async () => {
+      return {
+        titulo: `${p.blancas.nombre} – ${p.negras.nombre}`,
+        celdas: [UI.fecha(p.inicio), UI.finCorto(p.inicio, p.fin),
+          [el("b", {}, `${p.blancas.nombre} – ${p.negras.nombre}`), p.torneoNombre ? el("span", { class: "etiqueta ok" }, p.torneoNombre) : null,
+            p.oficial === false ? el("span", { class: "etiqueta" }, "libre") : null, p.clavePausa ? el("span", { class: "etiqueta aviso" }, "🔒 contraseña") : null],
+          Reglas.textoResultado(p),
+          p.estado !== "terminada" || p.importada || p.oficial === false ? "—" : cuenta ? el("span", { class: "etiqueta ok" }, "puntúa") : el("span", { class: "etiqueta aviso" }, p.anulada ? "anulada" : "no puntúa")],
+        acciones: [
+          { texto: "👁 Ver la partida", accion: () => App.ir("visor", { id: p.id, volver: "profesor" }) },
+          p.clavePausa ? { texto: "🔓 Quitar la contraseña", accion: async () => {
             if (!(await UI.confirmar("Quitar contraseña", "La partida se podrá continuar sin contraseña. ¿Quitarla?"))) return;
             p.clavePausa = null; await Store.guardar("partidas", p); UI.aviso("Contraseña quitada"); repintar();
-          } }, "🔓 Quitar contraseña") : null,
-          p.estado === "terminada" && p.puntua && !p.importada ? el("button", { class: "btn peq", onclick: async () => { p.anulada = !p.anulada; await Store.guardar("partidas", p); repintar(); } }, p.anulada ? "Volver a puntuar" : "No puntúa") : null,
-          el("button", { class: "btn peq borde-peligro", onclick: async () => {
+          } } : null,
+          p.estado === "terminada" && p.puntua && !p.importada ? { texto: p.anulada ? "✔ Volver a puntuar" : "✖ No puntúa (sacarla del ranking)", accion: async () => { p.anulada = !p.anulada; await Store.guardar("partidas", p); repintar(); } } : null,
+          { texto: "🗑 Borrar", clase: "borde-peligro", accion: async () => {
             if (await UI.confirmar("Borrar partida", `¿Borrar la partida ${esc(p.blancas.nombre)} – ${esc(p.negras.nombre)}? Sus puntos desaparecerán del ranking.`, "Borrar", "Cancelar")) { await Store.borrar("partidas", p.id); repintar(); }
-          } }, "Borrar")))));
-    });
-    cont.append(t);
+          } }]
+      };
+    })));
+
   }
 
   /* ---------- Explicaciones ---------- */
   function explicaciones(cont, repintar) {
     const xs = Store.todos("explicaciones").sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
     if (!xs.length) { cont.append(el("div", { class: "vacio" }, "No hay explicaciones.")); return; }
-    const t = el("table", { class: "tabla" }, el("tr", {}, ...["Título", "Autor", "Fecha", ""].map(h => el("th", {}, h))));
-    xs.forEach(x => t.append(el("tr", {},
-      el("td", {}, el("b", {}, x.titulo)), el("td", {}, x.autor || "—"), el("td", {}, UI.fecha(x.fecha)),
-      el("td", {}, el("div", { class: "fila" },
-        el("button", { class: "btn peq", onclick: () => App.ir("visor", { id: x.id, tipo: "explicacion", volver: "profesor" }) }, "Ver"),
-        el("button", { class: "btn peq borde-peligro", onclick: async () => {
+    cont.append(tablaConAcciones(["Título", "Autor", "Fecha"], xs.map(x => ({
+      titulo: x.titulo,
+      celdas: [el("b", {}, x.titulo), x.autor || "—", UI.fecha(x.fecha)],
+      acciones: [
+        { texto: "👁 Ver la explicación", accion: () => App.ir("visor", { id: x.id, tipo: "explicacion", volver: "profesor" }) },
+        { texto: "🗑 Borrar", clase: "borde-peligro", accion: async () => {
           if (await UI.confirmar("Borrar explicación", `¿Borrar «${esc(x.titulo)}»?`, "Borrar", "Cancelar")) { await Store.borrar("explicaciones", x.id); repintar(); }
-        } }, "Borrar"))))));
-    cont.append(t);
+        } }]
+    }))));
+
   }
 
   /* ---------- Valoraciones de la experiencia ---------- */

@@ -318,6 +318,7 @@
       S.tablero.setRotacion(0, false);
       [S.tarjetas.w.raiz, S.tarjetas.b.raiz].forEach(r => (r.style.transform = ""));
       if (S.conLed) ordenarLed("w");
+      J.classList.add("lado");
       J.append(S.zona, el("div", { class: "lateral" }, S.conLed ? S.led.raiz : null, S.tarjetas.b.raiz, S.listaEl, S.tarjetas.w.raiz));
       pintarRelojes();
       return;
@@ -398,12 +399,14 @@
     const reloj = el("div", { class: "reloj" });
     const capturas = el("div", { class: "capturas" });
     const bDeshacer = el("button", { class: "btn peq", onclick: () => pedirDeshacer(color) }, "↶ Deshacer");
-    const bTablas = el("button", { class: "btn peq", onclick: () => ofrecerTablas(color) }, "½ Ofrecer tablas");
+    const bTablas = el("button", { class: "btn peq", onclick: () => ofrecerTablas(color) }, el("span", {}, "½ ", el("span", { class: "largo" }, "Ofrecer "), "tablas"));
     const bRendir = el("button", { class: "btn peq borde-peligro", onclick: () => rendirse(color) }, "🏳 Rendirse");
     const imgRey = el("img", { alt: "", src: rutaPieza(S.reg.config.piezas, color + "K") });
     const pulsa = el("div", { class: "pulsa" }, "👆 Toca aquí para pulsar tu reloj");
+    // En el móvil (lado a lado) la tarjeta de quien espera se reduce a una línea; «⋯» muestra sus botones
+    const bMas = el("button", { class: "btn peq mas", title: "Deshacer, tablas o rendirse", onclick: () => r.classList.toggle("abierta") }, "⋯");
     const r = el("div", { class: "jugador" },
-      el("div", { class: "nombre" }, imgRey, el("span", {}, info.nombre + (info.grupo ? ` · ${info.grupo}` : ""))),
+      el("div", { class: "nombre" }, imgRey, el("span", {}, info.nombre + (info.grupo ? ` · ${info.grupo}` : "")), bMas),
       reloj, pulsa, capturas, el("div", { class: "botones" }, bDeshacer, bTablas, bRendir));
     // Con los pulsadores en cada extremo, la tarjeta entera es el pulsador del reloj
     r.addEventListener("click", ev => { if (!ev.target.closest("button") && !S.conLed) pulsarReloj(color); });
@@ -537,8 +540,13 @@
   }
 
   function actualizar() {
+    // «En foco»: quien tiene que actuar (pulsar su reloj tras mover, o mover). En el móvil va primero y en grande.
+    const foco = S.terminada ? null : S.pendiente || S.juego.turn();
     for (const c of ["w", "b"]) {
       const t = S.tarjetas[c];
+      t.raiz.classList.toggle("en-foco", foco === c);
+      t.raiz.classList.toggle("en-espera", !!foco && foco !== c);
+      if (foco === c) t.raiz.classList.remove("abierta");
       t.raiz.classList.toggle("turno", S.lado === c && !S.terminada);
       t.raiz.classList.toggle("debe-pulsar", S.pendiente === c && !S.terminada);
       t.raiz.classList.toggle("pulsable", !!S.reg.pulsar && conReloj() && !S.conLed && !S.terminada);
@@ -546,7 +554,7 @@
       const lim = S.reg.limiteDeshacer;
       const quedan = lim === null ? "∞" : Math.max(0, lim - usados);
       const hizoJugada = S.reg.jugadas.some((j, i) => colorDeJugada(i) === c);
-      t.bDeshacer.textContent = `↶ Deshacer (${quedan})`;
+      t.bDeshacer.replaceChildren(el("span", {}, "↶ ", el("span", { class: "largo" }, "Deshacer "), `(${quedan})`));
       t.bDeshacer.disabled = S.terminada || lim === 0 || (lim !== null && usados >= lim) || !hizoJugada || (S.pendiente && S.pendiente !== c);
       t.bTablas.disabled = S.terminada || S.reg.jugadas.length < 2;
       t.bRendir.disabled = S.terminada;

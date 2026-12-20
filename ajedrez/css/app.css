@@ -568,3 +568,65 @@ body.sesion-profesor #marca { background: linear-gradient(135deg, #1d4f8c, #8a5a
   .niveles .tarjeta b { font-size: 21px; }
 }
 .pie .boton-instalar { margin-top: 10px; text-decoration: none; background: var(--acento, #1d4f8c); color: #fff; border-radius: 999px; padding: 10px 22px; font-size: 16px; font-weight: 700; box-shadow: 0 4px 12px rgba(0, 0, 0, .18); }
+
+/* ---------- Lado a lado en el móvil: primero, en grande, quien tiene que mover; el rival en una línea ---------- */
+.jugador .nombre .mas { display: none; }
+@media (orientation: portrait), (max-width: 900px) {
+  .juego.lado .lateral { gap: 8px; }
+  .juego.lado .lateral > .jugador.en-foco { order: 1; }
+  .juego.lado .lateral > .jugador.en-espera { order: 2; }
+  .juego.lado .lateral > .jugadas { order: 3; max-height: 22vh; }
+  .juego.lado .lateral > .reloj-led { order: 0; }
+  .juego.lado .jugador.en-espera { grid-template-columns: 1fr auto; padding: 6px 12px; border-width: 2px; gap: 4px 10px; opacity: .92; }
+  .juego.lado .jugador.en-espera .nombre { font-size: 18px; }
+  .juego.lado .jugador.en-espera .nombre img { width: 26px; height: 26px; }
+  .juego.lado .jugador.en-espera .reloj { font-size: 26px; min-width: 110px; padding: 2px 10px; }
+  .juego.lado .jugador.en-espera .pulsa,
+  .juego.lado .jugador.en-espera .capturas,
+  .juego.lado .jugador.en-espera:not(.abierta) .botones { display: none; }
+  .juego.lado .jugador.en-espera .nombre .mas { display: inline-flex; margin-left: auto; min-height: 34px; padding: 0 12px; font-size: 18px; }
+}
+@media (orientation: portrait), (max-width: 900px) {
+  .juego.lado .jugador { padding: 8px 12px; gap: 6px 10px; }
+  .juego.lado .jugador .capturas { min-height: 0; }
+  .juego.lado .jugador .capturas:empty { display: none; }
+  .juego.lado .jugador .botones { flex-wrap: nowrap; gap: 6px; }
+  .juego.lado .jugador .botones .btn { flex: 1 1 0; min-width: 0; padding: 6px 4px; font-size: 14px; min-height: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .juego.lado .jugador .pulsa { grid-column: 1 / -1; font-size: 15px; }
+  .juego.lado .jugador.en-foco .reloj { font-size: 38px; min-width: 140px; padding: 2px 14px; }
+}
+@media (max-width: 420px) {
+  .juego.lado .jugador .botones .largo { display: none; }
+  .juego.lado .jugador.en-espera .nombre .mas { padding: 0 8px; }
+}
+
+/* ---------- Móvil en horizontal (poca altura): tablero a la izquierda con toda la altura, paneles a la derecha ---------- */
+@media (orientation: landscape) and (max-height: 560px) {
+  .juego.lado, .juego.visor { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; overflow: hidden; padding: 8px 10px; gap: 10px; }
+  .juego.lado .zona-tablero, .juego.visor .zona-tablero { width: min(calc(100dvh - var(--barra) - 16px), 62vw); max-width: none; justify-self: start; align-self: start; }
+  .juego.lado .lateral, .juego.visor .lateral { overflow: auto; max-height: calc(100dvh - var(--barra) - 16px); }
+  .juego.lado .lateral > .jugadas { max-height: none; }
+}
+
+/* ---------- Tablas del profesor con menú de acciones ---------- */
+.tabla-acciones td.acciones { width: 1%; text-align: right; white-space: nowrap; }
+.tabla-acciones td.acciones .btn { min-width: 52px; font-size: 22px; line-height: 1; padding: 6px 12px; }
+.tabla-acciones tr.inactivo { opacity: .55; }
+.menu-acciones { display: flex; flex-direction: column; gap: 10px; min-width: min(420px, 80vw); }
+.menu-acciones .btn { justify-content: flex-start; text-align: left; font-size: 18px; min-height: 52px; }
+@media (max-width: 700px) {
+  .tabla-acciones, .tabla-acciones tbody { display: block; background: none; }
+  .tabla-acciones tr:first-child { display: none; }
+  .tabla-acciones tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; background: var(--panel); border: 1px solid var(--linea); border-radius: var(--radio); padding: 10px 12px; margin-bottom: 10px; }
+  .tabla-acciones td { display: block; border: none; padding: 2px 0; font-size: 16px; grid-column: 1; text-align: left; }
+  .tabla-acciones td.n { text-align: left; }
+  .tabla-acciones td::before { content: attr(data-etiqueta) ": "; color: var(--suave); font-size: 13px; text-transform: uppercase; letter-spacing: .03em; }
+  .tabla-acciones td:first-child::before { content: none; }
+  .tabla-acciones td:first-child { font-size: 18px; }
+  .tabla-acciones td.acciones { grid-column: 2; grid-row: 1 / span 6; align-self: center; width: auto; }
+}
+.tabla-acciones td.acciones::before { content: none !important; }
+@media (max-width: 700px) {
+  .pestanas-profesor { gap: 6px; }
+  .pestanas-profesor .chip { font-size: 14px; padding: 6px 10px; min-height: 36px; }
+}

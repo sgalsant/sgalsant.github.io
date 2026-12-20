@@ -488,3 +488,6 @@ body.gran .pie > div { display: none; }   /* en gran pantalla el botón de insta
   background: linear-gradient(135deg, rgba(42, 120, 230, .55), rgba(29, 79, 140, .55)); border-color: rgba(120, 180, 255, .5); }
 .panel-inicio .instalar-panel b { font-size: calc(32 * var(--u)); }
 .panel-inicio .instalar-panel span { font-size: calc(22 * var(--u)); opacity: .9; }
+body.gran .menu-acciones { gap: calc(14 * var(--u)); min-width: calc(620 * var(--u)); }
+body.gran .menu-acciones .btn { font-size: calc(28 * var(--u)); min-height: calc(80 * var(--u)); }
+body.gran .tabla-acciones td.acciones .btn { font-size: calc(32 * var(--u)); min-width: calc(80 * var(--u)); }
