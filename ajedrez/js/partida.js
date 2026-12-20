@@ -225,10 +225,11 @@
       reg.jugadas.forEach(j => juego.move({ from: j.de, to: j.a, promotion: j.promocion || undefined }));
 
       App.partidaAbierta = reg.id;   // no caduca mientras se juega
-      S = { reg, juego, corriendo: false, pausada: !!params.reanudar, ultimoTick: 0, intervalo: null, terminada: false, ocupado: false,
+      S = { reg, juego, corriendo: false, pausada: !!params.reanudar && !params.seguir, ultimoTick: 0, intervalo: null, terminada: false, ocupado: false,
         pendiente: reg.pendiente || null };
       S.lado = S.pendiente || juego.turn();   // color cuyo reloj corre
       if (!params.reanudar) await Store.guardar("partidas", reg);
+      App.partidaAbierta = reg.id;   // (una partida nueva recibe su identificador al guardarse)
 
       const comentarios = Store.ajustes().comentarios;
       const acciones = [
@@ -271,6 +272,8 @@
       S.tablero.marcarJaque(Reglas.reyEnJaque(juego));
       S.intervalo = setInterval(tick, 100);
       if (S.pausada) mostrarPausa("Partida reanudada", "▶ Continuar");
+      // Viene de la pantalla de dos tableros: la partida sigue tal cual, ahora a pantalla completa (sin pausa ni contraseña)
+      if (params.seguir) { reg.mesa = null; guardar(); arrancarReloj(); UI.aviso("La partida continúa en un solo tablero"); }
       actualizar();
     },
     async antesDeSalir() {
@@ -309,6 +312,8 @@
       if (!tieneClave && v) UI.aviso("Partida guardada con contraseña");
       return true;
     },
+    // Para pasar de dos tableros a uno: descuenta el tiempo que ha corrido y guarda la partida tal como está
+    async guardarAhora() { if (!S || S.terminada) return; pararReloj(); await guardar(); },
     desmontar() {
       if (S) { clearInterval(S.intervalo); window.removeEventListener("resize", S.alRedimensionar); S.tablero.destruir(); }
       S = null;

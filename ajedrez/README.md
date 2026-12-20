@@ -169,3 +169,7 @@ Los textos usan formas neutras («participante», «profesorado», «docente», 
 ## Diseño «60 aniversario IES ALB»
 
 Juego de piezas (`piezas/alb60/`, «Siluetas de futuro»: cada pieza tiene la forma de una enseñanza del centro) y tablero del mismo nombre (casillas #EAE8F5 / #A29BC7, marco #2E268F), elegibles en «Aspecto». El logo del aniversario (`img/alb60/marca-agua-alb60.png`) solo aparece, destacado, cuando va a empezar una partida con ese tablero, y se desvanece al seleccionar la primera pieza; en el resto de pantallas no se muestra.
+
+## Volver de dos tableros a uno
+
+Con una partida en marcha en cada tablero no se permite volver a un solo tablero (se avisa). Con una sola partida en marcha, se pasa a un tablero y esa partida sigue tal como estaba, con su reloj, sin pausa ni contraseña. Sin partidas en marcha, solo se pide confirmar.

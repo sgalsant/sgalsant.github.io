@@ -57,8 +57,28 @@
       pet.onerror = () => ok();
     });
   }
+  // Partidas en marcha (abiertas y sin terminar) en cada mitad
+  function enMarcha() {
+    return [...document.querySelectorAll("iframe")].map((f, i) => {
+      try {
+        const w = f.contentWindow, id = w.App && w.App.partidaAbierta;
+        const p = id && w.Store.obtener("partidas", id);
+        return p && p.estado === "en_curso" ? { w, id, lado: i === 0 ? "izquierda" : "derecha" } : null;
+      } catch (e) { return null; }
+    }).filter(Boolean);
+  }
+  /* Volver a un tablero: con dos partidas en marcha no se permite; con una, esa partida sigue en el tablero único. */
   async function volverAUno() {
-    if (!confirm("¿Volver a un solo tablero? Si hay partidas en juego, quedan en pausa y se pueden retomar desde «Continuar partida».")) return;
+    const m = enMarcha();
+    if (m.length === 2) {
+      alert("Hay una partida en marcha en cada tablero: no se puede volver a un solo tablero. Cuando una de las dos termine (o se salga de ella con «← Volver»), la otra podrá seguir en un solo tablero.");
+      return;
+    }
+    if (m.length === 1) {
+      if (!confirm(`Se pasará a un solo tablero con la partida en marcha del tablero de la ${m[0].lado}, que sigue tal como está. ¿Continuar?`)) return;
+      try { await m[0].w.App.pantallas.partida.guardarAhora(); } catch (e) {}
+      sessionStorage.setItem("ajedrez-seguir", m[0].id);
+    } else if (!confirm("¿Volver a un solo tablero?")) return;
     await guardarModoUno();
     location.href = "index.html";
   }

@@ -64,6 +64,9 @@
         if (actual && actual.nombre === "inicio") App.ir("inicio");
       });
       // Al abrir, la presentación (salvo en cada mitad de los dos tableros o si se ha desactivado)
+      // Al volver de dos tableros a uno con una partida en marcha, esa partida sigue en el tablero único
+      const seguir = !MESA && sessionStorage.getItem("ajedrez-seguir");
+      if (seguir) { sessionStorage.removeItem("ajedrez-seguir"); const p = Store.obtener("partidas", seguir); if (p && p.estado === "en_curso") { this.ir("partida", { reanudar: seguir, seguir: true }); return; } }
       this.ir(!MESA && Store.ajustes().presentacion !== false ? "presentacion" : "inicio");
     },
 
