@@ -25,6 +25,23 @@
   </div>
   <main id="app"></main>
 
+  <script>
+    /* Diagnóstico: guarda los últimos errores (se ven en «Créditos» → Diagnóstico) */
+    (function () {
+      function anotar(texto) {
+        try {
+          var r = JSON.parse(localStorage.getItem("ajedrez-errores") || "[]");
+          r.unshift({ t: new Date().toISOString(), e: String(texto).slice(0, 400) });
+          localStorage.setItem("ajedrez-errores", JSON.stringify(r.slice(0, 15)));
+        } catch (x) {}
+      }
+      window.anotarError = anotar;
+      window.addEventListener("error", function (ev) {
+        anotar(ev.message ? ev.message + " (" + (ev.filename || "").split("/").pop() + ":" + ev.lineno + ")" : "No se pudo cargar: " + (ev.target && (ev.target.src || ev.target.href)));
+      }, true);
+      window.addEventListener("unhandledrejection", function (ev) { anotar("Promesa: " + (ev.reason && (ev.reason.stack || ev.reason.message) || ev.reason)); });
+    })();
+  </script>
   <script src="js/vendor/chess.js"></script>
   <script src="js/catalogo.js"></script>
   <script src="js/store.js"></script>

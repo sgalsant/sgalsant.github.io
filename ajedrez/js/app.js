@@ -384,8 +384,35 @@
         <div class="seccion"><h2>Juegos de piezas</h2>
           <p class="nota">Recopilados por el proyecto Lichess. Los de licencia «no comercial» se usan solo con fines educativos.</p>
           <ul class="creditos">${PIEZAS.map(p => `<li><b>${esc(p.nombre)}</b> — ${esc(p.autor)} — ${esc(p.licencia)}</li>`).join("")}</ul></div>`;
+      cuerpo.append(diagnostico());
     }
   };
+
+  /* Diagnóstico: datos del navegador y últimos errores, para poder averiguar qué falla en una pantalla concreta */
+  function diagnostico() {
+    let errores = [];
+    try { errores = JSON.parse(localStorage.getItem("ajedrez-errores") || "[]"); } catch (e) {}
+    let prueba = "correcta";
+    try {   // reproduce en memoria una partida histórica corta, como hace la bienvenida
+      const g = new Reglas.Chess();
+      (window.HISTORICAS || []).slice(0, 3).forEach(h => h.jugadas.split(" ").forEach(san => g.move(san)));
+      if (!window.HISTORICAS) prueba = "no se han cargado las partidas históricas";
+      else prueba += ` (${HISTORICAS.length} partidas cargadas)`;
+    } catch (e) { prueba = "falla: " + (e && e.message || e); }
+    const sop = (n, v) => `${n}: ${v ? "sí" : "NO"}`;
+    const datos = [
+      `Navegador: ${navigator.userAgent}`,
+      `Pantalla: ${innerWidth} × ${innerHeight} px (densidad ${devicePixelRatio})`,
+      `Prueba de reproducción: ${prueba}`,
+      [sop("aspect-ratio", CSS.supports && CSS.supports("aspect-ratio: 1")), sop("animaciones", !!Element.prototype.animate),
+       sop("replaceChildren", !!Element.prototype.replaceChildren), sop("contenedores CSS", CSS.supports && CSS.supports("container-type: inline-size"))].join(" · ")
+    ];
+    const caja = el("div", { class: "seccion diagnostico" }, el("h2", {}, "Diagnóstico"),
+      el("p", { class: "nota" }, "Si algo no funciona en esta pantalla, haz una foto de este apartado y envíasela a quien mantiene la aplicación."),
+      el("pre", {}, datos.join("\n") + "\n\nÚltimos errores:\n" + (errores.length ? errores.map(x => `${UI.fecha(x.t)}  ${x.e}`).join("\n") : "(ninguno)")),
+      el("button", { class: "btn peq", onclick: () => { localStorage.removeItem("ajedrez-errores"); App.ir("creditos"); } }, "Borrar el registro de errores"));
+    return caja;
+  }
 
   window.App = App;
 })();

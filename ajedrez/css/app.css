@@ -727,3 +727,7 @@ input.pin.pin-activo { outline: 3px solid var(--acento); outline-offset: 1px; }
 .tablero-marco.marco-propio { background: linear-gradient(145deg, color-mix(in srgb, var(--marco) 82%, #fff) 0%, var(--marco) 55%, color-mix(in srgb, var(--marco) 75%, #000) 100%); }
 .tablero-marco.marco-propio .tablero { box-shadow: 0 0 0 .35cqw color-mix(in srgb, var(--marco) 70%, #000); }
 .tablero-marco.marco-propio .t-borde { color: #f1eefc; }
+.diagnostico pre { white-space: pre-wrap; word-break: break-word; font-size: 13px; background: #f4f1ea; border: 1px solid var(--linea); border-radius: 10px; padding: 10px 12px; max-height: 320px; overflow: auto; }
+body.gran .diagnostico pre { background: rgba(255,255,255,.06); color: #fff; font-size: calc(18 * var(--u)); }
+.pres-nombre.error b, .pres-nombre.error { color: #ffb3b3; }
+.esc-error { font-size: 22px; color: #ffb3b3; }

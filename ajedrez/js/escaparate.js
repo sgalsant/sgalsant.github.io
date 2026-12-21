@@ -106,6 +106,18 @@
   }
 
   async function siguientePartida() {
+    try { await reproducirPartida(); }
+    catch (e) {
+      window.anotarError && anotarError("Escaparate: " + (e && (e.stack || e.message) || e));
+      if (!X) return;
+      X.fallos = (X.fallos || 0) + 1;
+      X.info.innerHTML = `<div class="esc-error">No se ha podido reproducir la partida.<br><small>${esc(e && e.message || String(e))}</small></div>`;
+      if (X.fallos >= 3) return;
+      await esperar(4000);
+      siguientePartida();
+    }
+  }
+  async function reproducirPartida() {
     if (!X || !X.vivo) return;
     const h = HISTORICAS[X.orden[X.n++ % X.orden.length]];
     pintarInfo(h);

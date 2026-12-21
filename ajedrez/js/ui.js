@@ -1,4 +1,5 @@
 /* Utilidades de interfaz: pantallas, ventanas modales, avisos y formato. */
+if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = function () { this.textContent = ""; this.append.apply(this, arguments); };
 (function () {
   const $ = (sel, raiz = document) => raiz.querySelector(sel);
   const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];

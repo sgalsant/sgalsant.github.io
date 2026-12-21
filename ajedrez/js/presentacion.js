@@ -88,12 +88,28 @@
   function mostrarNombre(h) {
     const quien = [h.blancas, h.negras].filter(Boolean).join(" – ");
     const donde = [h.lugar, h.anio].filter(Boolean).join(", ");
-    P.nombre.replaceChildren(el("b", {}, h.titulo), quien || donde ? el("span", {}, [quien, donde].filter(Boolean).join(" · ")) : null);
+    P.nombre.textContent = "";
+    P.nombre.classList.remove("error");
+    P.nombre.append(el("b", {}, h.titulo));
+    if (quien || donde) P.nombre.append(el("span", {}, [quien, donde].filter(Boolean).join(" · ")));
     P.nombre.classList.add("visible");
   }
 
   async function animar() {
+    let fallos = 0;
     while (P && P.vivo) {
+      try { await reproducirUna(); fallos = 0; }
+      catch (e) {
+        // No dejar el tablero vacío sin explicación: se muestra el error y se intenta con otra partida
+        window.anotarError && anotarError("Bienvenida: " + (e && (e.stack || e.message) || e));
+        if (P) { P.nombre.textContent = "No se ha podido reproducir la partida: " + (e && e.message || e); P.nombre.classList.add("visible", "error"); }
+        if (++fallos >= 3 || !P) return;
+        await esperar(4000);
+      }
+    }
+  }
+  async function reproducirUna() {
+    {
       const h = elegir();
       P.nombre.classList.remove("visible");
       const juego = new Reglas.Chess();
