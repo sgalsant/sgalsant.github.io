@@ -77,7 +77,7 @@
       this.casillasEl.innerHTML = "";
       for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
         const sq = this.casillaDeXY(x, y);
-        const claro = (COLUMNAS.indexOf(sq[0]) + +sq[1]) % 2 === 1;
+        const claro = (COLUMNAS.indexOf(sq[0]) + +sq[1]) % 2 === 0;   // a1 oscura y h1 clara (la casilla de abajo a la derecha de cada jugador es clara)
         const d = UI.el("div", { class: "t-casilla " + (claro ? "claro" : "oscuro"), "data-sq": sq });
         this.casillasEl.append(d);
       }
