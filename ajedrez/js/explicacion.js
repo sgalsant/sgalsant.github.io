@@ -84,6 +84,7 @@
       const { pantalla, cuerpo } = App.pantalla(raiz, "Explicación", { acciones: [
         el("button", { class: "btn peq", onclick: nueva }, "📄 Nueva"),
         el("button", { class: "btn peq", onclick: abrir }, "📂 Abrir"),
+        E.bEval = el("button", { class: "btn peq", "aria-pressed": "true", title: "Mostrar u ocultar la barra de evaluación", onclick: alternarEval }, "📊 Evaluación"),
         el("button", { class: "btn peq", onclick: cambiarAspecto }, "🎨 Aspecto"),
         el("button", { class: "btn peq prim", onclick: guardar }, "💾 Guardar")
       ] });
@@ -108,6 +109,8 @@
         alTocarCasilla: sq => tocarCasilla(sq),
         alDibujar: (de, a) => dibujar(de, a)
       });
+      E.zona = zona;
+      E.eval = new BarraEvaluacion(zona, E.tablero);
       construirLateral();
       await E.tablero.ponerPosicion(pasoActual().fen, { animar: false });
       mostrarPaso(false);
@@ -119,8 +122,13 @@
       if (r === "guardar") return await guardar();
       return r === "salir";
     },
-    desmontar() { if (E) E.tablero.destruir(); E = null; }
+    desmontar() { if (E) { if (E.eval) E.eval.destruir(); E.tablero.destruir(); } E = null; }
   };
+
+  function alternarEval() {
+    if (E.eval) { E.eval.destruir(); E.eval = null; } else { E.eval = new BarraEvaluacion(E.zona, E.tablero); E.eval.poner(pasoActual().fen, { de960: Ajedrez960.esFen960(pasoActual().fen) }); }
+    E.bEval.setAttribute("aria-pressed", String(!!E.eval));
+  }
 
   /* ---------- Panel lateral ---------- */
   function construirLateral() {
@@ -194,6 +202,7 @@
     let jaque = null;
     if (hayDosReyes(mapaDe(p.fen))) { const j = juegoActual(); if (j) jaque = Reglas.reyEnJaque(j); }
     E.tablero.marcarJaque(jaque);
+    if (E.eval) E.eval.poner(p.fen, { de960: Ajedrez960.esFen960(p.fen) });
     const prom = E.tablero.ponerPosicion(p.fen, { animar, pista });
     E.turnoEl.textContent = turnoDe(p.fen) === "w" ? "Mueven: blancas" : "Mueven: negras";
     E.comentarioEl.textContent = p.comentario || "";

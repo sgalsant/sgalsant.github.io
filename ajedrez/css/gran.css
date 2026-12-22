@@ -578,3 +578,4 @@ body.mitad .texto-leccion { font-size: calc(28 * var(--u)); } body.mitad .respue
 body.mitad .globo { padding: calc(16 * var(--u)) calc(24 * var(--u)); }
 body.mitad .opcion-quiz { font-size: calc(27 * var(--u)); min-height: calc(76 * var(--u)); }
 @media (orientation: portrait) { body.mitad .juego.leccion .botones-leccion { grid-template-columns: 1fr 1fr 1fr 1.6fr; } }
+body.gran .zona-tablero { --ancho-eval: calc(60 * var(--u)); } body.mitad .zona-tablero { --ancho-eval: calc(48 * var(--u)); }

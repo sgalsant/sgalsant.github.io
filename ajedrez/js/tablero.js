@@ -145,6 +145,7 @@
       for (const [sq, el] of Object.entries(this.elementos)) this.colocar(el, sq);
       this.redibujarResaltes();
       this.dibujarFlechas();
+      if (this.alGirar) this.alGirar();
     }
     girar() { this.setOrientacion(this.op.orientacion === "w" ? "b" : "w"); }
 
@@ -571,6 +572,7 @@
       this.marco.classList.toggle("derechas", modo === "pared" && this.rotacion !== 0);
       this.raiz.style.setProperty("--contra", -this.rotacion + "deg");
       this.marco.style.setProperty("--contra", -this.rotacion + "deg");
+      if (this.alGirar) this.alGirar();
     }
 
     /* Devuelve cada pieza a su casilla (por ejemplo, si se cancela una jugada arrastrada). */

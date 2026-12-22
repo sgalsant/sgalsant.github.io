@@ -8,7 +8,7 @@ for carpeta in ["", "css", "js", "js/vendor", "img", "piezas"]:
     for dirpath, _, files in os.walk(base):
         if carpeta == "" and dirpath != base: continue
         for f in sorted(files):
-            if f.endswith((".html", ".css", ".js", ".svg", ".png", ".webp", ".webmanifest")) and f not in ("sw.js", "muestrario-piezas.html"):
+            if f.endswith((".html", ".css", ".js", ".svg", ".png", ".webp", ".wasm", ".webmanifest")) and f not in ("sw.js", "muestrario-piezas.html"):
                 ruta = os.path.relpath(os.path.join(dirpath, f), raiz).replace(os.sep, "/")
                 archivos.append(ruta); h.update(open(os.path.join(raiz, ruta), "rb").read())
 archivos = sorted(set(archivos))

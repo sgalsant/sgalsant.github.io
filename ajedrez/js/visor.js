@@ -31,6 +31,7 @@
       const bAspecto = el("button", { class: "btn peq", onclick: alternarAspecto }, "🎨 Ver con mi aspecto");
       V.bAspecto = bAspecto;
       const { pantalla, cuerpo } = App.pantalla(raiz, titulo, { volver: params.volver || "guardadas", acciones: [
+        V.bEval = el("button", { class: "btn peq", "aria-pressed": "true", title: "Mostrar u ocultar la barra de evaluación", onclick: alternarEval }, "📊 Evaluación"),
         el("button", { class: "btn peq", onclick: () => V.tablero.girar() }, "🔄 Girar"),
         rec.config ? bAspecto : null
       ] });
@@ -39,6 +40,8 @@
       const lateral = el("div", { class: "lateral" });
       pantalla.append(el("div", { class: "juego visor" }, zona, lateral));
       V.tablero = new Tablero(zona, { config: guardada });
+      V.zona = zona;
+      V.eval = new BarraEvaluacion(zona, V.tablero);   // en el repaso, activada de entrada
 
       // Información
       const info = el("div", { class: "info-partida" });
@@ -87,6 +90,7 @@
       if (!V) return;
       clearInterval(V.auto);
       document.removeEventListener("keydown", V.teclas);
+      if (V.eval) V.eval.destruir();
       V.tablero.destruir();
       V = null;
     }
@@ -106,9 +110,18 @@
     V.tablero.setFlechas(p.flechas || [], p.marcas || []);
     pintarLista();
     V.comentario.textContent = p.comentario || "";
+    evaluar();
     const prom = V.tablero.ponerPosicion(p.fen, { animar: animar && j !== de, pista });
     if (p.mate && j === de + 1) { await prom; if (V && V.i === j) V.tablero.efectoMate(p.mate, { ocultarTras: 2500 }); }
     if (V && V.i === V.pasos.length - 1 && V.auto) alternarAuto();
+  }
+
+  function evaluar() {
+    if (V.eval) V.eval.poner(V.pasos[V.i].fen, { de960: Reglas.es960(V.rec), resultado: !V.esExp && V.i && V.i === V.pasos.length - 1 ? V.rec.resultado : null });
+  }
+  function alternarEval() {
+    if (V.eval) { V.eval.destruir(); V.eval = null; } else { V.eval = new BarraEvaluacion(V.zona, V.tablero); evaluar(); }
+    V.bEval.setAttribute("aria-pressed", String(!!V.eval));
   }
 
   function pintarLista() {

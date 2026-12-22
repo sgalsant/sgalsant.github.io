@@ -37,6 +37,7 @@
       estado.estiloReloj = params.estiloReloj || aj.ultimoEstiloReloj || "paneles";
       estado.pulsar = params.pulsar !== undefined ? params.pulsar : (aj.ultimoPulsar !== undefined ? aj.ultimoPulsar : true);
       estado.avanzado = !!params.avanzado || estado.oficial;
+      estado.evaluacion = false;      // y sin barra de evaluación, salvo que se active en la configuración
       estado.variante = "clasico";   // siempre se empieza en clásico: el 960 se elige en cada partida
       const { cuerpo, barra } = App.pantalla(raiz, "Jugar");
       const tituloEl = barra.querySelector("h1");
@@ -107,7 +108,8 @@
           `Deshacer: ${textoLimite(estado.limite).toLowerCase()}`,
           `disposición: ${({ lado: "lado a lado", extremos: "uno en cada extremo", mesa: "cara a cara en mesa" })[disposicionDe(estado)]}`,
           `reloj: ${estado.estiloReloj === "led" ? "LED" : "pulsadores"}${estado.pulsar ? ", hay que pulsar tras mover" : ", cambia solo"}`,
-          `piezas: ${infoPiezas(estado.config.piezas).nombre}`
+          `piezas: ${infoPiezas(estado.config.piezas).nombre}`,
+          ...(estado.evaluacion ? ["con barra de evaluación"] : [])
         ].join(" · ");
         const rejilla = el("div", { class: "tiempos" });
         RITMOS.forEach(r => rejilla.append(el("button", { class: "tiempo" + (mismoRitmo(r, estado.ritmo) ? " ultimo" : ""), disabled: fallos960().length > 0, onclick: () => { estado.ritmo = r; empezar(); } },
@@ -180,6 +182,13 @@
           el("div", { class: "seccion" }, el("h2", {}, "Dónde se coloca cada participante"),
             el("div", { class: "chips" }, ...DISPOSICIONES.map(([id, n]) => el("button", { class: "chip", "aria-pressed": String(estado.disposicion === id), onclick: () => { estado.disposicion = id; pintar(); } }, n))),
             el("p", { class: "nota" }, TEXTO_DISPOSICION[disposicionDe(estado)])),
+          estado.oficial ? null : el("div", { class: "seccion" }, el("h2", {}, "Barra de evaluación"),
+            el("div", { class: "chips" },
+              el("button", { class: "chip", "aria-pressed": String(!estado.evaluacion), onclick: () => { estado.evaluacion = false; pintar(); } }, "Sin barra"),
+              el("button", { class: "chip", "aria-pressed": String(estado.evaluacion), onclick: () => { estado.evaluacion = true; pintar(); } }, "📊 Mostrar quién va mejor")),
+            el("p", { class: "nota" }, estado.evaluacion
+              ? "Se ve durante la partida y da pistas a los dos bandos: si cambia de golpe, alguien ha fallado."
+              : "No se verá quién va mejor durante la partida. Al repasarla después, sí.")),
           el("div", { class: "seccion" }, el("h2", {}, "Aspecto"),
             el("div", { class: "fila", style: "justify-content:space-between" }, Comp.resumenAspecto(estado.config),
               el("button", { class: "btn", onclick: async () => { const c = await Comp.editarAspecto(estado.config); if (c) { estado.config = c; pintar(); } } }, "Cambiar aspecto"))),
@@ -260,6 +269,7 @@
       mesa: App.mesa,
       torneoId: n.torneoId || null, ronda: n.ronda || null, torneoNombre: n.torneoNombre || null,
       config: Object.assign({}, n.config),
+      evaluacion: !n.oficial && !n.torneoId && !!n.evaluacion,   // barra de evaluación: solo en partidas libres y si se activa
       disposicion: n.disposicion || "lado", ladoBlancas: n.ladoBlancas || "a", clavePausa: null,
       estiloReloj: n.estiloReloj || "paneles", pulsar: !!n.pulsar && !!n.ritmo, pendiente: null
     };
@@ -308,6 +318,7 @@
       });
       if (!reg.jugadas.length) S.tablero.mostrarMarca(true);   // logo del tablero (si lo tiene) hasta tocar la primera pieza
       S.zona = zona;
+      if (reg.evaluacion && reg.oficial === false) S.eval = new BarraEvaluacion(zona, S.tablero);
       S.tarjetas = { b: tarjetaJugador("b"), w: tarjetaJugador("w") };
       S.barra = barraAcciones();
       crearRelojLed();
@@ -320,6 +331,7 @@
       };
       window.addEventListener("resize", S.alRedimensionar);
 
+      evaluar();
       await S.tablero.ponerPosicion(juego.fen(), { animar: false });
       const ult = reg.jugadas[reg.jugadas.length - 1];
       if (ult) S.tablero.marcarUltima(ult.de, ult.a);
@@ -369,7 +381,7 @@
     // Para pasar de dos tableros a uno: descuenta el tiempo que ha corrido y guarda la partida tal como está
     async guardarAhora() { if (!S || S.terminada) return; pararReloj(); await guardar(); },
     desmontar() {
-      if (S) { clearInterval(S.intervalo); window.removeEventListener("resize", S.alRedimensionar); S.tablero.destruir(); }
+      if (S) { clearInterval(S.intervalo); window.removeEventListener("resize", S.alRedimensionar); if (S.eval) S.eval.destruir(); S.tablero.destruir(); }
       S = null;
       App.partidaAbierta = null;
     },
@@ -627,6 +639,7 @@
     const jaque = Reglas.reyEnJaque(S.juego);
     S.tablero.marcarUltima(m.from, m.to);
     S.tablero.marcarJaque(jaque);
+    evaluar();
     const anim = S.tablero.ponerPosicion(S.juego.fen(), { pista: { de: m.from, a: m.to } });
     if (jaque && !final) Sonido.tocar("jaque");
     actualizar();
@@ -720,6 +733,7 @@
     const ult = S.reg.jugadas[S.reg.jugadas.length - 1];
     S.tablero.marcarUltima(ult ? ult.de : null, ult ? ult.a : null);
     S.tablero.marcarJaque(Reglas.reyEnJaque(S.juego));
+    evaluar();
     const primeraQuitada = quitadas[quitadas.length - 1];
     S.tablero.ponerPosicion(S.juego.fen(), { pista: { de: primeraQuitada.a, a: primeraQuitada.de } });
     if (S.reg.jugadas.length > 0) arrancarReloj();
@@ -826,6 +840,8 @@
     return Store.guardar("partidas", S.reg);
   }
 
+  function evaluar() { if (S && S.eval) S.eval.poner(S.juego.fen(), { de960: Reglas.es960(S.reg), resultado: S.terminada ? S.reg.resultado : null }); }
+
   /* ---------- Final ---------- */
   async function terminar(resultado, causa) {
     if (S.terminada) return;
@@ -837,6 +853,7 @@
     reg.estado = "terminada";
     reg.resultado = resultado;
     reg.causa = causa;
+    evaluar();
     reg.fin = new Date().toISOString();
     // Solo puntúan las partidas validadas por el profesorado (y las de torneo)
     reg.puntua = reg.oficial !== false && (!!reg.torneoId || Reglas.cumpleMinimo(reg.jugadas.length));
@@ -903,7 +920,7 @@
       App.ir("partida", { nueva: { oficial, blancas: oficial ? jug(reg.negras.id) || reg.negras : null, negras: oficial ? jug(reg.blancas.id) || reg.blancas : null,
         ladoBlancas: reg.ladoBlancas === "b" ? "a" : "b",
         variante: reg.variante, posicion960: Reglas.es960(reg) ? Ajedrez960.sortear(reg.posicion960) : undefined,   // misma modalidad, otra posición
-        ritmo: reg.ritmo, limite: reg.limiteDeshacer, config: reg.config, disposicion: reg.disposicion, estiloReloj: reg.estiloReloj, pulsar: reg.pulsar } });
+        evaluacion: reg.evaluacion, ritmo: reg.ritmo, limite: reg.limiteDeshacer, config: reg.config, disposicion: reg.disposicion, estiloReloj: reg.estiloReloj, pulsar: reg.pulsar } });
     } else if (reg.torneoId) App.ir("torneo", { id: reg.torneoId });
     else App.ir("inicio");
   }

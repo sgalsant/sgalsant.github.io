@@ -818,3 +818,28 @@ body.gran .diagnostico pre { background: rgba(255,255,255,.06); color: #fff; fon
 .botones-quiz .btn[hidden], .botones-quiz:has(.btn[hidden]) { display: none !important; }
 #marca-boton { pointer-events: auto; display: inline-flex; align-items: center; gap: inherit; align-self: stretch; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 #marca-boton:active { opacity: .75; }
+
+/* ---------- Barra de evaluación: ocupa una franja de la zona del tablero ---------- */
+.zona-tablero { --ancho-eval: clamp(26px, 3.4vw, 40px); }
+.zona-tablero.con-eval { display: grid; grid-template-columns: var(--ancho-eval) minmax(0, 1fr); column-gap: 6px; align-items: stretch; }
+.zona-tablero.con-eval.eval-tumbada { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto var(--ancho-eval); row-gap: 6px; justify-items: center; }
+.eval-tumbada .barra-eval { grid-row: 2; }
+.eval-tumbada .tablero-marco, .eval-tumbada .barra-eval { width: calc(100% - var(--ancho-eval) - 6px); }
+.barra-eval { position: relative; padding: 0; margin: 0; border: 2px solid #6b727a; border-radius: 8px; overflow: hidden; background: #24282d; cursor: pointer; font: inherit; min-width: 0; min-height: 0; }
+.ev-blancas { position: absolute; background: #f7f5ef; transition: height .6s ease, width .6s ease; }
+[data-blancas="abajo"] .ev-blancas { left: 0; right: 0; bottom: 0; height: var(--b); }
+[data-blancas="arriba"] .ev-blancas { left: 0; right: 0; top: 0; height: var(--b); }
+[data-blancas="izquierda"] .ev-blancas { top: 0; bottom: 0; left: 0; width: var(--b); }
+[data-blancas="derecha"] .ev-blancas { top: 0; bottom: 0; right: 0; width: var(--b); }
+.ev-centro { position: absolute; background: #d1453b; } [data-blancas="abajo"] .ev-centro, [data-blancas="arriba"] .ev-centro { left: 0; right: 0; top: calc(50% - 1px); height: 2px; }
+[data-blancas="izquierda"] .ev-centro, [data-blancas="derecha"] .ev-centro { top: 0; bottom: 0; left: calc(50% - 1px); width: 2px; }
+.ev-texto { position: absolute; font-weight: 800; font-size: calc(var(--ancho-eval) * .4); line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.03em; white-space: nowrap; }
+/* El número va en el extremo del bando que va mejor, sobre su color */
+.mandan-blancas .ev-texto { color: #1b1e22; } .mandan-negras .ev-texto { color: #fff; }
+[data-blancas="abajo"].mandan-blancas .ev-texto, [data-blancas="arriba"].mandan-negras .ev-texto { left: 0; right: 0; text-align: center; bottom: 7px; }
+[data-blancas="abajo"].mandan-negras .ev-texto, [data-blancas="arriba"].mandan-blancas .ev-texto { left: 0; right: 0; text-align: center; top: 7px; }
+[data-blancas="izquierda"].mandan-blancas .ev-texto, [data-blancas="derecha"].mandan-negras .ev-texto { left: 9px; top: 50%; transform: translateY(-50%); }
+[data-blancas="izquierda"].mandan-negras .ev-texto, [data-blancas="derecha"].mandan-blancas .ev-texto { right: 9px; top: 50%; transform: translateY(-50%); }
+.barra-eval.espera .ev-blancas { opacity: .55; } .barra-eval.error { border-color: var(--peligro); }
+@media (prefers-reduced-motion: reduce) { .ev-blancas { transition: none; } }
+.barra .btn[aria-pressed="false"] { opacity: .6; text-decoration: line-through; }

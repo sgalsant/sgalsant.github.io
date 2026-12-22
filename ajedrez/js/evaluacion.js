@@ -1,0 +1,179 @@
+/* Barra de evaluación con Stockfish (js/motor), en segundo plano y sin conexión.
+ *   const b = new BarraEvaluacion(zona, tablero);  b.poner(fen, { de960, resultado });  b.destruir();
+ * El valor va siempre desde el punto de vista de las blancas: + blancas, − negras. */
+(function () {
+  const { el } = UI;
+  const RUTA = "js/motor/stockfish-19-lite-single.js";
+  const TIEMPO = 1200, PROFUNDIDAD = 22, CARGA_MAX = 20000, REPOSO = 30000;
+
+  /* ---------- Motor: uno solo por página; siempre atiende a la última posición pedida ---------- */
+  const Motor = {
+    w: null, estado: "apagado",   // apagado | cargando | listo | error
+    error: "", actual: null, siguiente: null, usuarios: 0, reinicios: 0, vistas: new Map(),
+
+    encender() {
+      clearTimeout(this.reposo);
+      if (this.w || this.estado === "error") return;
+      if (location.protocol === "file:") { this.fallar("La evaluación no funciona si se abre el archivo directamente (file://). Abre la aplicación desde su dirección web o desde un servidor local."); return; }
+      this.estado = "cargando";
+      try { this.w = new Worker(RUTA); } catch (e) { this.fallar("Este navegador no puede usar el motor de análisis."); return; }
+      this.w.onmessage = e => this.recibir(String(e.data));
+      this.w.onerror = e => { if (e.preventDefault) e.preventDefault(); this.caido(); };
+      this.espera = setTimeout(() => this.fallar("El motor de análisis no ha respondido."), CARGA_MAX);
+      this.w.postMessage("uci");
+    },
+    apagar() {
+      clearTimeout(this.espera); clearTimeout(this.reposo);
+      if (this.w) this.w.terminate();
+      this.w = null; this.actual = null; this.estado = "apagado";
+    },
+    fallar(texto) {
+      const p = this.siguiente || this.actual;
+      this.apagar(); this.estado = "error"; this.error = texto; this.siguiente = null;
+      if (p) p.avisar({ error: texto });
+    },
+    /* Si el motor se cae, se reinicia una vez; si vuelve a fallar, se avisa. */
+    caido() {
+      const p = this.siguiente || this.actual;
+      if (this.reinicios++ >= 1) { this.fallar("El motor de análisis ha dejado de funcionar."); return; }
+      this.apagar(); this.siguiente = p; this.encender();
+    },
+
+    pedir(p) {
+      this.siguiente = p;
+      this.encender();
+      if (this.estado === "error") { this.siguiente = null; p.avisar({ error: this.error }); return; }
+      if (this.actual) { if (!this.actual.parada) { this.actual.parada = true; this.w.postMessage("stop"); } }
+      else this.empezar();
+    },
+    soltar(barra) {
+      if (this.siguiente && this.siguiente.barra === barra) this.siguiente = null;
+      if (this.actual && this.actual.barra === barra && !this.actual.parada) { this.actual.parada = true; if (this.w) this.w.postMessage("stop"); }
+    },
+    empezar() {
+      if (this.estado !== "listo" || this.actual || !this.siguiente) return;
+      const p = this.actual = this.siguiente;
+      this.siguiente = null;
+      this.w.postMessage("setoption name UCI_Chess960 value " + (p.de960 ? "true" : "false"));
+      this.w.postMessage("position fen " + p.fen);
+      this.w.postMessage(`go depth ${PROFUNDIDAD} movetime ${TIEMPO}`);
+    },
+    recibir(linea) {
+      if (linea.startsWith("uciok")) { this.w.postMessage("isready"); return; }
+      if (linea.startsWith("readyok")) { clearTimeout(this.espera); this.estado = "listo"; this.empezar(); return; }
+      const p = this.actual;
+      if (!p) return;
+      if (linea.startsWith("bestmove")) {
+        this.actual = null;
+        if (!p.parada && p.valor) { this.vistas.set(p.clave, p.valor); if (this.vistas.size > 400) this.vistas.delete(this.vistas.keys().next().value); }
+        this.reinicios = 0;
+        this.empezar();
+        return;
+      }
+      const m = !p.parada && linea.match(/^info .*\bdepth (\d+) .*\bscore (cp|mate) (-?\d+)(?! (?:lower|upper)bound)/);
+      if (!m || +m[1] < 6 && m[2] === "cp") return;   // las primeras vueltas dan saltos
+      const n = +m[3] * (p.fen.split(" ")[1] === "w" ? 1 : -1);
+      p.valor = m[2] === "mate" ? { mate: n } : { cp: n };
+      p.avisar(p.valor);
+    }
+  };
+
+  /* ¿Se puede analizar? El motor necesita una posición posible: un rey por bando y que no esté en jaque quien acaba de mover. */
+  function analizable(fen) {
+    const [piezas, turno] = fen.split(" ");
+    if ((piezas.match(/K/g) || []).length !== 1 || (piezas.match(/k/g) || []).length !== 1) return false;
+    const filas = piezas.split("/");
+    if (/p/i.test(filas[0] + filas[7])) return false;
+    if ((piezas.match(/[A-Z]/g) || []).length > 16 || (piezas.match(/[a-z]/g) || []).length > 16) return false;
+    try {
+      const f = fen.split(" "); f[1] = turno === "w" ? "b" : "w"; f[3] = "-";
+      return !Reglas.crearJuego(f.join(" "), { skipValidation: true }).inCheck();
+    } catch (e) { return false; }
+  }
+
+  /* Parte de la barra para las blancas (0-100): se va llenando cada vez más despacio al crecer la ventaja */
+  const parte = cp => Math.max(4, Math.min(96, 100 / (1 + Math.exp(-0.00368208 * cp))));
+  function numero(cp) {
+    const v = Math.abs(cp) / 100, t = v >= 9.95 ? String(Math.round(v)) : v.toFixed(1).replace(".", ",");
+    return t === "0,0" ? t : (cp > 0 ? "+" : "−") + t;
+  }
+
+  class BarraEvaluacion {
+    constructor(zona, tablero) {
+      this.zona = zona; this.tablero = tablero;
+      this.blancas = el("div", { class: "ev-blancas" });
+      this.texto = el("span", { class: "ev-texto" }, "…");
+      this.raiz = el("button", { class: "barra-eval", type: "button", onclick: () => this.explicar() }, this.blancas, el("i", { class: "ev-centro" }), this.texto);
+      zona.classList.add("con-eval");
+      zona.prepend(this.raiz);
+      tablero.alGirar = () => this.orientar();
+      Motor.usuarios++;
+      this.orientar();
+      this.pintar(50, "…", "Preparando la evaluación", "espera");
+    }
+    destruir() {
+      if (!this.raiz) return;
+      this.raiz.remove(); this.raiz = null;
+      this.zona.classList.remove("con-eval", "eval-tumbada");
+      this.tablero.alGirar = null;
+      Motor.soltar(this);
+      if (--Motor.usuarios <= 0) { clearTimeout(Motor.reposo); Motor.reposo = setTimeout(() => { if (Motor.usuarios <= 0 && Motor.estado !== "error") Motor.apagar(); }, REPOSO); }
+    }
+
+    /* Las blancas de la barra, del mismo lado que en el tablero */
+    orientar() {
+      const g = (this.tablero.rotacion + (this.tablero.op.orientacion === "b" ? 180 : 0)) % 360;
+      this.raiz.dataset.blancas = { 0: "abajo", 90: "izquierda", 180: "arriba", 270: "derecha" }[g] || "abajo";
+      this.zona.classList.toggle("eval-tumbada", g === 90 || g === 270);
+    }
+
+    /* resultado: solo si la partida ha acabado en esta posición ("1/2-1/2" se muestra como tablas) */
+    poner(fen, { de960 = false, resultado = null } = {}) {
+      if (!this.raiz) return;
+      const clave = (de960 ? "960 " : "") + fen.split(" ").slice(0, 4).join(" ");
+      this.clave = clave;
+      Motor.soltar(this);
+      const fijo = this.sinMotor(fen, resultado);
+      if (fijo) { this.pintar(...fijo); return; }
+      const vista = Motor.vistas.get(clave);
+      if (vista) { this.mostrar(vista); return; }
+      if (Motor.estado !== "listo" && Motor.estado !== "error") this.pintar(50, "…", "Cargando el motor de análisis", "espera");
+      else this.raiz.classList.add("pensando");
+      Motor.pedir({ barra: this, fen, clave, de960, avisar: v => { if (this.raiz && this.clave === clave) this.mostrar(v); } });
+    }
+    sinMotor(fen, resultado) {
+      if (!analizable(fen)) return [50, "–", "Esta posición no se puede evaluar: hacen falta los dos reyes y que sea una posición posible en una partida.", "espera"];
+      let g; try { g = Reglas.crearJuego(fen, { skipValidation: true }); } catch (e) { return [50, "–", "Esta posición no se puede evaluar.", "espera"]; }
+      if (g.isCheckmate()) return g.turn() === "b" ? [100, "1-0", "Jaque mate: ganan las blancas."] : [0, "0-1", "Jaque mate: ganan las negras."];
+      if (resultado === "1/2-1/2" || g.isStalemate() || g.isInsufficientMaterial()) return [50, "½", "Tablas."];
+      return null;
+    }
+    mostrar(v) {
+      if (v.error) { this.pintar(50, "✕", v.error, "error"); return; }
+      if (v.mate != null) {
+        const b = v.mate > 0, n = Math.abs(v.mate);
+        this.pintar(b ? 100 : 0, "M" + n, `Las ${b ? "blancas" : "negras"} pueden dar jaque mate en ${n} ${n === 1 ? "jugada" : "jugadas"}.`);
+        return;
+      }
+      const p = Math.abs(v.cp) / 100, quien = v.cp > 0 ? "blancas" : "negras", n = numero(v.cp).replace(/^[+−]/, "");
+      this.pintar(parte(v.cp), numero(v.cp), p < .5 ? "La posición está igualada."
+        : `${p < 1.5 ? "Ligera ventaja" : p < 3 ? "Ventaja clara" : "Ventaja decisiva"} de las ${quien}: como tener ${n === "1,0" ? "un peón" : n + " peones"} de más.`);
+    }
+    pintar(blancas, texto, explicacion, clase = "") {
+      this.raiz.style.setProperty("--b", blancas + "%");
+      this.raiz.className = "barra-eval " + clase + (blancas >= 50 ? " mandan-blancas" : " mandan-negras");
+      this.texto.textContent = texto;
+      this.explicacion = explicacion;
+      this.raiz.title = explicacion;
+      this.raiz.setAttribute("aria-label", "Evaluación " + texto + ". " + explicacion);
+    }
+    explicar() {
+      UI.modal({ titulo: "📊 Evaluación: " + this.texto.textContent, contenido: el("div", {}, el("p", {}, el("b", {}, this.explicacion)),
+        el("p", {}, "La barra muestra quién está mejor si, a partir de ahora, se jugara de forma perfecta. Se mide en peones: + si van mejor las blancas y − si van mejor las negras. «M3» significa que hay jaque mate en 3 jugadas."),
+        el("p", { class: "nota" }, "No dice quién va a ganar: todavía se puede acertar o fallar en cada jugada. La calcula el programa Stockfish en esta misma pantalla, sin internet.")),
+        botones: [{ texto: "Entendido", valor: true, clase: "prim" }] });
+    }
+  }
+  window.BarraEvaluacion = BarraEvaluacion;
+  window.MotorEvaluacion = Motor;
+})();

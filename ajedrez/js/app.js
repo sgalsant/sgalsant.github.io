@@ -397,6 +397,7 @@
       cuerpo.innerHTML = `
         <div class="seccion"><h2>Aplicación</h2>
           <p>Aplicación de ajedrez para las pantallas táctiles del IES Ana Luisa Benítez.</p>
+          <p>Evaluación: <b>Stockfish 19</b> (versión ligera de <b>Stockfish.js</b>, de Nathan Rugg y Chess.com), licencia <a href="js/motor/LICENCIA-GPL-3.0.txt">GPL-3.0</a>. Código fuente: github.com/nmrugg/stockfish.js y github.com/official-stockfish/Stockfish.</p>
           <p>Reglas del ajedrez: <b>chess.js</b> de Jeff Hlywa, licencia BSD-2.</p>
           <p>Partidas históricas: jugadas tomadas de las colecciones de partidas de <b>pgnmentor.com</b>; títulos y explicaciones propios.</p>
           <p>Problemas: selección de la <b>base de datos de problemas de Lichess</b> (database.lichess.org), de dominio público (CC0).</p>
