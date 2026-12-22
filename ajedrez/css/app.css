@@ -737,10 +737,15 @@ body.gran .diagnostico pre { background: rgba(255,255,255,.06); color: #fff; fon
 /* ---------- Modalidad: clásico o Ajedrez 960 ---------- */
 .modalidad { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 14px 0 0; }
 .seccion .modalidad { margin: 0; }
-.linea-960 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.fila-960 { display: flex; border-radius: 8px; overflow: hidden; border: 2px solid var(--linea); }
-.fila-960 span { width: 38px; height: 38px; display: block; }
-.fila-960 img { width: 100%; height: 100%; display: block; }
+.linea-960 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+.fila-960 { max-width: 100%; box-sizing: border-box; display: flex; border-radius: 8px; overflow: hidden; border: 2px solid var(--linea); }
+.fila-960 button { flex: 1 1 0; width: 46px; min-width: 0; aspect-ratio: 1; padding: 0; border: 0; border-radius: 0; cursor: pointer; position: relative; }
+.fila-960 button[aria-pressed="true"] { box-shadow: inset 0 0 0 4px #1478ff; }
+.fila-960 img { width: 100%; height: 100%; display: block; pointer-events: none; }
+.fila-960.mal { border-color: var(--peligro); }
+.aviso-960 { flex-basis: 100%; margin: 0; font-size: 15px; color: var(--suave); }
+.aviso-960.mal { color: var(--peligro); font-weight: 700; }
+.tiempo:disabled { opacity: .4; cursor: not-allowed; }
 .reglas-960 { margin: 0 0 12px; padding-left: 22px; } .reglas-960 li { margin-bottom: 10px; }
 .t-resalte.anillo.enroque { box-shadow: inset 0 0 0 5px rgba(20, 120, 255, .75); }
 

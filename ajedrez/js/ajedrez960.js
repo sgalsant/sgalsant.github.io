@@ -169,6 +169,16 @@
     return f.join("");
   }
   const fen = n => { const f = fila(n); return `${f.toLowerCase()}/pppppppp/8/8/8/8/PPPPPPPP/${f} w KQkq - 0 1`; };
+  /* Número de una fila (0-959) o -1 si no cumple las reglas */
+  let indice = null;
+  const numero = f => { if (!indice) indice = new Map(Array.from({ length: 960 }, (_, n) => [fila(n), n])); return indice.has(f) ? indice.get(f) : -1; };
+  /* Reglas que incumple una fila colocada a mano (vacío si es válida) */
+  function problemas(f) {
+    const p = [], rey = f.indexOf("K");
+    if (f.indexOf("B") % 2 === f.lastIndexOf("B") % 2) p.push("los dos alfiles están en casillas del mismo color");
+    if (!(f.indexOf("R") < rey && rey < f.lastIndexOf("R"))) p.push("el rey tiene que estar entre las dos torres");
+    return p;
+  }
   const sortear = (menos = -1) => { let n; do n = Math.floor(Math.random() * 960); while (n === menos); return n; };
 
   /* ¿Hay en esta FEN un enroque que chess.js no entiende (rey o torre fuera de su casilla clásica)? */
@@ -182,5 +192,5 @@
       (der.includes("k") && mal(filas[0], "k", "r", 7)) || (der.includes("q") && mal(filas[0], "k", "r", 0));
   }
 
-  window.Ajedrez960 = { Chess960, fila, fen, sortear, esFen960, DEFAULT_POSITION };
+  window.Ajedrez960 = { Chess960, fila, fen, numero, problemas, sortear, esFen960, DEFAULT_POSITION };
 })();

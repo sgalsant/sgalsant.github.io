@@ -60,19 +60,41 @@
       };
 
       /* Clásico o Ajedrez 960. Al elegir 960 se sortea la posición y se muestra en una sola línea. */
+      const sortear960 = () => { estado.posicion960 = Ajedrez960.sortear(estado.posicion960); estado.fila960 = Ajedrez960.fila(estado.posicion960); estado.sel960 = null; };
+      const fallos960 = () => (estado.variante === "960" ? Ajedrez960.problemas(estado.fila960) : []);
+      /* Tocar dos piezas las intercambia. La posición puede quedar mal mientras se ajusta, pero así no se puede empezar. */
+      const tocar960 = i => {
+        const s = estado.sel960;
+        if (s == null) estado.sel960 = i;
+        else {
+          if (s !== i) {
+            const f = [...estado.fila960]; [f[s], f[i]] = [f[i], f[s]];
+            estado.fila960 = f.join("");
+            estado.posicion960 = Ajedrez960.numero(estado.fila960);
+          }
+          estado.sel960 = null;
+        }
+        pintar();
+        const b = cuerpo.querySelectorAll(".fila-960 button")[i]; if (b) b.focus({ preventScroll: true });
+      };
       const selectorModalidad = () => {
         const es = estado.variante === "960";
-        const elegir = v => { estado.variante = v; if (v === "960") estado.posicion960 = Ajedrez960.sortear(); pintar(); };
+        const elegir = v => { estado.variante = v; if (v === "960") sortear960(); pintar(); };
         const caja = el("div", { class: "modalidad" }, el("div", { class: "chips", role: "group", "aria-label": "Modalidad" },
           el("button", { class: "chip", "aria-pressed": String(!es), onclick: () => elegir("clasico") }, "♞ Clásico"),
           el("button", { class: "chip", "aria-pressed": String(es), onclick: () => { if (!es) elegir("960"); } }, "🎲 Ajedrez 960")));
         if (es) {
-          const t = infoTablero(estado.config.tablero);
+          const t = infoTablero(estado.config.tablero), fallos = fallos960();
+          const NOMBRE = { K: "Rey", Q: "Dama", R: "Torre", B: "Alfil", N: "Caballo" };
           caja.append(el("div", { class: "linea-960" },
-            el("div", { class: "fila-960", title: "Primera fila de las blancas (las negras, enfrente, igual)" }, ...[...Ajedrez960.fila(estado.posicion960)].map((p, i) =>
-              el("span", { style: `background:${i % 2 ? t.claro : t.oscuro}` }, el("img", { alt: p, src: rutaPieza(estado.config.piezas, "w" + p) })))),
-            el("button", { class: "btn peq", onclick: () => { estado.posicion960 = Ajedrez960.sortear(estado.posicion960); pintar(); } }, "🎲 Otra posición"),
-            el("button", { class: "btn peq", "aria-label": "Qué es el Ajedrez 960", onclick: explicar960 }, "ⓘ Reglas")));
+            el("div", { class: "fila-960" + (fallos.length ? " mal" : ""), role: "group", "aria-label": "Primera fila de las blancas; las negras, enfrente, igual" }, ...[...estado.fila960].map((p, i) =>
+              el("button", { style: `background:${i % 2 ? t.claro : t.oscuro}`, "aria-pressed": String(estado.sel960 === i), "aria-label": `${NOMBRE[p]} en ${"abcdefgh"[i]}1`, onclick: () => tocar960(i) },
+                el("img", { alt: "", src: rutaPieza(estado.config.piezas, "w" + p) })))),
+            el("button", { class: "btn peq", onclick: () => { sortear960(); pintar(); } }, "🎲 Otra posición"),
+            el("button", { class: "btn peq", "aria-label": "Qué es el Ajedrez 960", onclick: explicar960 }, "ⓘ Reglas")),
+            fallos.length
+              ? el("p", { class: "aviso-960 mal", role: "alert" }, `⚠ Así no se puede empezar: ${fallos.join(" y ")}.`)
+              : el("p", { class: "aviso-960" }, estado.sel960 == null ? "Toca dos piezas para intercambiarlas." : `${NOMBRE[estado.fila960[estado.sel960]]} en ${"abcdefgh"[estado.sel960]}1: toca otra pieza para cambiarla de sitio.`));
         }
         return caja;
       };
@@ -88,11 +110,11 @@
           `piezas: ${infoPiezas(estado.config.piezas).nombre}`
         ].join(" · ");
         const rejilla = el("div", { class: "tiempos" });
-        RITMOS.forEach(r => rejilla.append(el("button", { class: "tiempo" + (mismoRitmo(r, estado.ritmo) ? " ultimo" : ""), onclick: () => { estado.ritmo = r; empezar(); } },
+        RITMOS.forEach(r => rejilla.append(el("button", { class: "tiempo" + (mismoRitmo(r, estado.ritmo) ? " ultimo" : ""), disabled: fallos960().length > 0, onclick: () => { estado.ritmo = r; empezar(); } },
           el("b", {}, r ? `${r.min}${r.inc ? "+" + r.inc : ""}` : "∞"),
           el("span", {}, r ? `${r.min} min${r.inc ? ` + ${r.inc} s por jugada` : ""}` : "Sin reloj"),
           el("small", {}, etiqueta(r)))));
-        rejilla.append(el("button", { class: "tiempo otro", onclick: async () => { const r = await pedirRitmo(estado.ritmo); if (r) { estado.ritmo = r; empezar(); } } },
+        rejilla.append(el("button", { class: "tiempo otro", disabled: fallos960().length > 0, onclick: async () => { const r = await pedirRitmo(estado.ritmo); if (r) { estado.ritmo = r; empezar(); } } },
           el("b", {}, "…"), el("span", {}, "Otro tiempo"), el("small", {}, "Personalizado")));
         cuerpo.append(
           el("div", { class: "jugar-sencillo" },
@@ -111,7 +133,7 @@
 
       const pintarAvanzado = () => {
         cuerpo.innerHTML = "";
-        const listo = !estado.oficial || (estado.blancas && estado.negras);
+        const listo = (!estado.oficial || (estado.blancas && estado.negras)) && !fallos960().length;
         const ritmos = el("div", { class: "chips" });
         RITMOS.forEach(r => ritmos.append(el("button", { class: "chip", "aria-pressed": String(mismoRitmo(r, estado.ritmo)), onclick: () => { estado.ritmo = r; pintar(); } }, textoRitmo(r))));
         const personal = estado.ritmo && !RITMOS.some(r => mismoRitmo(r, estado.ritmo));
@@ -168,6 +190,7 @@
       };
 
       const empezar = async () => {
+        if (fallos960().length) return;
         await Store.guardarAjustes({ ultimoRitmo: estado.ritmo, ultimoLimite: estado.limite, ultimaConfig: estado.config, ultimaDisposicion: estado.disposicion, ultimoEstiloReloj: estado.estiloReloj, ultimoPulsar: estado.pulsar });
         App.ir("partida", { nueva: estado });
       };
@@ -177,7 +200,7 @@
 
   function explicar960() {
     return UI.modal({ titulo: "🎲 Ajedrez 960", contenido: `<ul class="reglas-960">
-      <li><b>Las piezas de la primera fila se sortean</b>, iguales para los dos bandos: un alfil en cada color y el rey entre las dos torres. Hay 960 posiciones posibles.</li>
+      <li><b>Las piezas de la primera fila se sortean</b>, iguales para los dos bandos: un alfil en cada color y el rey entre las dos torres. Hay 960 posiciones posibles. También podéis colocarlas a mano: tocad dos piezas para intercambiarlas.</li>
       <li><b>Se juega como siempre.</b> Los peones no cambian y se gana igual.</li>
       <li><b>Para enrocar, toca el rey y después la torre.</b> El rey y la torre acaban donde en el ajedrez clásico: rey en g y torre en f (corto), o rey en c y torre en d (largo).</li></ul>
       <p class="nota">También se llama «Fischer Random», porque lo propuso Bobby Fischer.</p>`, botones: [{ texto: "Entendido", valor: true, clase: "prim" }] });

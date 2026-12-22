@@ -529,7 +529,8 @@ body.gran .buscar-historicas { font-size: calc(22 * var(--u)); padding: calc(10 
 body.gran .contador-historicas { font-size: calc(20 * var(--u)); }
 body.gran .inicio .tarjeta .contador-tarjeta { font-size: calc(22 * var(--u)); padding: calc(6 * var(--u)) calc(16 * var(--u)); margin-top: calc(14 * var(--u)); white-space: normal; }
 body.gran .modalidad { gap: calc(16 * var(--u)) calc(30 * var(--u)); margin-top: calc(20 * var(--u)); }
-body.gran .fila-960 span { width: calc(62 * var(--u)); height: calc(62 * var(--u)); }
+body.gran .fila-960 button { width: calc(76 * var(--u)); }
+body.gran .aviso-960 { font-size: calc(24 * var(--u)); color: rgba(255, 255, 255, .7); } body.gran .aviso-960.mal { color: #ffb3b3; }
 body.gran .linea-960 { gap: calc(14 * var(--u)); }
 body.gran .opciones-aprender { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: calc(1300 * var(--u)); }
 body.gran .cabecera-tutorial, body.gran .lecciones { max-width: none; margin-left: calc(40 * var(--u)); margin-right: calc(40 * var(--u)); }

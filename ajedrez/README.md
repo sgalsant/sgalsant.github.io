@@ -176,7 +176,7 @@ Con una partida en marcha en cada tablero no se permite volver a un solo tablero
 
 ## Ajedrez 960 (Fischer Random)
 
-Se elige en «Jugar» con el selector «Clásico / Ajedrez 960»; cada partida nueva empieza en «Clásico». Al elegir 960 se sortea la posición (numeración oficial 0-959; la 518 es la clásica) y se puede pedir otra. Para enrocar se toca el rey y después su torre, que se marca con un anillo azul (o se arrastra el rey sobre ella). Cuenta para el ranking con las mismas condiciones que el clásico; la revancha mantiene la modalidad y sortea otra posición.
+Se elige en «Jugar» con el selector «Clásico / Ajedrez 960»; cada partida nueva empieza en «Clásico». Al elegir 960 se sortea la posición (numeración oficial 0-959; la 518 es la clásica) y se puede pedir otra, o tocar dos piezas de la fila para intercambiarlas; si la posición no cumple las reglas (alfiles del mismo color o rey fuera de las torres) se avisa y no deja empezar. Para enrocar se toca el rey y después su torre, que se marca con un anillo azul (o se arrastra el rey sobre ella). Cuenta para el ranking con las mismas condiciones que el clásico; la revancha mantiene la modalidad y sortea otra posición.
 
 `js/ajedrez960.js` amplía chess.js sin modificarlo: solo cambia el enroque. La partida guarda `variante: "960"`, `posicion960` y `fenInicial`; el PGN lleva `[Variant "Chess960"]`, `[SetUp "1"]` y `[FEN …]`, y se puede volver a importar. Comprobado contra python-chess: 200.188 posiciones y 4.445 enroques desde las 960 posiciones iniciales, sin diferencias.
 
