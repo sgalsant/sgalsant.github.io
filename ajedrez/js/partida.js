@@ -187,8 +187,8 @@
               el("button", { class: "chip", "aria-pressed": String(!estado.evaluacion), onclick: () => { estado.evaluacion = false; pintar(); } }, "Sin barra"),
               el("button", { class: "chip", "aria-pressed": String(estado.evaluacion), onclick: () => { estado.evaluacion = true; pintar(); } }, "📊 Mostrar quién va mejor")),
             el("p", { class: "nota" }, estado.evaluacion
-              ? "Se ve durante la partida y da pistas a los dos bandos: si cambia de golpe, alguien ha fallado."
-              : "No se verá quién va mejor durante la partida. Al repasarla después, sí.")),
+              ? "Se ve durante la partida y da pistas a los dos bandos: si cambia de golpe, alguien ha fallado. Se puede ocultar con «📊 Evaluación»."
+              : "La partida empieza sin la barra. Se puede mostrar cuando queráis con «📊 Evaluación».")),
           el("div", { class: "seccion" }, el("h2", {}, "Aspecto"),
             el("div", { class: "fila", style: "justify-content:space-between" }, Comp.resumenAspecto(estado.config),
               el("button", { class: "btn", onclick: async () => { const c = await Comp.editarAspecto(estado.config); if (c) { estado.config = c; pintar(); } } }, "Cambiar aspecto"))),
@@ -297,6 +297,7 @@
 
       const comentarios = Store.ajustes().comentarios;
       const acciones = [
+        reg.oficial === false && !reg.torneoId ? S.bEval = el("button", { class: "btn peq", "aria-pressed": String(!!reg.evaluacion), title: "Mostrar u ocultar la barra de evaluación", onclick: alternarEval }, "📊 Evaluación") : null,
         comentarios ? el("button", { class: "btn peq", onclick: comentar }, "💬 Comentar") : null,
         el("button", { class: "btn peq", onclick: cambiarAspecto }, "🎨 Aspecto"),
         el("button", { class: "btn peq", onclick: cambiarDisposicion }, "⇆ Disposición"),
@@ -840,6 +841,14 @@
     return Store.guardar("partidas", S.reg);
   }
 
+  /* Mostrar u ocultar la barra durante una partida libre (se recuerda al continuarla y en la revancha) */
+  function alternarEval() {
+    S.reg.evaluacion = !S.reg.evaluacion;
+    if (S.eval) { S.eval.destruir(); S.eval = null; }
+    else { S.eval = new BarraEvaluacion(S.zona, S.tablero); evaluar(); }
+    S.bEval.setAttribute("aria-pressed", String(S.reg.evaluacion));
+    if (S.terminada) Store.guardar("partidas", S.reg); else guardar();
+  }
   function evaluar() { if (S && S.eval) S.eval.poner(S.juego.fen(), { de960: Reglas.es960(S.reg), resultado: S.terminada ? S.reg.resultado : null }); }
 
   /* ---------- Final ---------- */

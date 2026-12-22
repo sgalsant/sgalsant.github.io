@@ -19,8 +19,16 @@
       if (params.primera != null) X.orden = [params.primera, ...X.orden.filter(i => i !== params.primera)];
       const volver = params.volver || "inicio";
       // Se sale con un toque (no al desplazarse para leer, que en el móvil no dispara «click») o con el botón
-      X.salir = ev => { ev.preventDefault(); ev.stopPropagation(); App.ir(volver); };
-      cont.append(el("button", { class: "esc-cerrar", onclick: X.salir }, volver === "historicas" ? "✕ Volver a la lista" : "✕ Volver al menú"));
+      X.salir = ev => { if (ev.target.closest(".barra-eval")) return; ev.preventDefault(); ev.stopPropagation(); App.ir(volver); };
+      // Al verlas desde la lista (repaso), con barra de evaluación; en reposo, sin ella
+      const repaso = volver === "historicas";
+      if (repaso) X.eval = new BarraEvaluacion(zonaTablero, X.tablero);
+      const bEval = repaso ? el("button", { class: "esc-cerrar", "aria-pressed": "true", title: "Mostrar u ocultar la barra de evaluación", onclick: ev => {
+        ev.stopPropagation();
+        if (X.eval) { X.eval.destruir(); X.eval = null; } else { X.eval = new BarraEvaluacion(zonaTablero, X.tablero); if (X.fen) X.eval.poner(X.fen); }
+        bEval.setAttribute("aria-pressed", String(!!X.eval));
+      } }, "📊 Evaluación") : null;
+      cont.append(el("div", { class: "esc-botones" }, bEval, el("button", { class: "esc-cerrar", onclick: X.salir }, repaso ? "✕ Volver a la lista" : "✕ Volver al menú")));
       setTimeout(() => X && cont.addEventListener("click", X.salir), 400);
       siguientePartida();
     },
@@ -28,6 +36,7 @@
       if (!X) return;
       X.vivo = false;
       X.tiempo.terminar();
+      if (X.eval) X.eval.destruir();
       X.tablero.destruir();
       X = null;
     },
@@ -117,11 +126,13 @@
       siguientePartida();
     }
   }
+  function evaluar(fen) { X.fen = fen; if (X.eval) X.eval.poner(fen); }
   async function reproducirPartida() {
     if (!X || !X.vivo) return;
     const h = HISTORICAS[X.orden[X.n++ % X.orden.length]];
     pintarInfo(h);
     const juego = new Reglas.Chess();
+    evaluar(juego.fen());
     await X.tablero.ponerPosicion(juego.fen(), { animar: false, sonido: false });
     X.tablero.marcarUltima(null, null);
     X.tablero.marcarJaque(null);
@@ -136,6 +147,7 @@
       X.info.querySelector(".esc-progreso div").style.width = ((i + 1) / jugadas.length) * 100 + "%";
       X.tablero.marcarUltima(m.from, m.to);
       X.tablero.marcarJaque(Reglas.reyEnJaque(juego));
+      evaluar(juego.fen());
       await X.tablero.ponerPosicion(juego.fen(), { pista: { de: m.from, a: m.to }, sonido: false });
       if (juego.isCheckmate()) { await X.tablero.efectoMate(Reglas.casillaRey(juego, juego.turn())); break; }
       await esperar(m.captured || juego.inCheck() ? 2100 : 1500);

@@ -820,9 +820,9 @@ body.gran .diagnostico pre { background: rgba(255,255,255,.06); color: #fff; fon
 #marca-boton:active { opacity: .75; }
 
 /* ---------- Barra de evaluación: ocupa una franja de la zona del tablero ---------- */
-.zona-tablero { --ancho-eval: clamp(26px, 3.4vw, 40px); }
-.zona-tablero.con-eval { display: grid; grid-template-columns: var(--ancho-eval) minmax(0, 1fr); column-gap: 6px; align-items: stretch; }
-.zona-tablero.con-eval.eval-tumbada { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto var(--ancho-eval); row-gap: 6px; justify-items: center; }
+.zona-tablero, .esc-tablero { --ancho-eval: clamp(26px, 3.4vw, 40px); }
+.con-eval { display: grid; grid-template-columns: var(--ancho-eval) minmax(0, 1fr); column-gap: 6px; align-items: stretch; }
+.con-eval.eval-tumbada { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto var(--ancho-eval); row-gap: 6px; justify-items: center; }
 .eval-tumbada .barra-eval { grid-row: 2; }
 .eval-tumbada .tablero-marco, .eval-tumbada .barra-eval { width: calc(100% - var(--ancho-eval) - 6px); }
 .barra-eval { position: relative; padding: 0; margin: 0; border: 2px solid #6b727a; border-radius: 8px; overflow: hidden; background: #24282d; cursor: pointer; font: inherit; min-width: 0; min-height: 0; }
@@ -842,4 +842,4 @@ body.gran .diagnostico pre { background: rgba(255,255,255,.06); color: #fff; fon
 [data-blancas="izquierda"].mandan-negras .ev-texto, [data-blancas="derecha"].mandan-blancas .ev-texto { right: 9px; top: 50%; transform: translateY(-50%); }
 .barra-eval.espera .ev-blancas { opacity: .55; } .barra-eval.error { border-color: var(--peligro); }
 @media (prefers-reduced-motion: reduce) { .ev-blancas { transition: none; } }
-.barra .btn[aria-pressed="false"] { opacity: .6; text-decoration: line-through; }
+.barra .btn[aria-pressed="false"], .esc-cerrar[aria-pressed="false"] { opacity: .6; text-decoration: line-through; }
