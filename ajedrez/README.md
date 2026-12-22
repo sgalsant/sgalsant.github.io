@@ -68,9 +68,9 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
   - «Parar relojes» detiene los dos y deja el tablero a la vista; «Continuar» los reanuda.
 
 - **Valoración de la experiencia:** al terminar cada partida, cada participante puede dar de 1 a 5 estrellas. En el modo docente, «Valoraciones» muestra la media y el reparto; también van en la descarga completa.
-- **Menú:** Torneo ya aparece, desactivado, hasta que esté listo. En «Aprender» están el tutorial, las partidas históricas y, desactivado, el futuro quiz.
+- **Menú:** Torneo ya aparece, desactivado, hasta que esté listo. En «Aprender» están el tutorial, el quiz y las partidas históricas.
 
-Pendiente: modo torneo (fase 2) y quiz.
+Pendiente: modo torneo (fase 2).
 
 ## Puesta en marcha
 
@@ -182,7 +182,14 @@ Se elige en «Jugar» con el selector «Clásico / Ajedrez 960»; cada partida n
 
 ## Aprender: tutorial
 
-Menú «🎓 Aprender»: «Tutorial», «Partidas históricas» y, desactivado, «Quiz» (próximamente). El tutorial tiene 12 lecciones cortas con 33 desafíos en el tablero (tablero, cada pieza, jaque, salir del jaque, mate, enroque, captura al paso y tablas), con textos en un globo, sin voz. Hay pista, repetir y volver atrás; las lecciones se pueden hacer en cualquier orden. La pantalla recuerda las lecciones hechas (`leccionesHechas` en ajustes) y «↺ Empezar de cero» las borra.
+Menú «🎓 Aprender»: «Tutorial», «Partidas históricas» y «Quiz». El tutorial tiene 12 lecciones cortas con 33 desafíos en el tablero (tablero, cada pieza, jaque, salir del jaque, mate, enroque, captura al paso y tablas), con textos en un globo, sin voz. Hay pista, repetir y volver atrás; las lecciones se pueden hacer en cualquier orden. La pantalla recuerda las lecciones hechas (`leccionesHechas` en ajustes) y «↺ Empezar de cero» las borra.
 
 - `js/lecciones.js`: contenido (posiciones y textos propios). Arriba se explican los tipos de paso.
 - `js/aprender.js`: pantallas y comprobación de cada desafío.
+
+## Quiz
+
+Refuerza el tutorial con 60 preguntas (5 por lección): elegir una opción, verdadero o falso, tocar casillas o hacer la jugada en el tablero. Se puede hacer un quiz de una lección (5 preguntas) o un repaso general (10 preguntas, cada una de una lección distinta). Hay una respuesta por pregunta, siempre con explicación; al final se enlazan las lecciones que conviene repasar y se pueden repetir las falladas. No pide nombre ni cuenta para el ranking; la pantalla guarda el mejor resultado de cada tema (`quizMejores` en ajustes).
+
+- `js/preguntas.js`: preguntas; arriba se explica el formato.
+- `js/quiz.js`: pantallas y corrección.

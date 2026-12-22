@@ -556,3 +556,25 @@ body.mitad .inicio .tarjeta.principal { flex-direction: row; align-items: center
 body.mitad .inicio .tarjeta.principal .ico { font-size: calc(130 * var(--u)); }
 body.mitad .inicio .tarjeta.principal b { font-size: calc(54 * var(--u)); }
 body.mitad .opciones-aprender { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.gran .titulo-quiz { max-width: none; margin: calc(30 * var(--u)) calc(40 * var(--u)) 0; font-size: calc(34 * var(--u)); }
+body.gran .leccion-ficha.quiz-general { border-color: #5aa0ff; } body.gran .quiz-general .marca { color: #8fc1ff; }
+body.gran .progreso-leccion .fallado { background: #ff7b72; }
+body.gran .cuenta-quiz { font-size: calc(24 * var(--u)); }
+body.gran .respuesta-leccion .explica { color: #fff; font-size: calc(30 * var(--u)); }
+body.gran .opciones-quiz { gap: calc(16 * var(--u)); }
+body.gran .opcion-quiz { font-size: calc(32 * var(--u)); min-height: calc(92 * var(--u)); }
+body.gran .opcion-quiz.bien { background: #1f7a3d; } body.gran .opcion-quiz.mal { background: #b3261e; }
+body.gran .fin-quiz { max-width: calc(1500 * var(--u)); } body.gran .fin-quiz h2 { font-size: calc(48 * var(--u)); } body.gran .fin-quiz .nota { font-size: calc(28 * var(--u)); }
+body.gran .nota-quiz { font-size: calc(56 * var(--u)); } body.gran .nota-quiz b { font-size: calc(160 * var(--u)); }
+body.gran .fin-quiz .lecciones { grid-template-columns: repeat(auto-fit, minmax(calc(420 * var(--u)), calc(460 * var(--u)))); margin-left: 0; margin-right: 0; }
+body.gran .acciones-fin-quiz { margin-top: calc(36 * var(--u)); gap: calc(18 * var(--u)); }
+@media (orientation: portrait) {   /* tutorial y quiz con dos tableros: que quepan el globo y los botones */
+  body.mitad .juego.leccion .zona-tablero { width: min(100%, calc(100dvh - var(--barra) - 380px)); }
+  body.mitad .juego.quiz .zona-tablero { width: min(100%, calc(100dvh - var(--barra) - 470px)); }
+  body.mitad .opciones-quiz { grid-template-columns: 1fr 1fr; }
+}
+body.gran .leccion-ficha.quiz-general { grid-column: 1 / -1; }
+body.mitad .texto-leccion { font-size: calc(28 * var(--u)); } body.mitad .respuesta-leccion { font-size: calc(27 * var(--u)); margin-top: calc(8 * var(--u)); } body.mitad .respuesta-leccion .explica { font-size: calc(25 * var(--u)); }
+body.mitad .globo { padding: calc(16 * var(--u)) calc(24 * var(--u)); }
+body.mitad .opcion-quiz { font-size: calc(27 * var(--u)); min-height: calc(76 * var(--u)); }
+@media (orientation: portrait) { body.mitad .juego.leccion .botones-leccion { grid-template-columns: 1fr 1fr 1fr 1.6fr; } }

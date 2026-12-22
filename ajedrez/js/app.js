@@ -290,7 +290,7 @@
           : tarjeta("⏯", "Continuar partida", "Ninguna en pausa", "#b36a00", null, "deshabilitada"),
         tarjeta("🧩", "Problemas", "Encuentra la mejor jugada", "#2e8b57", () => App.ir("problemas"), "problemas"),
         tarjeta("🏁", "Torneo", "Próximamente", "#b5473a", null, "deshabilitada"),
-        tarjeta("🎓", "Aprender", "Tutorial y partidas históricas", "#2a8c8c", () => App.ir("aprender"), "aprender"),
+        tarjeta("🎓", "Aprender", "Tutorial, quiz y partidas históricas", "#2a8c8c", () => App.ir("aprender"), "aprender"),
         ofrecer2 ? tarjeta("◫", "Dos tableros", "Dos partidas a la vez", "#0f6e74", async () => {
           await Store.guardarAjustes({ modoDos: true }); location.href = "dos.html"; }, "dos") : null,
         MESA ? tarjeta("▣", "Un solo tablero", "Volver a toda la pantalla", "#0f6e74", () => parent.postMessage({ ajedrez: "uno" }, "*"), "dos") : null,

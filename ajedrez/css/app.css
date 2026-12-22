@@ -783,3 +783,36 @@ body.gran .diagnostico pre { background: rgba(255,255,255,.06); color: #fff; fon
   .juego.leccion .botones-leccion .largo { display: none; }
   .juego.leccion .zona-tablero { width: min(100%, calc(100dvh - var(--barra) - 270px)); }
 }
+
+/* ---------- Quiz ---------- */
+.titulo-quiz { max-width: 1100px; margin: 22px auto 10px; font-size: 21px; }
+.quiz-general { border-color: var(--acento); }
+.progreso-leccion .fallado { background: var(--peligro); }
+.cuenta-quiz { margin: 0 0 6px; font-size: 15px; }
+.respuesta-leccion .explica { display: block; color: var(--tinta); font-weight: 400; font-size: 18px; line-height: 1.4; margin-top: 4px; }
+.opciones-quiz { display: grid; gap: 10px; } .opciones-quiz:empty { display: none; } .opciones-quiz.cortas { grid-template-columns: 1fr 1fr; }
+.opcion-quiz { font-size: 19px; min-height: 58px; white-space: normal; justify-content: center; text-align: center; }
+.opcion-quiz:disabled { opacity: .55; }
+.opcion-quiz.bien, .opcion-quiz.mal { opacity: 1; color: #fff; } .opcion-quiz.bien { background: #1f7a3d; border-color: #1f7a3d; } .opcion-quiz.mal { background: #b3261e; border-color: #b3261e; }
+.juego .navegacion.botones-quiz { display: grid; grid-template-columns: 1fr; }
+.fin-quiz { max-width: 1100px; margin: 0 auto; text-align: center; } .fin-quiz h2 { font-size: 28px; margin: 4px 0 14px; }
+.nota-quiz { font-size: 34px; } .nota-quiz b { font-size: 90px; line-height: 1.1; }
+.fin-quiz .lecciones { justify-content: center; grid-template-columns: repeat(auto-fit, minmax(260px, 340px)); }
+.acciones-fin-quiz { justify-content: center; margin-top: 24px; }
+@media (orientation: portrait), (max-width: 900px) {
+  .juego.quiz .opciones-quiz { order: 0; } .respuesta-leccion .explica { font-size: 15px; } .cuenta-quiz { font-size: 13px; margin-bottom: 2px; }
+  .opcion-quiz { min-height: 48px; font-size: 16px; } .opciones-quiz { gap: 8px; }
+}
+@media (orientation: portrait) and (max-width: 700px) {
+  .juego.quiz .zona-tablero { width: min(100%, max(200px, calc(100dvh - var(--barra) - 400px))); }
+  .juego.quiz .botones-quiz { position: sticky; bottom: 0; z-index: 5; background: var(--fondo); padding: 6px 0 4px; }
+}
+/* En vertical, al responder se quedan solo la opción correcta y la elegida: deja sitio a la explicación */
+@media (orientation: portrait) {
+  .opciones-quiz.respondida .opcion-quiz:not(.bien):not(.mal) { display: none; }
+}
+@media (orientation: portrait) and (max-width: 700px) {
+  .juego.quiz .opciones-quiz { grid-template-columns: 1fr 1fr; } .juego.quiz .opcion-quiz { font-size: 15px; padding: 6px 8px; line-height: 1.2; }
+}
+@media (max-width: 400px) { .juego.quiz .entrenador .cara { display: none; } .juego.quiz .globo { padding: 8px 12px; } .juego.quiz .texto-leccion { font-size: 16px; } }
+.botones-quiz .btn[hidden], .botones-quiz:has(.btn[hidden]) { display: none !important; }
