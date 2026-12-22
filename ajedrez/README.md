@@ -68,9 +68,9 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
   - «Parar relojes» detiene los dos y deja el tablero a la vista; «Continuar» los reanuda.
 
 - **Valoración de la experiencia:** al terminar cada partida, cada participante puede dar de 1 a 5 estrellas. En el modo docente, «Valoraciones» muestra la media y el reparto; también van en la descarga completa.
-- **Menú:** Torneo y Tutorial ya aparecen, desactivados, hasta que estén listos.
+- **Menú:** Torneo ya aparece, desactivado, hasta que esté listo. En «Aprender» está el tutorial y, desactivado, el futuro quiz.
 
-Pendiente: modo torneo (fase 2) y tutorial (fase 3).
+Pendiente: modo torneo (fase 2) y quiz.
 
 ## Puesta en marcha
 
@@ -179,3 +179,10 @@ Con una partida en marcha en cada tablero no se permite volver a un solo tablero
 Se elige en «Jugar» con el selector «Clásico / Ajedrez 960»; cada partida nueva empieza en «Clásico». Al elegir 960 se sortea la posición (numeración oficial 0-959; la 518 es la clásica) y se puede pedir otra. Para enrocar se toca el rey y después su torre, que se marca con un anillo azul (o se arrastra el rey sobre ella). Cuenta para el ranking con las mismas condiciones que el clásico; la revancha mantiene la modalidad y sortea otra posición.
 
 `js/ajedrez960.js` amplía chess.js sin modificarlo: solo cambia el enroque. La partida guarda `variante: "960"`, `posicion960` y `fenInicial`; el PGN lleva `[Variant "Chess960"]`, `[SetUp "1"]` y `[FEN …]`, y se puede volver a importar. Comprobado contra python-chess: 200.188 posiciones y 4.445 enroques desde las 960 posiciones iniciales, sin diferencias.
+
+## Aprender: tutorial
+
+Menú «🎓 Aprender»: «Tutorial» y, desactivado, «Quiz» (próximamente). El tutorial tiene 12 lecciones cortas con 33 desafíos en el tablero (tablero, cada pieza, jaque, salir del jaque, mate, enroque, captura al paso y tablas), con textos en un globo, sin voz. Hay pista, repetir y volver atrás; las lecciones se pueden hacer en cualquier orden. La pantalla recuerda las lecciones hechas (`leccionesHechas` en ajustes) y «↺ Empezar de cero» las borra.
+
+- `js/lecciones.js`: contenido (posiciones y textos propios). Arriba se explican los tipos de paso.
+- `js/aprender.js`: pantallas y comprobación de cada desafío.

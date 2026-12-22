@@ -531,3 +531,20 @@ body.gran .inicio .tarjeta .contador-tarjeta { font-size: calc(22 * var(--u)); p
 body.gran .modalidad { gap: calc(16 * var(--u)) calc(30 * var(--u)); margin-top: calc(20 * var(--u)); }
 body.gran .fila-960 span { width: calc(62 * var(--u)); height: calc(62 * var(--u)); }
 body.gran .linea-960 { gap: calc(14 * var(--u)); }
+body.gran .opciones-aprender { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: calc(1300 * var(--u)); }
+body.gran .cabecera-tutorial, body.gran .lecciones { max-width: none; margin-left: calc(40 * var(--u)); margin-right: calc(40 * var(--u)); }
+body.gran .cabecera-tutorial .nota { font-size: calc(28 * var(--u)); }
+body.gran .lecciones { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(22 * var(--u)); margin-top: calc(20 * var(--u)); }
+body.mitad .lecciones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.gran .leccion-ficha { background: var(--vidrio); color: #fff; border-color: var(--vidrio-borde); border-radius: calc(24 * var(--u)); padding: calc(24 * var(--u)); gap: calc(20 * var(--u)); }
+body.gran .leccion-ficha .ico { font-size: calc(70 * var(--u)); width: calc(90 * var(--u)); }
+body.gran .leccion-ficha b { font-size: calc(32 * var(--u)); } body.gran .leccion-ficha small { font-size: calc(22 * var(--u)); }
+body.gran .leccion-ficha .marca { font-size: calc(40 * var(--u)); }
+body.gran .leccion-ficha.hecha { border-color: #4cd07d; } body.gran .leccion-ficha.hecha .marca, body.gran .respuesta-leccion.bien { color: #7ef0a6; }
+body.gran .leccion-ficha.siguiente { border-color: #5aa0ff; } body.gran .leccion-ficha.siguiente .marca { color: #8fc1ff; }
+body.gran .progreso-leccion span { height: calc(14 * var(--u)); background: rgba(255, 255, 255, .16); }
+body.gran .progreso-leccion .pasado { background: #4cd07d; } body.gran .progreso-leccion .actual { background: #5aa0ff; }
+body.gran .entrenador { gap: calc(20 * var(--u)); } body.gran .entrenador .cara { width: calc(96 * var(--u)); height: calc(96 * var(--u)); font-size: calc(64 * var(--u)); }
+body.gran .globo { background: var(--vidrio); border-color: var(--vidrio-borde); border-radius: calc(28 * var(--u)); border-top-left-radius: calc(6 * var(--u)); padding: calc(28 * var(--u)) calc(32 * var(--u)); }
+body.gran .texto-leccion { font-size: calc(36 * var(--u)); } body.gran .respuesta-leccion { font-size: calc(34 * var(--u)); margin-top: calc(16 * var(--u)); }
+body.gran .respuesta-leccion.mal { color: #ffb3b3; }

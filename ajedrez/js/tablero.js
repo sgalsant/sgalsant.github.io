@@ -358,12 +358,14 @@
 
     /* ---------- Resaltes ---------- */
     marcarUltima(de, a) { this.ultima = de && a ? [de, a] : null; this.redibujarResaltes(); }
+    setEstrellas(lista) { this.estrellas = lista; this.redibujarResaltes(); }   // metas de los desafíos del tutorial
     marcarJaque(sq) { this.jaque = sq || null; this.redibujarResaltes(); }
     redibujarResaltes() {
       this.resaltes.innerHTML = "";
       const poner = (sq, clase) => { const d = UI.el("div", { class: "t-resalte " + clase }); this.colocar(d, sq); this.resaltes.append(d); return d; };
       if (this.ultima) this.ultima.forEach(sq => poner(sq, "ultima"));
       if (this.jaque) poner(this.jaque, "jaque");
+      (this.estrellas || []).forEach(sq => (poner(sq, "estrella").textContent = "★"));
       if (this.seleccion) {
         poner(this.seleccion.sq, "seleccion");
         (this.seleccion.destinos || []).forEach(d => poner(d.a, d.enroque960 ? "anillo enroque" : d.captura ? "anillo" : "punto"));
