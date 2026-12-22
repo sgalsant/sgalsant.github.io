@@ -53,7 +53,7 @@
         const pts = Reglas.puntosPartida(rec);
         info.innerHTML = `<b>♔ ${esc(rec.blancas.nombre)} &nbsp;${Reglas.resultadoCorto(rec.resultado)}&nbsp; ♚ ${esc(rec.negras.nombre)}</b>
           <div class="nota">Inicio: ${UI.fecha(rec.inicio)}${rec.fin ? ` · fin: ${UI.fecha(rec.fin)} · duración: ${UI.duracion(rec.inicio, rec.fin)}` : ""}</div>
-          <div class="nota">${rec.oficial === false ? "Partida libre · " : ""}${rec.ritmo ? rec.ritmo.min + "+" + rec.ritmo.inc : "sin reloj"}${rec.causa ? " · " + esc(Reglas.CAUSAS[rec.causa] || rec.causa) : ""}
+          <div class="nota">${Reglas.es960(rec) ? "Ajedrez 960 · " : ""}${rec.oficial === false ? "Partida libre · " : ""}${rec.ritmo ? rec.ritmo.min + "+" + rec.ritmo.inc : "sin reloj"}${rec.causa ? " · " + esc(Reglas.CAUSAS[rec.causa] || rec.causa) : ""}
           ${rec.torneoNombre ? " · " + esc(rec.torneoNombre) + (rec.ronda ? ", ronda " + rec.ronda : "") : ""}</div>
           ${rec.estado === "terminada" && !pts && !rec.importada ? `<span class="etiqueta aviso" style="margin:6px 0 0">${rec.oficial === false ? "Libre: no cuenta para el ranking" : "No puntúa"}</span>` : ""}
           ${(rec.deshechas || []).length ? `<div class="nota">Jugadas deshechas con permiso: ${rec.deshechas.length}</div>` : ""}`;

@@ -37,6 +37,7 @@
       estado.estiloReloj = params.estiloReloj || aj.ultimoEstiloReloj || "paneles";
       estado.pulsar = params.pulsar !== undefined ? params.pulsar : (aj.ultimoPulsar !== undefined ? aj.ultimoPulsar : true);
       estado.avanzado = !!params.avanzado || estado.oficial;
+      estado.variante = "clasico";   // siempre se empieza en clásico: el 960 se elige en cada partida
       const { cuerpo, barra } = App.pantalla(raiz, "Jugar");
       const tituloEl = barra.querySelector("h1");
 
@@ -56,6 +57,24 @@
       const pintar = () => {
         tituloEl.textContent = estado.avanzado ? "Configurar la partida" : "Jugar";
         if (estado.avanzado) pintarAvanzado(); else pintarSencillo();
+      };
+
+      /* Clásico o Ajedrez 960. Al elegir 960 se sortea la posición y se muestra en una sola línea. */
+      const selectorModalidad = () => {
+        const es = estado.variante === "960";
+        const elegir = v => { estado.variante = v; if (v === "960") estado.posicion960 = Ajedrez960.sortear(); pintar(); };
+        const caja = el("div", { class: "modalidad" }, el("div", { class: "chips", role: "group", "aria-label": "Modalidad" },
+          el("button", { class: "chip", "aria-pressed": String(!es), onclick: () => elegir("clasico") }, "♞ Clásico"),
+          el("button", { class: "chip", "aria-pressed": String(es), onclick: () => { if (!es) elegir("960"); } }, "🎲 Ajedrez 960")));
+        if (es) {
+          const t = infoTablero(estado.config.tablero);
+          caja.append(el("div", { class: "linea-960" },
+            el("div", { class: "fila-960", title: "Primera fila de las blancas (las negras, enfrente, igual)" }, ...[...Ajedrez960.fila(estado.posicion960)].map((p, i) =>
+              el("span", { style: `background:${i % 2 ? t.claro : t.oscuro}` }, el("img", { alt: p, src: rutaPieza(estado.config.piezas, "w" + p) })))),
+            el("button", { class: "btn peq", onclick: () => { estado.posicion960 = Ajedrez960.sortear(estado.posicion960); pintar(); } }, "🎲 Otra posición"),
+            el("button", { class: "btn peq", "aria-label": "Qué es el Ajedrez 960", onclick: explicar960 }, "ⓘ Reglas")));
+        }
+        return caja;
       };
 
       /* Vista sencilla: se elige el tiempo y se juega enseguida con la configuración de siempre. */
@@ -79,6 +98,7 @@
           el("div", { class: "jugar-sencillo" },
             el("h2", {}, "Elige el tiempo y empieza a jugar"),
             el("p", { class: "nota" }, "Partida libre: se guarda, pero no cuenta para el ranking."),
+            selectorModalidad(),
             rejilla,
             el("p", { class: "nota resumen-config" }, resumen),
             el("div", { class: "fila acciones-jugar" },
@@ -124,6 +144,7 @@
                   el("button", { class: "btn prim", onclick: async () => {
                     if (await UI.pedirPIN("Partida para el ranking")) { estado.oficial = true; pintar(); }
                   } }, "🔒 Partida para el ranking (docente)"))),
+          el("div", { class: "seccion" }, el("h2", {}, "Modalidad"), selectorModalidad()),
           el("div", { class: "seccion" }, el("h2", {}, "Ritmo de juego (minutos + segundos por jugada)"), ritmos),
           el("div", { class: "seccion" }, el("h2", {}, "Jugadas que se pueden deshacer (con permiso del rival)"), limites),
           estado.ritmo ? el("div", { class: "seccion" }, el("h2", {}, "Reloj"),
@@ -153,6 +174,14 @@
       pintar();
     }
   };
+
+  function explicar960() {
+    return UI.modal({ titulo: "🎲 Ajedrez 960", contenido: `<ul class="reglas-960">
+      <li><b>Las piezas de la primera fila se sortean</b>, iguales para los dos bandos: un alfil en cada color y el rey entre las dos torres. Hay 960 posiciones posibles.</li>
+      <li><b>Se juega como siempre.</b> Los peones no cambian y se gana igual.</li>
+      <li><b>Para enrocar, toca el rey y después la torre.</b> El rey y la torre acaban donde en el ajedrez clásico: rey en g y torre en f (corto), o rey en c y torre en d (largo).</li></ul>
+      <p class="nota">También se llama «Fischer Random», porque lo propuso Bobby Fischer.</p>`, botones: [{ texto: "Entendido", valor: true, clase: "prim" }] });
+  }
 
   /* Categoría según las Leyes del Ajedrez de la FIDE: se suma el tiempo inicial y 60 veces el incremento
      (es decir, el incremento en segundos cuenta como minutos). Hasta 10 min: relámpago; más de 10 y menos de 60: rápida;
@@ -193,7 +222,9 @@
 
   function crearRegistro(n) {
     const ms = n.ritmo ? n.ritmo.min * 60000 : null;
+    const de960 = n.variante === "960" ? { variante: "960", posicion960: n.posicion960, fenInicial: Ajedrez960.fen(n.posicion960) } : {};
     return {
+      ...de960,
       tipo: "partida", estado: "en_curso", dispositivo: Store.dispositivo(),   // pantalla en la que se inició
       oficial: !!n.oficial,
       blancas: n.oficial && n.blancas ? { id: n.blancas.id, nombre: n.blancas.nombre, grupo: n.blancas.grupo || "" } : { id: null, nombre: "Blancas", grupo: "" },
@@ -221,7 +252,7 @@
         UI.aviso(reg.causa === "caducada" ? `Esta partida ya no se puede continuar: no se jugó en ${Store.ajustes().caducidadDias} días.` : "Esta partida ya ha terminado.", 4000);
         App.ir("continuar"); return;
       }
-      const juego = new Reglas.Chess(reg.fenInicial || Reglas.DEFAULT_POSITION);
+      const juego = Reglas.juegoDePartida(reg);
       reg.jugadas.forEach(j => juego.move({ from: j.de, to: j.a, promotion: j.promocion || undefined }));
 
       App.partidaAbierta = reg.id;   // no caduca mientras se juega
@@ -240,7 +271,7 @@
         el("button", { class: "btn peq", onclick: cambiarEstiloReloj }, "⏱ Reloj"),
         el("button", { class: "btn peq", onclick: pedirParada }, "⏸ Parar relojes")
       ];
-      const { pantalla, cuerpo } = App.pantalla(raiz, reg.oficial === false ? "Partida libre (no cuenta para el ranking)" : `${reg.blancas.nombre} contra ${reg.negras.nombre}${reg.torneoNombre ? " · " + reg.torneoNombre : ""}`, { acciones });
+      const { pantalla, cuerpo } = App.pantalla(raiz, (Reglas.es960(reg) ? "960 · " : "") + (reg.oficial === false ? "Partida libre (no cuenta para el ranking)" : `${reg.blancas.nombre} contra ${reg.negras.nombre}${reg.torneoNombre ? " · " + reg.torneoNombre : ""}`), { acciones });
       cuerpo.remove();
       const zona = el("div", { class: "zona-tablero", style: "position:relative" });
       S.juegoEl = el("div", { class: "juego" });
@@ -848,6 +879,7 @@
       if (reg.oficial) oficial = await UI.pedirPIN("Revancha para el ranking (si se cancela, será una partida libre)");
       App.ir("partida", { nueva: { oficial, blancas: oficial ? jug(reg.negras.id) || reg.negras : null, negras: oficial ? jug(reg.blancas.id) || reg.blancas : null,
         ladoBlancas: reg.ladoBlancas === "b" ? "a" : "b",
+        variante: reg.variante, posicion960: Reglas.es960(reg) ? Ajedrez960.sortear(reg.posicion960) : undefined,   // misma modalidad, otra posición
         ritmo: reg.ritmo, limite: reg.limiteDeshacer, config: reg.config, disposicion: reg.disposicion, estiloReloj: reg.estiloReloj, pulsar: reg.pulsar } });
     } else if (reg.torneoId) App.ir("torneo", { id: reg.torneoId });
     else App.ir("inicio");

@@ -112,7 +112,7 @@
         titulo: `${p.blancas.nombre} – ${p.negras.nombre}`,
         celdas: [UI.fecha(p.inicio), UI.finCorto(p.inicio, p.fin),
           [el("b", {}, `${p.blancas.nombre} – ${p.negras.nombre}`), p.torneoNombre ? el("span", { class: "etiqueta ok" }, p.torneoNombre) : null,
-            p.oficial === false ? el("span", { class: "etiqueta" }, "libre") : null, p.clavePausa ? el("span", { class: "etiqueta aviso" }, "🔒 contraseña") : null],
+            p.oficial === false ? el("span", { class: "etiqueta" }, "libre") : null, Reglas.es960(p) ? el("span", { class: "etiqueta" }, "960") : null, p.clavePausa ? el("span", { class: "etiqueta aviso" }, "🔒 contraseña") : null],
           Reglas.textoResultado(p),
           p.estado !== "terminada" || p.importada || p.oficial === false ? "—" : cuenta ? el("span", { class: "etiqueta ok" }, "puntúa") : el("span", { class: "etiqueta aviso" }, p.anulada ? "anulada" : "no puntúa")],
         acciones: [
@@ -331,11 +331,11 @@
       ].join("\r\n") },
       { nombre: "copia_completa.json", texto: JSON.stringify(datos, null, 1) },
       { nombre: "partidas.pgn", texto: terminadas.map(Reglas.pgnDePartida).join("\n") },
-      { nombre: "partidas.csv", texto: csv([["Inicio", "Fin", "Duración", "Tipo", "Blancas", "Grupo blancas", "Negras", "Grupo negras", "Resultado", "Motivo", "Movimientos", "Ritmo", "Puntúa", "Torneo", "Ronda", "Pantalla"]]
+      { nombre: "partidas.csv", texto: csv([["Inicio", "Fin", "Duración", "Tipo", "Blancas", "Grupo blancas", "Negras", "Grupo negras", "Resultado", "Motivo", "Movimientos", "Ritmo", "Puntúa", "Torneo", "Ronda", "Pantalla", "Modalidad"]]
         .concat(partidas.map(p => [UI.fecha(p.inicio), UI.fecha(p.fin), UI.duracion(p.inicio, p.fin), p.oficial === false ? "libre" : "ranking", p.blancas.nombre, p.blancas.grupo, p.negras.nombre, p.negras.grupo,
           p.estado === "terminada" ? Reglas.resultadoCorto(p.resultado) : Reglas.textoResultado(p), Reglas.CAUSAS[p.causa] || "",
           Math.ceil(p.jugadas.length / 2), p.ritmo ? `${p.ritmo.min}+${p.ritmo.inc}` : "sin reloj",
-          Reglas.puntosPartida(p) ? "sí" : "no", p.torneoNombre || "", p.ronda || "", p.pantalla || pantalla]))) },
+          Reglas.puntosPartida(p) ? "sí" : "no", p.torneoNombre || "", p.ronda || "", p.pantalla || pantalla, Reglas.es960(p) ? "Ajedrez 960" : "Clásico"]))) },
       { nombre: "ranking.csv", texto: csvRanking(ranking) },
       { nombre: "jugadores.csv", texto: csv([["Nombre", "Grupo", "Activo", "Alta"]]
         .concat(Store.todos("jugadores").map(j => [j.nombre, j.grupo, j.activo === false ? "no" : "sí", UI.fecha(j.creado)]))) },

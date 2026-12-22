@@ -364,7 +364,7 @@
         const lista = el("div", { class: "lista-pausadas" });
         enCurso.forEach(p => lista.append(el("div", { class: "fila-pausada" },
           el("button", { class: "retomar", onclick: () => App.ir("partida", { reanudar: p.id }) },
-            el("span", { class: "nombres" }, (p.clavePausa ? "🔒 " : "") + (p.oficial === false ? "Partida libre" : `${p.blancas.nombre} – ${p.negras.nombre}`)),
+            el("span", { class: "nombres" }, (p.clavePausa ? "🔒 " : "") + (p.oficial === false ? "Partida libre" : `${p.blancas.nombre} – ${p.negras.nombre}`), Reglas.es960(p) ? el("span", { class: "etiqueta" }, "960") : null),
             el("span", { class: "detalle" }, `empezada ${UI.fecha(p.inicio)} · parada ${paradaEl(p.modificado || p.inicio)}` +
               ` · ${Math.ceil(p.jugadas.length / 2)} ${Math.ceil(p.jugadas.length / 2) === 1 ? "jugada" : "jugadas"}` + (p.jugadas.length ? ` · última: ${Reglas.sanES(p.jugadas[p.jugadas.length - 1].san)}` : "") +
               (p.ritmo ? ` · relojes ${UI.reloj(p.relojes.w)} / ${UI.reloj(p.relojes.b)}` : "") +

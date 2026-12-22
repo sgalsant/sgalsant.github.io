@@ -4,6 +4,11 @@
   const PUNTOS = { victoria: 4, tablas: 2, derrota: 1 };
   const MIN_MOVIMIENTOS = 10;   // por jugador, para que la partida puntúe (no se aplica en torneos)
 
+  /* Juego de reglas adecuado: chess.js, o su ampliación si la partida es de Ajedrez 960 (o la FEN tiene un enroque de 960). */
+  const crearJuego = (fen, op) => new (Ajedrez960.esFen960(fen) ? Ajedrez960.Chess960 : Chess)(fen || DEFAULT_POSITION, op);
+  const juegoDePartida = p => (es960(p) ? new Ajedrez960.Chess960(p.fenInicial || DEFAULT_POSITION) : crearJuego(p.fenInicial));
+  const es960 = p => !!p && p.variante === "960";
+
   const CAUSAS = {
     mate: "jaque mate", rendicion: "rendición", tiempo: "tiempo agotado",
     ahogado: "rey ahogado", repeticion: "triple repetición", cincuenta: "regla de los 50 movimientos",
@@ -14,7 +19,7 @@
   function destinos(juego, sq) {
     return juego.moves({ square: sq, verbose: true })
       .filter((m, i, arr) => arr.findIndex(x => x.to === m.to) === i)
-      .map(m => ({ a: m.to, captura: !!m.captured }));
+      .map(m => ({ a: m.to, captura: !!m.captured, enroque960: m.san.startsWith("O-O") && !!juego.get(m.to) }));
   }
 
   function casillaRey(juego, color) {
@@ -45,7 +50,7 @@
 
   /* Reproduce las jugadas de una partida y devuelve los pasos para el visor. */
   function pasosDePartida(partida) {
-    const juego = new Chess(partida.fenInicial || DEFAULT_POSITION);
+    const juego = juegoDePartida(partida);
     const pasos = [{ fen: juego.fen(), etiqueta: "Inicio", comentario: partida.comentarioInicial || "" }];
     (partida.jugadas || []).forEach((j, i) => {
       const color = juego.turn();
@@ -69,7 +74,7 @@
   }
 
   function pgnDePartida(partida) {
-    const juego = new Chess(partida.fenInicial || DEFAULT_POSITION);
+    const juego = juegoDePartida(partida);
     const cab = {
       Event: partida.torneoNombre || "Partida en el aula",
       Site: "IES Ana Luisa Benítez" + (partida.pantalla ? " · " + partida.pantalla : ""),
@@ -91,6 +96,7 @@
       cab.Animations = partida.config.animacion;
     }
     if (partida.fenInicial && partida.fenInicial !== DEFAULT_POSITION) { cab.SetUp = "1"; cab.FEN = partida.fenInicial; }
+    if (es960(partida)) { cab.Variant = "Chess960"; cab.SetUp = "1"; cab.FEN = partida.fenInicial; }
     for (const [k, v] of Object.entries(cab)) juego.setHeader(k, v);
     if (partida.comentarioInicial) juego.setComment(partida.comentarioInicial);
     (partida.jugadas || []).forEach(j => {
@@ -104,7 +110,8 @@
 
   /* Lee un PGN y lo convierte en una partida para el visor. */
   function partidaDePGN(texto) {
-    const juego = new Chess();
+    const v960 = /\[\s*Variant\s+"(chess\s*960|fischer\s*random|fischerandom)[^"]*"/i.test(texto) || Ajedrez960.esFen960((texto.match(/\[\s*FEN\s+"([^"]+)"/i) || [])[1]);
+    const juego = v960 ? new Ajedrez960.Chess960() : new Chess();
     juego.loadPgn(texto);
     const cab = juego.getHeaders ? juego.getHeaders() : juego.header();
     const comentarios = new Map(juego.getComments().map(c => [c.fen, c.comment]));
@@ -114,8 +121,8 @@
     return {
       tipo: "partida", estado: "terminada", importada: true,
       blancas: { id: null, nombre: cab.White || "?" }, negras: { id: null, nombre: cab.Black || "?" },
-      inicio: new Date().toISOString(), resultado: cab.Result || "*", fenInicial: inicial !== DEFAULT_POSITION ? inicial : null,
-      jugadas, puntua: false,
+      inicio: new Date().toISOString(), resultado: cab.Result || "*", fenInicial: v960 || inicial !== DEFAULT_POSITION ? inicial : null,
+      variante: v960 ? "960" : undefined, jugadas, puntua: false,
       config: cab.PieceSet ? { piezas: cab.PieceSet, tablero: cab.BoardTheme || "madera", animacion: cab.Animations || "sutil", velocidad: 1, sonido: true } : null
     };
   }
@@ -185,7 +192,7 @@
   const sanES = san => String(san || "").replace(/[KQRBN]/g, c => ({ K: "R", Q: "D", R: "T", B: "A", N: "C" }[c]));
 
   window.Reglas = {
-    sanES,
+    sanES, crearJuego, juegoDePartida, es960,
     Chess, DEFAULT_POSITION, PUNTOS, MIN_MOVIMIENTOS, CAUSAS,
     destinos, casillaRey, reyEnJaque, puedeGanar, finalAutomatico,
     pasosDePartida, pgnDePartida, partidaDePGN, problemasPosicion, fenDeMapa,

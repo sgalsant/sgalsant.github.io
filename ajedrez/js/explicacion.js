@@ -17,7 +17,7 @@
 
   /* Juego para comprobar movimientos en la posición actual. Admite posiciones incompletas
      (por ejemplo, solo una torre para explicar cómo se mueve). */
-  function juegoDe(fen) { try { return new Reglas.Chess(fen, { skipValidation: true }); } catch (e) { return null; } }
+  function juegoDe(fen) { try { return Reglas.crearJuego(fen, { skipValidation: true }); } catch (e) { return null; } }
   const juegoActual = () => juegoDe(pasoActual().fen);
   const hayDosReyes = mapa => Object.values(mapa).includes("wK") && Object.values(mapa).includes("bK");
 
@@ -44,10 +44,11 @@
     const color = cod[0] === "w" ? "blancas" : "negras", tipo = cod[1];
     if (cod[0] !== turno) return `ahora le toca mover a las ${turno === "w" ? "blancas" : "negras"}`;
     const destino = mapa[a];
-    if (destino && destino[0] === cod[0]) return "en esa casilla ya hay una pieza de tu color";
-    if (destino && destino[1] === "K") return "el rey no se puede capturar";
     const g = juegoDe(fen);
-    if (g && g.moves({ square: de, verbose: true }).some(m => m.to === a)) return null;
+    const legal = !!g && g.moves({ square: de, verbose: true }).some(m => m.to === a);
+    if (destino && destino[0] === cod[0]) return legal ? null : "en esa casilla ya hay una pieza de tu color";   // legal: enroque de Ajedrez 960
+    if (destino && destino[1] === "K") return "el rey no se puede capturar";
+    if (legal) return null;
     // ¿Sería posible si no importara el jaque? Se prueba quitando el rey propio.
     if (tipo !== "K") {
       const sinRey = Object.assign({}, mapa);

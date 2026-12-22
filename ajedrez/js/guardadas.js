@@ -53,6 +53,7 @@
             else if (p.importada) etiquetas.push(el("span", { class: "etiqueta" }, "importada"));
             else if (p.oficial === false) etiquetas.push(el("span", { class: "etiqueta" }, "libre"));
             else if (!Reglas.puntosPartida(p)) etiquetas.push(el("span", { class: "etiqueta aviso" }, "no puntúa"));
+            if (Reglas.es960(p)) etiquetas.push(el("span", { class: "etiqueta" }, "960"));
             if (p.clavePausa) etiquetas.push(el("span", { class: "etiqueta aviso" }, "🔒 con contraseña"));
             if (p.torneoNombre) etiquetas.push(el("span", { class: "etiqueta ok" }, p.torneoNombre));
             t.append(el("tr", { class: "clic", onclick: () => abrirPartida(p) },

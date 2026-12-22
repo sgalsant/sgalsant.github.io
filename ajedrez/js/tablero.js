@@ -366,7 +366,7 @@
       if (this.jaque) poner(this.jaque, "jaque");
       if (this.seleccion) {
         poner(this.seleccion.sq, "seleccion");
-        (this.seleccion.destinos || []).forEach(d => poner(d.a, d.captura ? "anillo" : "punto"));
+        (this.seleccion.destinos || []).forEach(d => poner(d.a, d.enroque960 ? "anillo enroque" : d.captura ? "anillo" : "punto"));
       }
     }
 
@@ -492,7 +492,8 @@
 
       // Tocar otra pieza del mismo color que la marcada cambia la selección (no se mueve encima de ella)
       if (this.seleccion && sq !== this.seleccion.sq && this.mapa[sq] && this.mapa[this.seleccion.sq] &&
-          this.mapa[sq][0] === this.mapa[this.seleccion.sq][0] && this.op.puedeMover(sq, this.mapa[sq])) {
+          this.mapa[sq][0] === this.mapa[this.seleccion.sq][0] && this.op.puedeMover(sq, this.mapa[sq]) &&
+          !this.seleccion.destinos.some(d => d.a === sq)) {   // (en Ajedrez 960 se enroca tocando el rey y después su torre)
         this.seleccionar(sq);
         if (this.op.arrastrar) this.iniciarArrastre(ev, sq, false);
         return;

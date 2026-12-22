@@ -733,3 +733,13 @@ body.gran .diagnostico pre { background: rgba(255,255,255,.06); color: #fff; fon
 .esc-error { font-size: 22px; color: #ffb3b3; }
 /* Contador de partidas iniciadas en la casilla «Jugar» */
 .tarjeta .contador-tarjeta { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 700; background: rgba(0, 0, 0, .22); border-radius: 999px; padding: 3px 12px; }
+
+/* ---------- Modalidad: clásico o Ajedrez 960 ---------- */
+.modalidad { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 14px 0 0; }
+.seccion .modalidad { margin: 0; }
+.linea-960 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fila-960 { display: flex; border-radius: 8px; overflow: hidden; border: 2px solid var(--linea); }
+.fila-960 span { width: 38px; height: 38px; display: block; }
+.fila-960 img { width: 100%; height: 100%; display: block; }
+.reglas-960 { margin: 0 0 12px; padding-left: 22px; } .reglas-960 li { margin-bottom: 10px; }
+.t-resalte.anillo.enroque { box-shadow: inset 0 0 0 5px rgba(20, 120, 255, .75); }
