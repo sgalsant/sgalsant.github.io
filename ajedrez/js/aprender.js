@@ -1,4 +1,4 @@
-/* Aprender: tutorial interactivo (lecciones cortas con desafíos en el tablero) y, más adelante, un quiz.
+/* Aprender: tutorial interactivo (lecciones cortas con desafíos en el tablero), acceso a las partidas históricas y, más adelante, un quiz.
  * El contenido está en js/lecciones.js. Todo por escrito, sin voz. */
 (function () {
   const { el } = UI;
@@ -15,6 +15,10 @@
           el("span", { class: "ico" }, "🎓"),
           el("div", {}, el("b", {}, "Tutorial"), el("small", {}, "Aprende a jugar desde cero, paso a paso"),
             el("span", { class: "nivel-datos" }, n ? `${n} de ${total} lecciones` : `${total} lecciones`))),
+        el("button", { class: "tarjeta historicas", style: "background:#7a3fa0", onclick: () => App.ir("historicas") },
+          el("span", { class: "ico" }, "✨"),
+          el("div", {}, el("b", {}, "Partidas históricas"), el("small", {}, "Mira cómo se jugaron las más famosas"),
+            el("span", { class: "nivel-datos" }, `${HISTORICAS.length} partidas`))),
         el("button", { class: "tarjeta", style: "background:#8a5a12", disabled: true, "aria-disabled": "true" },
           el("span", { class: "ico" }, "❓"),
           el("div", {}, el("b", {}, "Quiz"), el("small", {}, "Próximamente")))));

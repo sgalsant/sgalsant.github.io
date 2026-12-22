@@ -52,7 +52,7 @@
 
   App.pantallas.historicas = {
     montar(raiz) {
-      const { cuerpo } = App.pantalla(raiz, "Partidas históricas");
+      const { cuerpo } = App.pantalla(raiz, "Partidas históricas", { volver: "aprender" });
       const lista = el("div", { class: "lista-historicas" });
       const contador = el("span", { class: "nota contador-historicas" });
       const chips = el("div", { class: "chips filtros-historicas" });

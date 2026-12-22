@@ -68,7 +68,7 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
   - «Parar relojes» detiene los dos y deja el tablero a la vista; «Continuar» los reanuda.
 
 - **Valoración de la experiencia:** al terminar cada partida, cada participante puede dar de 1 a 5 estrellas. En el modo docente, «Valoraciones» muestra la media y el reparto; también van en la descarga completa.
-- **Menú:** Torneo ya aparece, desactivado, hasta que esté listo. En «Aprender» está el tutorial y, desactivado, el futuro quiz.
+- **Menú:** Torneo ya aparece, desactivado, hasta que esté listo. En «Aprender» están el tutorial, las partidas históricas y, desactivado, el futuro quiz.
 
 Pendiente: modo torneo (fase 2) y quiz.
 
@@ -164,7 +164,7 @@ Los textos usan formas neutras («participante», «profesorado», «docente», 
 
 ## Partidas históricas
 
-100 partidas (`js/historicas.js`, unos 63 KB): las 10 iniciales, 28 partidas célebres con su historia (Morphy, Fischer–Spaski 1972, Kárpov–Kaspárov 1985, Deep Blue, Krámnik–Fritz, Duda–Carlsen 2020…) y partidas decisivas de los campeonatos del mundo de 1935 a 2023, 19 de ellas desde 2016 (mundiales de 2016, 2018, 2021 y 2023 y torneos de élite). Las jugadas se han tomado de las colecciones de pgnmentor.com (a través del repositorio público Dragjon/chessdatabase) y se han comprobado jugada a jugada. La lista «Partidas históricas» permite filtrar por época o solo campeonatos del mundo, y buscar por jugador, lugar o año.
+Están en «Aprender». 100 partidas (`js/historicas.js`, unos 63 KB): las 10 iniciales, 28 partidas célebres con su historia (Morphy, Fischer–Spaski 1972, Kárpov–Kaspárov 1985, Deep Blue, Krámnik–Fritz, Duda–Carlsen 2020…) y partidas decisivas de los campeonatos del mundo de 1935 a 2023, 19 de ellas desde 2016 (mundiales de 2016, 2018, 2021 y 2023 y torneos de élite). Las jugadas se han tomado de las colecciones de pgnmentor.com (a través del repositorio público Dragjon/chessdatabase) y se han comprobado jugada a jugada. La lista «Partidas históricas» permite filtrar por época o solo campeonatos del mundo, y buscar por jugador, lugar o año.
 
 ## Diseño «60 aniversario IES ALB»
 
@@ -182,7 +182,7 @@ Se elige en «Jugar» con el selector «Clásico / Ajedrez 960»; cada partida n
 
 ## Aprender: tutorial
 
-Menú «🎓 Aprender»: «Tutorial» y, desactivado, «Quiz» (próximamente). El tutorial tiene 12 lecciones cortas con 33 desafíos en el tablero (tablero, cada pieza, jaque, salir del jaque, mate, enroque, captura al paso y tablas), con textos en un globo, sin voz. Hay pista, repetir y volver atrás; las lecciones se pueden hacer en cualquier orden. La pantalla recuerda las lecciones hechas (`leccionesHechas` en ajustes) y «↺ Empezar de cero» las borra.
+Menú «🎓 Aprender»: «Tutorial», «Partidas históricas» y, desactivado, «Quiz» (próximamente). El tutorial tiene 12 lecciones cortas con 33 desafíos en el tablero (tablero, cada pieza, jaque, salir del jaque, mate, enroque, captura al paso y tablas), con textos en un globo, sin voz. Hay pista, repetir y volver atrás; las lecciones se pueden hacer en cualquier orden. La pantalla recuerda las lecciones hechas (`leccionesHechas` en ajustes) y «↺ Empezar de cero» las borra.
 
 - `js/lecciones.js`: contenido (posiciones y textos propios). Arriba se explican los tipos de paso.
 - `js/aprender.js`: pantallas y comprobación de cada desafío.
