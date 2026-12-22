@@ -578,8 +578,4 @@ body.mitad .texto-leccion { font-size: calc(28 * var(--u)); } body.mitad .respue
 body.mitad .globo { padding: calc(16 * var(--u)) calc(24 * var(--u)); }
 body.mitad .opcion-quiz { font-size: calc(27 * var(--u)); min-height: calc(76 * var(--u)); }
 @media (orientation: portrait) { body.mitad .juego.leccion .botones-leccion { grid-template-columns: 1fr 1fr 1fr 1.6fr; } }
-body.gran .zona-tablero, body.gran .esc-tablero { --ancho-eval: calc(60 * var(--u)); } body.mitad .zona-tablero { --ancho-eval: calc(48 * var(--u)); }
-.escaparate .esc-botones { position: absolute; top: calc(22 * var(--u)); right: calc(24 * var(--u)); z-index: 3; display: flex; gap: calc(14 * var(--u)); }
-.escaparate .esc-botones .esc-cerrar { position: static; }
-@media (max-width: 900px), (orientation: portrait) { .escaparate .esc-botones { position: fixed; top: calc(var(--marca-h) + 8px); right: 12px; gap: 8px; } }
-body.mitad .escaparate .esc-botones { top: calc(14 * var(--u)); }
+body.gran .zona-tablero { --ancho-eval: calc(60 * var(--u)); } body.mitad .zona-tablero { --ancho-eval: calc(48 * var(--u)); }

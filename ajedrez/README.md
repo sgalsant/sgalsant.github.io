@@ -206,7 +206,7 @@ Refuerza el tutorial con 60 preguntas (5 por lección): elegir una opción, verd
 
 ## Barra de evaluación (Stockfish)
 
-- **Repaso** (visor, partidas guardadas e históricas, y modo explicación): aparece activada; «📊 Evaluación» la oculta o la muestra. También en la reproducción automática de las históricas (no en la pantalla de reposo).
+- **Repaso** (visor, partidas guardadas e históricas, y modo explicación): aparece activada; «📊 Evaluación» la oculta o la muestra.
 - **Partidas libres:** desactivada en cada partida nueva; se activa en «⚙ Configurar la partida» o, durante la partida, con «📊 Evaluación», que también la oculta. La revancha la mantiene. En las partidas para el ranking no existe.
 
 Valor en peones, siempre + para las blancas y − para las negras; «M3» es mate en 3; al acabar, 1-0, 0-1 o ½. Al tocar la barra se explica. El motor es Stockfish.js 19 «lite single-threaded» (`js/motor/`, 1,9 MB, GPL-3.0, paquete npm `stockfish`), local y en un Web Worker: no bloquea la interfaz ni necesita cabeceras especiales. `js/evaluacion.js` analiza como mucho 1,2 s la última posición pedida, recuerda las ya vistas y apaga el motor a los 30 s de dejar de usarse. No funciona al abrir el archivo directamente (`file://`): avisa; en local, `python3 -m http.server` y abrir `http://localhost:8000`.

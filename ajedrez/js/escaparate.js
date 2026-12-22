@@ -5,7 +5,7 @@
   let X = null;
 
   App.pantallas.escaparate = {
-    montar(raiz, params = {}) {
+    montar(raiz) {
       const aj = Store.ajustes();
       const config = Object.assign({}, CONFIG_INICIAL, aj.ultimaConfig, { animacion: "divertido", sonido: false, velocidad: 0.8 });
       const zonaTablero = el("div", { class: "esc-tablero" });
@@ -15,20 +15,9 @@
         el("div", { class: "esc-llamada" }, "👆 Toca la pantalla para jugar"));
       raiz.append(cont);
       X = { tablero: new Tablero(zonaTablero, { config }), info, tiempo: UI.temporizadores(), vivo: true, orden: barajar(HISTORICAS.map((_, i) => i)), n: 0 };
-      // Si se ha elegido una en la lista, va primero; después siguen las demás al azar
-      if (params.primera != null) X.orden = [params.primera, ...X.orden.filter(i => i !== params.primera)];
-      const volver = params.volver || "inicio";
       // Se sale con un toque (no al desplazarse para leer, que en el móvil no dispara «click») o con el botón
-      X.salir = ev => { if (ev.target.closest(".barra-eval")) return; ev.preventDefault(); ev.stopPropagation(); App.ir(volver); };
-      // Al verlas desde la lista (repaso), con barra de evaluación; en reposo, sin ella
-      const repaso = volver === "historicas";
-      if (repaso) X.eval = new BarraEvaluacion(zonaTablero, X.tablero);
-      const bEval = repaso ? el("button", { class: "esc-cerrar", "aria-pressed": "true", title: "Mostrar u ocultar la barra de evaluación", onclick: ev => {
-        ev.stopPropagation();
-        if (X.eval) { X.eval.destruir(); X.eval = null; } else { X.eval = new BarraEvaluacion(zonaTablero, X.tablero); if (X.fen) X.eval.poner(X.fen); }
-        bEval.setAttribute("aria-pressed", String(!!X.eval));
-      } }, "📊 Evaluación") : null;
-      cont.append(el("div", { class: "esc-botones" }, bEval, el("button", { class: "esc-cerrar", onclick: X.salir }, repaso ? "✕ Volver a la lista" : "✕ Volver al menú")));
+      X.salir = ev => { ev.preventDefault(); ev.stopPropagation(); App.ir("inicio"); };
+      cont.append(el("button", { class: "esc-cerrar", onclick: X.salir }, "✕ Volver al menú"));
       setTimeout(() => X && cont.addEventListener("click", X.salir), 400);
       siguientePartida();
     },
@@ -36,7 +25,6 @@
       if (!X) return;
       X.vivo = false;
       X.tiempo.terminar();
-      if (X.eval) X.eval.destruir();
       X.tablero.destruir();
       X = null;
     },
@@ -67,14 +55,16 @@
       const chips = el("div", { class: "chips filtros-historicas" });
       const buscador = el("input", { type: "search", class: "buscar-historicas", placeholder: "Buscar por jugador, lugar o año…", value: busqueda, "aria-label": "Buscar partidas" });
       buscador.addEventListener("input", () => { busqueda = buscador.value; pintar(); });
+      let elegidas = [];
+      const ver = h => App.ir("visor", { registro: registroHistorico(h), volver: "historicas" });   // en el visor, jugada a jugada
       function pintar() {
         chips.replaceChildren(...FILTROS.map(([id, n]) => el("button", { class: "chip", "aria-pressed": String(filtro === id), onclick: () => { filtro = id; pintar(); } }, n)));
         const f = FILTROS.find(x => x[0] === filtro)[2], q = sinAcentos(busqueda).trim();
         // por orden cronológico (la partida de ejemplo, sin año, al final)
-        const elegidas = HISTORICAS.map((h, i) => [h, i]).filter(([h]) => f(h) && (!q || sinAcentos([h.titulo, h.blancas, h.negras, h.lugar, h.anio].join(" ")).includes(q)))
+        elegidas = HISTORICAS.map((h, i) => [h, i]).filter(([h]) => f(h) && (!q || sinAcentos([h.titulo, h.blancas, h.negras, h.lugar, h.anio].join(" ")).includes(q)))
           .sort((a, b) => (a[0].anio || 9999) - (b[0].anio || 9999));
         contador.textContent = `${elegidas.length} ${elegidas.length === 1 ? "partida" : "partidas"}`;
-        lista.replaceChildren(...elegidas.map(([h, i]) => {
+        lista.replaceChildren(...elegidas.map(([h]) => {
           const mov = h.jugadas.split(" ").length;
           return el("div", { class: "historica" },
             el("div", { class: "datos" },
@@ -82,15 +72,14 @@
               el("span", { class: "quien" }, [h.blancas, h.negras].filter(Boolean).join(" – ") + ([h.lugar, h.anio].filter(Boolean).length ? " · " + [h.lugar, h.anio].filter(Boolean).join(", ") : "")),
               el("span", { class: "nota" }, `${Math.ceil(mov / 2)} jugadas · ${h.texto}`)),
             el("div", { class: "botones" },
-              el("button", { class: "btn prim", onclick: () => App.ir("escaparate", { primera: i, volver: "historicas" }) }, "▶ Reproducir"),
-              el("button", { class: "btn", onclick: () => App.ir("visor", { registro: registroHistorico(h), volver: "historicas" }) }, "⏯ Jugada a jugada")));
+              el("button", { class: "btn prim", onclick: () => ver(h) }, "▶ Ver")));
         }));
         if (!elegidas.length) lista.append(el("div", { class: "vacio" }, "No hay partidas con ese filtro."));
       }
       cuerpo.append(
         el("div", { class: "fila cabecera-historicas" },
           el("p", { class: "nota" }, `${HISTORICAS.length} partidas famosas de la historia del ajedrez. Elige una para verla o déjate sorprender.`),
-          el("button", { class: "btn prim", onclick: () => App.ir("escaparate", { volver: "historicas" }) }, "🎲 Al azar")),
+          el("button", { class: "btn prim", onclick: () => { const l = elegidas.length ? elegidas : HISTORICAS.map(h => [h]); ver(l[Math.floor(Math.random() * l.length)][0]); } }, "🎲 Al azar")),
         el("div", { class: "fila barra-filtros-historicas" }, chips, buscador, contador),
         lista);
       pintar();
@@ -126,13 +115,11 @@
       siguientePartida();
     }
   }
-  function evaluar(fen) { X.fen = fen; if (X.eval) X.eval.poner(fen); }
   async function reproducirPartida() {
     if (!X || !X.vivo) return;
     const h = HISTORICAS[X.orden[X.n++ % X.orden.length]];
     pintarInfo(h);
     const juego = new Reglas.Chess();
-    evaluar(juego.fen());
     await X.tablero.ponerPosicion(juego.fen(), { animar: false, sonido: false });
     X.tablero.marcarUltima(null, null);
     X.tablero.marcarJaque(null);
@@ -147,7 +134,6 @@
       X.info.querySelector(".esc-progreso div").style.width = ((i + 1) / jugadas.length) * 100 + "%";
       X.tablero.marcarUltima(m.from, m.to);
       X.tablero.marcarJaque(Reglas.reyEnJaque(juego));
-      evaluar(juego.fen());
       await X.tablero.ponerPosicion(juego.fen(), { pista: { de: m.from, a: m.to }, sonido: false });
       if (juego.isCheckmate()) { await X.tablero.efectoMate(Reglas.casillaRey(juego, juego.turn())); break; }
       await esperar(m.captured || juego.inCheck() ? 2100 : 1500);
