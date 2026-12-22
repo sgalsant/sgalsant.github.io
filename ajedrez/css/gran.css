@@ -527,3 +527,4 @@ body.gran .historica .botones .btn { font-size: calc(19 * var(--u)); min-height:
 body.gran .barra-filtros-historicas { max-width: none; margin: 0 calc(40 * var(--u)) calc(14 * var(--u)); }
 body.gran .buscar-historicas { font-size: calc(22 * var(--u)); padding: calc(10 * var(--u)) calc(16 * var(--u)); border-radius: calc(14 * var(--u)); background: rgba(255,255,255,.08); color: #fff; border-color: rgba(255,255,255,.2); }
 body.gran .contador-historicas { font-size: calc(20 * var(--u)); }
+body.gran .inicio .tarjeta .contador-tarjeta { font-size: calc(22 * var(--u)); padding: calc(6 * var(--u)) calc(16 * var(--u)); margin-top: calc(14 * var(--u)); white-space: normal; }

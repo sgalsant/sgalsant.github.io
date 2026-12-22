@@ -117,6 +117,12 @@
       if (!a.pinCambiado) a.pin = "02468";   // contraseña de fábrica (también para instalaciones anteriores)
       return a;
     },
+    /* Identificador de esta pantalla (se crea la primera vez). Sirve para distinguir lo que se hizo aquí de lo importado de otras. */
+    dispositivo() {
+      let d = this.ajustes().dispositivo;
+      if (!d) { d = uuid().slice(0, 8); this.guardarAjustes({ dispositivo: d }); }
+      return d;
+    },
     guardarAjustes(a) { return this.guardar("ajustes", Object.assign(this.ajustes(), a, { id: "general" })); },
 
     exportar() {

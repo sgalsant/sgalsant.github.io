@@ -194,7 +194,7 @@
   function crearRegistro(n) {
     const ms = n.ritmo ? n.ritmo.min * 60000 : null;
     return {
-      tipo: "partida", estado: "en_curso",
+      tipo: "partida", estado: "en_curso", dispositivo: Store.dispositivo(),   // pantalla en la que se inició
       oficial: !!n.oficial,
       blancas: n.oficial && n.blancas ? { id: n.blancas.id, nombre: n.blancas.nombre, grupo: n.blancas.grupo || "" } : { id: null, nombre: "Blancas", grupo: "" },
       negras: n.oficial && n.negras ? { id: n.negras.id, nombre: n.negras.nombre, grupo: n.negras.grupo || "" } : { id: null, nombre: "Negras", grupo: "" },

@@ -70,6 +70,14 @@
       this.ir(!MESA && Store.ajustes().presentacion !== false ? "presentacion" : "inicio");
     },
 
+    /* Partidas iniciadas en esta pantalla, terminen como terminen (acabadas, sin terminar, caducadas o en pausa).
+       No cuenta las importadas de otras pantallas. Las anteriores a esta función, sin marca de pantalla, cuentan si llevan el nombre de esta pantalla. */
+    partidasIniciadas() {
+      const yo = Store.dispositivo(), nombre = Store.ajustes().nombrePantalla || "";
+      return Store.todos("partidas").filter(p => p.tipo === "partida" && !p.importada &&
+        (p.dispositivo ? p.dispositivo === yo : (p.pantalla || "") === nombre)).length;
+    },
+
     /* ---------- Caducidad: las partidas en pausa que no se continúan en el plazo se dan por terminadas ---------- */
     caduca: p => {
       const dias = Store.ajustes().caducidadDias;
@@ -268,11 +276,12 @@
       const enCurso = Store.todos("partidas").filter(p => p.estado === "en_curso" && (!MESA || (p.mesa || null) === MESA)).sort((a, b) => (b.modificado || "").localeCompare(a.modificado || ""));
       const rejilla = el("div", { class: "inicio" });
       const ofrecer2 = !MESA && App.caben2() && Store.ajustes().dosTableros !== "nunca";
+      const conContador = (t, n) => { t.querySelector("div").append(el("span", { class: "contador-tarjeta" }, `${n} ${n === 1 ? "partida iniciada" : "partidas iniciadas"} en esta pantalla`)); return t; };
       const tarjeta = (ico, titulo, sub, color, accion, clase = "") =>
         el("button", { class: "tarjeta " + clase, style: `background:${color}`, onclick: accion, disabled: clase.includes("deshabilitada"), "aria-disabled": clase.includes("deshabilitada") ? "true" : null },
           el("span", { class: "ico" }, ico), el("div", {}, el("b", {}, titulo), el("small", {}, sub)));
       rejilla.append(...[
-        tarjeta("♞", "Jugar", "Partida entre dos personas", "#1f7a3d", () => App.ir("nueva"), "principal"),
+        conContador(tarjeta("♞", "Jugar", "Partida entre dos personas", "#1f7a3d", () => App.ir("nueva"), "principal"), App.partidasIniciadas()),
         tarjeta("✎", "Explicación", "Explica jugadas en el tablero", "#6a4c9c", () => App.ir("explicacion")),
         tarjeta("📂", "Partidas guardadas", "Repasa las partidas", "#1d4f8c", () => App.ir("guardadas")),
         tarjeta("🏆", "Ranking", "Clasificación del instituto", "#b07a00", () => App.ir("ranking")),

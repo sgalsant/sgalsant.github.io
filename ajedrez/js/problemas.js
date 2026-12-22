@@ -45,9 +45,7 @@
      se consideran de esta pantalla y se convierten la primera vez que se vuelven a anotar. */
   const CAMPOS = ["intentos", "resueltos", "alaPrimera", "fallos", "soluciones"];
   async function idDispositivo() {
-    let d = Store.ajustes().dispositivo;
-    if (!d) { d = Store.uuid().slice(0, 8); await Store.guardarAjustes({ dispositivo: d }); }
-    return d;
+    return Store.dispositivo();
   }
   // Suma de los registros de todas las pantallas para cada problema
   function totales() {

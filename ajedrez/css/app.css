@@ -731,3 +731,5 @@ input.pin.pin-activo { outline: 3px solid var(--acento); outline-offset: 1px; }
 body.gran .diagnostico pre { background: rgba(255,255,255,.06); color: #fff; font-size: calc(18 * var(--u)); }
 .pres-nombre.error b, .pres-nombre.error { color: #ffb3b3; }
 .esc-error { font-size: 22px; color: #ffb3b3; }
+/* Contador de partidas iniciadas en la casilla «Jugar» */
+.tarjeta .contador-tarjeta { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 700; background: rgba(0, 0, 0, .22); border-radius: 999px; padding: 3px 12px; }
