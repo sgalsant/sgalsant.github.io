@@ -8,6 +8,7 @@
   const QUIZ_ACTIVO = false;   // pendiente de que se revisen las preguntas; mientras tanto se puede probar abriendo index.html?quiz=1
   let actual = null;
 
+  const breves = () => { try { return parseInt(localStorage.getItem("ajedrez-breves")) || 0; } catch (e) { return 0; } };
   const App = {
     pantallas,
     actual: () => actual,
@@ -71,7 +72,10 @@
       // Al abrir, la presentación (salvo en cada mitad de los dos tableros o si se ha desactivado)
       // Al volver de dos tableros a uno con una partida en marcha, esa partida sigue en el tablero único
       const seguir = !MESA && sessionStorage.getItem("ajedrez-seguir");
-      if (seguir) { sessionStorage.removeItem("ajedrez-seguir"); const p = Store.obtener("partidas", seguir); if (p && p.estado === "en_curso") { this.ir("partida", { reanudar: seguir, seguir: true }); return; } }
+      if (seguir) { sessionStorage.removeItem("ajedrez-seguir");
+        const breve = sessionStorage.getItem("ajedrez-seguir-breve"); sessionStorage.removeItem("ajedrez-seguir-breve");
+        const p = breve ? JSON.parse(breve) : Store.obtener("partidas", seguir);
+        if (p && p.estado === "en_curso") { this.ir("partida", { reanudar: seguir, seguir: true, registro: breve ? p : null }); return; } }
       this.ir(!MESA && Store.ajustes().presentacion !== false ? "presentacion" : "inicio");
     },
 
@@ -80,8 +84,10 @@
     partidasIniciadas() {
       const yo = Store.dispositivo(), nombre = Store.ajustes().nombrePantalla || "";
       return Store.todos("partidas").filter(p => p.tipo === "partida" && !p.importada &&
-        (p.dispositivo ? p.dispositivo === yo : (p.pantalla || "") === nombre)).length;
+        (p.dispositivo ? p.dispositivo === yo : (p.pantalla || "") === nombre)).length + breves();
     },
+    // Las partidas libres breves no se guardan: solo se cuenta que se iniciaron
+    contarBreve() { try { localStorage.setItem("ajedrez-breves", breves() + 1); } catch (e) {} },
 
     /* ---------- Caducidad: las partidas en pausa que no se continúan en el plazo se dan por terminadas ---------- */
     caduca: p => {

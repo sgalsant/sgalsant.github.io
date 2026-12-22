@@ -154,6 +154,10 @@ Profesorado > Ajustes > «📍 Ubicación de esta pantalla» (Aula 5, Taller 1, 
 
 Todas las contraseñas (docente y partidas en pausa) se escriben con un teclado propio, pequeño y sin resalte al pulsar, cuyas cifras cambian de sitio en cada pulsación: quien mira desde lejos no puede deducir la contraseña por la posición del dedo. Para contraseñas con letras se puede pasar al teclado del dispositivo; un teclado físico funciona siempre. Mientras siga la contraseña de fábrica, el modo docente avisa de que hay que cambiarla (sin mostrarla) y ofrece cambiarla en ese momento.
 
+## Partidas libres breves
+
+Una partida libre con menos de 5 movimientos por participante no se guarda ni se puede continuar en otro momento, salvo que haya finalizado (mate, tablas, rendición o tiempo). Al salir se avisa. Si se deshacen jugadas y baja de ese mínimo, deja de estar guardada. Sí cuenta en «partidas iniciadas». El mínimo es `MOVIMIENTOS_MINIMOS` en `js/partida.js`. Las partidas para el ranking se guardan siempre.
+
 ## Caducidad de las partidas en pausa
 
 Una partida guardada sin terminar que no se continúa en 10 días se da por terminada automáticamente: queda como «sin terminar» (motivo «no se continuó en el plazo») y no puntúa. El plazo es el mismo para todas las partidas, cuenta desde la última vez que se jugó y se cambia en Profesorado → Ajustes → «Caducidad de las partidas en pausa» (Nunca, 3, 7, 10, 15 o 30 días). No se comprueba periódicamente: se hace al mostrar una lista de partidas (inicio, «Continuar partida», «Partidas guardadas», modo docente), al abrir una para continuarla y al descargar datos. «Continuar partida» indica la fecha en que caduca cada una.

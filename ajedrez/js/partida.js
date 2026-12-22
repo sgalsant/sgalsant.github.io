@@ -121,7 +121,7 @@
         cuerpo.append(
           el("div", { class: "jugar-sencillo" },
             el("h2", {}, "Elige el tiempo y empieza a jugar"),
-            el("p", { class: "nota" }, "Partida libre: se guarda, pero no cuenta para el ranking."),
+            el("p", { class: "nota" }, "Partida libre: no cuenta para el ranking. Se guarda si llega a 5 movimientos por participante o si se termina."),
             selectorModalidad(),
             rejilla,
             el("p", { class: "nota resumen-config" }, resumen),
@@ -162,7 +162,7 @@
                 el("div", { class: "rejilla-2" },
                   el("div", { class: "jugador-sel lleno anonimo" }, el("img", { class: "ficha", alt: "", src: rutaPieza(estado.config.piezas, "wK") }), el("div", {}, el("b", {}, "Blancas"))),
                   el("div", { class: "jugador-sel lleno anonimo" }, el("img", { class: "ficha", alt: "", src: rutaPieza(estado.config.piezas, "bK") }), el("div", {}, el("b", {}, "Negras")))),
-                el("p", { class: "nota" }, "Sin el profesorado no se escriben nombres: decidid quién lleva cada color o sorteadlo. La partida se guarda, pero no cuenta para el ranking."),
+                el("p", { class: "nota" }, "Sin el profesorado no se escriben nombres: decidid quién lleva cada color o sorteadlo. La partida no cuenta para el ranking. Se guarda si llega a 5 movimientos por participante o si se termina."),
                 el("div", { class: "fila", style: "margin-top:12px" },
                   el("button", { class: "btn", onclick: () => sortearLibre(estado) }, "🎲 Sortear quién lleva blancas"),
                   el("button", { class: "btn prim", onclick: async () => {
@@ -252,6 +252,10 @@
   const INICIALES = { P: 8, N: 2, B: 2, R: 2, Q: 1 };
   let S = null;   // estado de la partida en curso
 
+  /* Partida libre breve: con menos de 5 movimientos por participante no se guarda ni se puede continuar, salvo que haya finalizado */
+  const MOVIMIENTOS_MINIMOS = 5;
+  const esBreve = p => p.oficial === false && !p.torneoId && p.estado !== "terminada" && p.jugadas.length < MOVIMIENTOS_MINIMOS * 2;
+
   function crearRegistro(n) {
     const ms = n.ritmo ? n.ritmo.min * 60000 : null;
     const de960 = n.variante === "960" ? { variante: "960", posicion960: n.posicion960, fenInicial: Ajedrez960.fen(n.posicion960) } : {};
@@ -278,7 +282,8 @@
   App.pantallas.partida = {
     async montar(raiz, params) {
       let reg;
-      if (params.reanudar) reg = Store.obtener("partidas", params.reanudar);
+      if (params.registro) reg = params.registro;   // partida breve que pasa de dos tableros a uno
+      else if (params.reanudar) reg = Store.obtener("partidas", params.reanudar);
       else reg = crearRegistro(params.nueva);
       if (!reg) { App.ir("inicio"); return; }
       if (params.reanudar && reg.estado !== "en_curso") {
@@ -292,7 +297,8 @@
       S = { reg, juego, corriendo: false, pausada: !!params.reanudar && !params.seguir, ultimoTick: 0, intervalo: null, terminada: false, ocupado: false,
         pendiente: reg.pendiente || null };
       S.lado = S.pendiente || juego.turn();   // color cuyo reloj corre
-      if (!params.reanudar) await Store.guardar("partidas", reg);
+      if (!reg.id) reg.id = Store.uuid();
+      if (!params.reanudar && !esBreve(reg)) await Store.guardar("partidas", reg);
       App.partidaAbierta = reg.id;   // (una partida nueva recibe su identificador al guardarse)
 
       const comentarios = Store.ajustes().comentarios;
@@ -345,8 +351,20 @@
     },
     async antesDeSalir() {
       if (!S || S.terminada) return true;
+      // Una partida breve no se podrá retomar: si está parada con contraseña, hace falta para descartarla
+      if (esBreve(S.reg) && S.pausada && S.reg.clavePausa) { await intentarContinuar(); if (!S || S.pausada) return !S; }
       const estabaCorriendo = S.corriendo;
       pararReloj();
+      if (esBreve(S.reg)) {
+        const salir = await UI.modal({ titulo: "Salir de la partida", contenido: el("div", {},
+          el("p", {}, `Esta partida libre lleva menos de ${MOVIMIENTOS_MINIMOS} movimientos por participante: si salís ahora, no se guarda y no se podrá continuar en otro momento.`)), botones: [
+          { texto: "Seguir jugando", valor: false, clase: "prim" },
+          { texto: "Salir sin guardarla", valor: true, clase: "borde-peligro" }] });
+        if (!salir) { if (S && estabaCorriendo && !S.pausada) arrancarReloj(); return false; }
+        await guardar();
+        App.contarBreve();
+        return true;
+      }
       // Al salir se puede proteger la partida con una contraseña de 5 cifras (si no la tiene ya)
       const tieneClave = !!S.reg.clavePausa;
       const campo = el("input", { type: "password", inputmode: "numeric", autocomplete: "off", maxlength: 5, class: "pin", placeholder: "•••••" });
@@ -380,7 +398,8 @@
       return true;
     },
     // Para pasar de dos tableros a uno: descuenta el tiempo que ha corrido y guarda la partida tal como está
-    async guardarAhora() { if (!S || S.terminada) return; pararReloj(); await guardar(); },
+    async guardarAhora() { if (!S || S.terminada) return null; pararReloj(); await guardar(); return { id: S.reg.id, breve: esBreve(S.reg) ? S.reg : null }; },
+    enMarcha: () => !!S && !S.terminada,
     desmontar() {
       if (S) { clearInterval(S.intervalo); window.removeEventListener("resize", S.alRedimensionar); if (S.eval) S.eval.destruir(); S.tablero.destruir(); }
       S = null;
@@ -782,7 +801,7 @@
     const campo = el("input", { type: "password", inputmode: "numeric", autocomplete: "off", maxlength: 5, class: "pin", placeholder: "•••••" });
     const r = await UI.modal({ titulo: "Parar los relojes", contenido: el("div", {},
       el("p", {}, "Los dos relojes se paran y nadie puede mover hasta continuar."),
-      el("p", { class: "nota" }, "Si la partida se deja para otro momento, podéis protegerla con una contraseña de 5 cifras: hará falta para continuarla. Si se olvida, el profesorado puede quitarla."),
+      el("p", { class: "nota" }, (esBreve(S.reg) ? "Podéis proteger la partida mientras está parada" : "Si la partida se deja para otro momento, podéis protegerla") + " con una contraseña de 5 cifras: hará falta para continuarla. Si se olvida, el profesorado puede quitarla."),
       el("label", { class: "campo" }, el("span", {}, "Contraseña (opcional, 5 cifras)"), campo)),
       botones: [{ texto: "Cancelar", valor: null }, { texto: "Parar", clase: "prim", valor: () => campo.value.trim(), antes: () => {
         const v = campo.value.trim();
@@ -838,6 +857,8 @@
     if (!S) return;
     if (S.corriendo) descontar();
     S.reg.pendiente = S.pendiente;
+    // Si se deshacen jugadas y vuelve a ser breve, deja de estar guardada
+    if (esBreve(S.reg)) return Store.obtener("partidas", S.reg.id) ? Store.borrar("partidas", S.reg.id) : Promise.resolve();
     return Store.guardar("partidas", S.reg);
   }
 

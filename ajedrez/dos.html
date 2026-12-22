@@ -62,8 +62,7 @@
     return [...document.querySelectorAll("iframe")].map((f, i) => {
       try {
         const w = f.contentWindow, id = w.App && w.App.partidaAbierta;
-        const p = id && w.Store.obtener("partidas", id);
-        return p && p.estado === "en_curso" ? { w, id, lado: i === 0 ? "izquierda" : "derecha" } : null;
+        return id && w.App.pantallas.partida.enMarcha() ? { w, id, lado: i === 0 ? "izquierda" : "derecha" } : null;
       } catch (e) { return null; }
     }).filter(Boolean);
   }
@@ -76,7 +75,10 @@
     }
     if (m.length === 1) {
       if (!confirm(`Se pasará a un solo tablero con la partida en marcha del tablero de la ${m[0].lado}, que sigue tal como está. ¿Continuar?`)) return;
-      try { await m[0].w.App.pantallas.partida.guardarAhora(); } catch (e) {}
+      try {
+        const r = await m[0].w.App.pantallas.partida.guardarAhora();
+        if (r && r.breve) sessionStorage.setItem("ajedrez-seguir-breve", JSON.stringify(r.breve));   // no se guarda: pasa directamente
+      } catch (e) {}
       sessionStorage.setItem("ajedrez-seguir", m[0].id);
     } else if (!confirm("¿Volver a un solo tablero?")) return;
     await guardarModoUno();
