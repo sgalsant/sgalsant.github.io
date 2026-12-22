@@ -276,7 +276,7 @@
       const enCurso = Store.todos("partidas").filter(p => p.estado === "en_curso" && (!MESA || (p.mesa || null) === MESA)).sort((a, b) => (b.modificado || "").localeCompare(a.modificado || ""));
       const rejilla = el("div", { class: "inicio" });
       const ofrecer2 = !MESA && App.caben2() && Store.ajustes().dosTableros !== "nunca";
-      const conContador = (t, n) => { t.querySelector("div").append(el("span", { class: "contador-tarjeta" }, `${n} ${n === 1 ? "partida iniciada" : "partidas iniciadas"} en esta pantalla`)); return t; };
+      const conContador = (t, n) => { t.querySelector("div").append(el("span", { class: "contador-tarjeta" }, `${n} ${n === 1 ? "partida iniciada" : "partidas iniciadas"}`)); return t; };
       const tarjeta = (ico, titulo, sub, color, accion, clase = "") =>
         el("button", { class: "tarjeta " + clase, style: `background:${color}`, onclick: accion, disabled: clase.includes("deshabilitada"), "aria-disabled": clase.includes("deshabilitada") ? "true" : null },
           el("span", { class: "ico" }, ico), el("div", {}, el("b", {}, titulo), el("small", {}, sub)));
