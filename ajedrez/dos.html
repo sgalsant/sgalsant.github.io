@@ -25,7 +25,7 @@
 </head>
 <body>
   <div id="franja">
-    <div id="marca"><img src="img/logo.png" alt="" onerror="this.remove()"><span>IES Ana Luisa Benítez</span></div>
+    <div id="marca" role="button" tabindex="0" title="Volver a un tablero y a la portada" style="cursor:pointer"><img src="img/logo.png" alt="" onerror="this.remove()"><span>IES Ana Luisa Benítez</span></div>
     <div class="titulo">Dos tableros · cada mitad es una partida independiente</div>
     <button id="completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button id="uno">▣ Volver a un tablero</button>
@@ -82,7 +82,8 @@
     await guardarModoUno();
     location.href = "index.html";
   }
-  document.getElementById("uno").onclick = volverAUno;
+  document.getElementById("uno").onclick = document.getElementById("marca").onclick = volverAUno;
+  document.getElementById("marca").onkeydown = e => { if (e.key === "Enter") volverAUno(); };
   document.getElementById("completa").onclick = () => { if (enCompleta()) { apagada = true; (document.exitFullscreen || document.webkitExitFullscreen).call(document); } else { apagada = false; entrar(); } };
   // Las mitades avisan de cada toque: así la pantalla completa se activa con el primer toque, como en un solo tablero
   window.addEventListener("message", async e => {

@@ -174,6 +174,10 @@ Juego de piezas (`piezas/alb60/`, «Siluetas de futuro»: cada pieza tiene la fo
 
 Con una partida en marcha en cada tablero no se permite volver a un solo tablero (se avisa). Con una sola partida en marcha, se pasa a un tablero y esa partida sigue tal como estaba, con su reloj, sin pausa ni contraseña. Sin partidas en marcha, solo se pide confirmar.
 
+## Volver a la portada
+
+Al tocar «IES Ana Luisa Benítez», arriba a la izquierda, se vuelve a la portada; con una partida en marcha se pregunta antes, igual que con «← Volver». Con dos tableros, el nombre de la franja superior hace lo mismo que «Volver a un tablero», y «Tablero 1/2» lleva al inicio de esa mitad.
+
 ## Ajedrez 960 (Fischer Random)
 
 Se elige en «Jugar» con el selector «Clásico / Ajedrez 960»; cada partida nueva empieza en «Clásico». Al elegir 960 se sortea la posición (numeración oficial 0-959; la 518 es la clásica) y se puede pedir otra, o tocar dos piezas de la fila para intercambiarlas; si la posición no cumple las reglas (alfiles del mismo color o rey fuera de las torres) se avisa y no deja empezar. Para enrocar se toca el rey y después su torre, que se marca con un anillo azul (o se arrastra el rey sobre ella). Cuenta para el ranking con las mismas condiciones que el clásico; la revancha mantiene la modalidad y sortea otra posición.
@@ -188,6 +192,8 @@ Menú «🎓 Aprender»: «Tutorial», «Partidas históricas» y «Quiz». El t
 - `js/aprender.js`: pantallas y comprobación de cada desafío.
 
 ## Quiz
+
+**Desactivado** hasta que se revisen las preguntas: aparece como «Próximamente». Para probarlo, abrir `index.html?quiz=1`; para activarlo para todo el mundo, poner `QUIZ_ACTIVO = true` en `js/app.js`.
 
 Refuerza el tutorial con 60 preguntas (5 por lección): elegir una opción, verdadero o falso, tocar casillas o hacer la jugada en el tablero. Se puede hacer un quiz de una lección (5 preguntas) o un repaso general (10 preguntas, cada una de una lección distinta). Hay una respuesta por pregunta, siempre con explicación; al final se enlazan las lecciones que conviene repasar y se pueden repetir las falladas. No pide nombre ni cuenta para el ranking; la pantalla guarda el mejor resultado de cada tema (`quizMejores` en ajustes).
 

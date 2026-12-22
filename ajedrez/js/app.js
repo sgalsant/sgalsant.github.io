@@ -5,6 +5,7 @@
   const SESION_MS = 60000;
   const PARAMS = new URLSearchParams(location.search);
   const MESA = /^[12]$/.test(PARAMS.get("mesa") || "") ? PARAMS.get("mesa") : null;   // mitad de la pantalla de dos tableros
+  const QUIZ_ACTIVO = false;   // pendiente de que se revisen las preguntas; mientras tanto se puede probar abriendo index.html?quiz=1
   let actual = null;
 
   const App = {
@@ -12,6 +13,7 @@
     actual: () => actual,
 
     mesa: MESA,
+    quizActivo: QUIZ_ACTIVO || PARAMS.get("quiz") === "1",
     /* ¿Pantalla suficientemente grande para dos tableros? (el navegador no conoce las pulgadas:
        se usa la resolución, como en el diseño de gran pantalla) */
     caben2: () => window.innerWidth >= 1600 && window.innerHeight >= 880 && window.innerWidth > window.innerHeight,
@@ -23,6 +25,9 @@
       }
       const medirMarca = () => document.documentElement.style.setProperty("--ancho-marca", document.getElementById("marca").offsetWidth + "px");
       medirMarca();
+      const boton = document.getElementById("marca-boton");
+      if (MESA) boton.title = "Ir al inicio";
+      boton.addEventListener("click", () => App.irPortada());
       window.addEventListener("resize", medirMarca);
       const logo = document.getElementById("marca-logo");
       if (logo) logo.addEventListener("load", medirMarca);
@@ -141,6 +146,13 @@
       }
       UI.modal({ titulo, contenido: pasos + `<p class="nota">Quedará un icono de Ajedrez en el escritorio o en la pantalla de inicio. La aplicación se abrirá a pantalla completa y funcionará también sin internet.</p>`,
         botones: [{ texto: "Entendido", valor: true, clase: "prim" }] });
+    },
+
+    /* Al tocar el nombre del instituto: a la portada (en cada mitad de los dos tableros, a su inicio).
+       Con una partida en marcha se pregunta antes, igual que con «← Volver». */
+    irPortada() {
+      if (!actual || document.querySelector(".modal-fondo")) return;
+      App.ir(MESA || actual.nombre === "presentacion" ? "inicio" : "presentacion");
     },
 
     /* Cambia de pantalla. Cada pantalla es {montar(contenedor, params), desmontar?(), alInactividad?()} */
@@ -290,7 +302,7 @@
           : tarjeta("⏯", "Continuar partida", "Ninguna en pausa", "#b36a00", null, "deshabilitada"),
         tarjeta("🧩", "Problemas", "Encuentra la mejor jugada", "#2e8b57", () => App.ir("problemas"), "problemas"),
         tarjeta("🏁", "Torneo", "Próximamente", "#b5473a", null, "deshabilitada"),
-        tarjeta("🎓", "Aprender", "Tutorial, quiz y partidas históricas", "#2a8c8c", () => App.ir("aprender"), "aprender"),
+        tarjeta("🎓", "Aprender", App.quizActivo ? "Tutorial, quiz y partidas históricas" : "Tutorial y partidas históricas", "#2a8c8c", () => App.ir("aprender"), "aprender"),
         ofrecer2 ? tarjeta("◫", "Dos tableros", "Dos partidas a la vez", "#0f6e74", async () => {
           await Store.guardarAjustes({ modoDos: true }); location.href = "dos.html"; }, "dos") : null,
         MESA ? tarjeta("▣", "Un solo tablero", "Volver a toda la pantalla", "#0f6e74", () => parent.postMessage({ ajedrez: "uno" }, "*"), "dos") : null,

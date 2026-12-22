@@ -816,3 +816,5 @@ body.gran .diagnostico pre { background: rgba(255,255,255,.06); color: #fff; fon
 }
 @media (max-width: 400px) { .juego.quiz .entrenador .cara { display: none; } .juego.quiz .globo { padding: 8px 12px; } .juego.quiz .texto-leccion { font-size: 16px; } }
 .botones-quiz .btn[hidden], .botones-quiz:has(.btn[hidden]) { display: none !important; }
+#marca-boton { pointer-events: auto; display: inline-flex; align-items: center; gap: inherit; align-self: stretch; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#marca-boton:active { opacity: .75; }
