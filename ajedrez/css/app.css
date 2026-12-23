@@ -843,3 +843,12 @@ body.gran .diagnostico pre { background: rgba(255,255,255,.06); color: #fff; fon
 .barra-eval.espera .ev-blancas { opacity: .55; } .barra-eval.error { border-color: var(--peligro); }
 @media (prefers-reduced-motion: reduce) { .ev-blancas { transition: none; } }
 .barra .btn[aria-pressed="false"] { opacity: .6; text-decoration: line-through; }
+
+/* ---------- Explicación de jugadas no permitidas: sobre el nombre, sin mover nada de sitio ---------- */
+.jugador .nombre { position: relative; }
+.mensaje-jugada { position: absolute; left: -6px; right: -6px; top: 50%; transform: translateY(-50%); min-height: 100%; box-sizing: border-box; z-index: 2; display: flex; align-items: center; justify-content: center;
+  padding: 5px 10px; border-radius: 10px; background: #fff3cd; color: #4a3500; font-size: 17px; font-weight: 700; line-height: 1.15; text-align: center; white-space: normal;
+  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s, visibility .2s; }
+.mensaje-jugada.visible { opacity: 1; visibility: visible; }
+@media (max-width: 700px) { .mensaje-jugada { font-size: 15px; padding: 3px 8px; } }
+.jugador .nombre { justify-self: stretch; }

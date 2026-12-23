@@ -37,6 +37,7 @@
       estado.estiloReloj = params.estiloReloj || aj.ultimoEstiloReloj || "paneles";
       estado.pulsar = params.pulsar !== undefined ? params.pulsar : (aj.ultimoPulsar !== undefined ? aj.ultimoPulsar : true);
       estado.avanzado = !!params.avanzado || estado.oficial;
+      estado.mensajes = true;         // las explicaciones de jugadas no permitidas, activadas
       estado.evaluacion = false;      // y sin barra de evaluación, salvo que se active en la configuración
       estado.variante = "clasico";   // siempre se empieza en clásico: el 960 se elige en cada partida
       const { cuerpo, barra } = App.pantalla(raiz, "Jugar");
@@ -109,7 +110,8 @@
           `disposición: ${({ lado: "lado a lado", extremos: "uno en cada extremo", mesa: "cara a cara en mesa" })[disposicionDe(estado)]}`,
           `reloj: ${estado.estiloReloj === "led" ? "LED" : "pulsadores"}${estado.pulsar ? ", hay que pulsar tras mover" : ", cambia solo"}`,
           `piezas: ${infoPiezas(estado.config.piezas).nombre}`,
-          ...(estado.evaluacion ? ["con barra de evaluación"] : [])
+          ...(estado.evaluacion ? ["con barra de evaluación"] : []),
+          ...(estado.mensajes ? [] : ["sin mensajes de ayuda"])
         ].join(" · ");
         const rejilla = el("div", { class: "tiempos" });
         RITMOS.forEach(r => rejilla.append(el("button", { class: "tiempo" + (mismoRitmo(r, estado.ritmo) ? " ultimo" : ""), disabled: fallos960().length > 0, onclick: () => { estado.ritmo = r; empezar(); } },
@@ -182,6 +184,13 @@
           el("div", { class: "seccion" }, el("h2", {}, "Dónde se coloca cada participante"),
             el("div", { class: "chips" }, ...DISPOSICIONES.map(([id, n]) => el("button", { class: "chip", "aria-pressed": String(estado.disposicion === id), onclick: () => { estado.disposicion = id; pintar(); } }, n))),
             el("p", { class: "nota" }, TEXTO_DISPOSICION[disposicionDe(estado)])),
+          el("div", { class: "seccion" }, el("h2", {}, "Mensajes de ayuda"),
+            el("div", { class: "chips" },
+              el("button", { class: "chip", "aria-pressed": String(estado.mensajes), onclick: () => { estado.mensajes = true; pintar(); } }, "💡 Con mensajes"),
+              el("button", { class: "chip", "aria-pressed": String(!estado.mensajes), onclick: () => { estado.mensajes = false; pintar(); } }, "Sin mensajes")),
+            el("p", { class: "nota" }, estado.mensajes
+              ? "Al intentar una jugada no permitida, se explica el motivo unos segundos sobre el nombre de quien juega."
+              : "Las jugadas no permitidas no se hacen, pero no se explica el motivo.")),
           estado.oficial ? null : el("div", { class: "seccion" }, el("h2", {}, "Barra de evaluación"),
             el("div", { class: "chips" },
               el("button", { class: "chip", "aria-pressed": String(!estado.evaluacion), onclick: () => { estado.evaluacion = false; pintar(); } }, "Sin barra"),
@@ -274,6 +283,7 @@
       torneoId: n.torneoId || null, ronda: n.ronda || null, torneoNombre: n.torneoNombre || null,
       config: Object.assign({}, n.config),
       evaluacion: !n.oficial && !n.torneoId && !!n.evaluacion,   // barra de evaluación: solo en partidas libres y si se activa
+      mensajes: n.mensajes !== false,   // explicar por qué no se permite una jugada
       disposicion: n.disposicion || "lado", ladoBlancas: n.ladoBlancas || "a", clavePausa: null,
       estiloReloj: n.estiloReloj || "paneles", pulsar: !!n.pulsar && !!n.ritmo, pendiente: null
     };
@@ -321,7 +331,8 @@
         config: reg.config, interactivo: true,
         puedeMover: (sq, cod) => !S.terminada && !S.pausada && !S.ocupado && !S.pendiente && cod[0] === S.juego.turn(),
         destinos: sq => Reglas.destinos(S.juego, sq),
-        alMover: (de, a) => jugar(de, a)
+        alMover: (de, a) => jugar(de, a),
+        alNoPermitido: explicarNoPermitida
       });
       if (!reg.jugadas.length) S.tablero.mostrarMarca(true);   // logo del tablero (si lo tiene) hasta tocar la primera pieza
       S.zona = zona;
@@ -401,7 +412,7 @@
     async guardarAhora() { if (!S || S.terminada) return null; pararReloj(); await guardar(); return { id: S.reg.id, breve: esBreve(S.reg) ? S.reg : null }; },
     enMarcha: () => !!S && !S.terminada,
     desmontar() {
-      if (S) { clearInterval(S.intervalo); window.removeEventListener("resize", S.alRedimensionar); if (S.eval) S.eval.destruir(); S.tablero.destruir(); }
+      if (S) { clearInterval(S.intervalo); clearTimeout(S.relojMensaje); window.removeEventListener("resize", S.alRedimensionar); if (S.eval) S.eval.destruir(); S.tablero.destruir(); }
       S = null;
       App.partidaAbierta = null;
     },
@@ -512,13 +523,34 @@
     const imgRey = el("img", { alt: "", src: rutaPieza(S.reg.config.piezas, color + "K") });
     const pulsa = el("div", { class: "pulsa" }, "👆 Toca aquí para pulsar tu reloj");
     // En el móvil (lado a lado) la tarjeta de quien espera se reduce a una línea; «⋯» muestra sus botones
+    const mensaje = el("div", { class: "mensaje-jugada", role: "status" });
     const bMas = el("button", { class: "btn peq mas", title: "Deshacer, tablas o rendirse", onclick: () => r.classList.toggle("abierta") }, "⋯");
     const r = el("div", { class: "jugador" },
-      el("div", { class: "nombre" }, imgRey, el("span", {}, info.nombre + (info.grupo ? ` · ${info.grupo}` : "")), bMas),
+      el("div", { class: "nombre" }, imgRey, el("span", {}, info.nombre + (info.grupo ? ` · ${info.grupo}` : "")), bMas, mensaje),
       reloj, pulsa, capturas, el("div", { class: "botones" }, bDeshacer, bTablas, bRendir));
     // Con los pulsadores en cada extremo, la tarjeta entera es el pulsador del reloj
     r.addEventListener("click", ev => { if (!ev.target.closest("button") && !S.conLed) pulsarReloj(color); });
-    return { raiz: r, reloj, capturas, bDeshacer, bTablas, bRendir, imgRey };
+    return { raiz: r, reloj, capturas, mensaje, bDeshacer, bTablas, bRendir, imgRey };
+  }
+
+  /* Explicación breve de una jugada no permitida: tapa unos segundos el nombre de quien tocó la pieza
+     (no el tablero, el reloj ni los botones) y se lee desde su lado. Desaparece al mover. */
+  function explicarNoPermitida(de, a) {
+    if (S.reg.mensajes === false || S.terminada || S.pausada || S.ocupado) return;
+    const p = S.juego.get(de);
+    if (!p || S.pendiente === p.color) return;   // a quien le falta pulsar el reloj ya se lo indica su panel
+    const texto = S.pendiente ? "Espera: falta pulsar el reloj" : Reglas.motivoNoPermitida(S.juego, de, a);
+    if (!texto) return;
+    quitarMensaje();
+    const m = S.tarjetas[p.color].mensaje;
+    m.textContent = texto;
+    m.classList.add("visible");
+    S.relojMensaje = setTimeout(quitarMensaje, 3500);
+  }
+  function quitarMensaje() {
+    if (!S) return;
+    clearTimeout(S.relojMensaje);
+    for (const c of ["w", "b"]) S.tarjetas[c].mensaje.classList.remove("visible");
   }
 
   /* Barra de acciones (solo en el móvil, lado a lado): deshacer, tablas y rendirse van al pie de la pantalla,
@@ -638,6 +670,7 @@
   async function jugar(de, a) {
     if (S.ocupado || S.terminada) return;
     S.ocupado = true;
+    quitarMensaje();
     const promocion = await Comp.promocionDe(S.juego, de, a, S.reg.config.piezas, giroPara);
     if (!S) return;
     S.ocupado = false;
@@ -950,7 +983,7 @@
       App.ir("partida", { nueva: { oficial, blancas: oficial ? jug(reg.negras.id) || reg.negras : null, negras: oficial ? jug(reg.blancas.id) || reg.blancas : null,
         ladoBlancas: reg.ladoBlancas === "b" ? "a" : "b",
         variante: reg.variante, posicion960: Reglas.es960(reg) ? Ajedrez960.sortear(reg.posicion960) : undefined,   // misma modalidad, otra posición
-        evaluacion: reg.evaluacion, ritmo: reg.ritmo, limite: reg.limiteDeshacer, config: reg.config, disposicion: reg.disposicion, estiloReloj: reg.estiloReloj, pulsar: reg.pulsar } });
+        evaluacion: reg.evaluacion, mensajes: reg.mensajes, ritmo: reg.ritmo, limite: reg.limiteDeshacer, config: reg.config, disposicion: reg.disposicion, estiloReloj: reg.estiloReloj, pulsar: reg.pulsar } });
     } else if (reg.torneoId) App.ir("torneo", { id: reg.torneoId });
     else App.ir("inicio");
   }

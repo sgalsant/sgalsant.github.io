@@ -498,6 +498,7 @@
           this.mapa[sq][0] === this.mapa[this.seleccion.sq][0] && this.op.puedeMover(sq, this.mapa[sq]) &&
           !this.seleccion.destinos.some(d => d.a === sq)) {   // (en Ajedrez 960 se enroca tocando el rey y después su torre)
         this.seleccionar(sq);
+        if (this.seleccion && !this.seleccion.destinos.length) this.noPermitido(sq);
         if (this.op.arrastrar) this.iniciarArrastre(ev, sq, false);
         return;
       }
@@ -513,11 +514,16 @@
       }
       if (this.mapa[sq] && this.op.puedeMover(sq, this.mapa[sq])) {
         this.seleccionar(sq);
+        if (this.seleccion && !this.seleccion.destinos.length) this.noPermitido(sq);
         if (this.op.arrastrar) this.iniciarArrastre(ev, sq, false);
         return;
       }
+      if (this.seleccion) this.noPermitido(this.seleccion.sq, sq);
+      else if (this.mapa[sq]) this.noPermitido(sq);
       this.deseleccionar();
     }
+    /* Se ha intentado algo que no se puede: tocar una pieza que no mueve, o llevarla de «de» a «a» */
+    noPermitido(de, a = null) { if (this.op.alNoPermitido) this.op.alNoPermitido(de, a); }
 
     iniciarArrastre(ev, sq, yaSeleccionada) {
       const el = this.elementos[sq];
@@ -553,6 +559,7 @@
         } else if (a === sq) {
           // Se suelta en la misma casilla: queda seleccionada para tocar el destino
         } else {
+          if (a) this.noPermitido(sq, a);
           this.deseleccionar();
         }
       };

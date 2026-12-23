@@ -579,3 +579,5 @@ body.mitad .globo { padding: calc(16 * var(--u)) calc(24 * var(--u)); }
 body.mitad .opcion-quiz { font-size: calc(27 * var(--u)); min-height: calc(76 * var(--u)); }
 @media (orientation: portrait) { body.mitad .juego.leccion .botones-leccion { grid-template-columns: 1fr 1fr 1fr 1.6fr; } }
 body.gran .zona-tablero { --ancho-eval: calc(60 * var(--u)); } body.mitad .zona-tablero { --ancho-eval: calc(48 * var(--u)); }
+body.gran .mensaje-jugada { font-size: calc(28 * var(--u)); padding: calc(8 * var(--u)) calc(14 * var(--u)); border-radius: calc(14 * var(--u)); background: #f7dc93; }
+body.mitad .juego.lado .mensaje-jugada { font-size: calc(24 * var(--u)); padding-block: 0; }

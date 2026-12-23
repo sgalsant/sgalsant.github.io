@@ -29,6 +29,39 @@
   }
   const reyEnJaque = juego => (juego.inCheck() ? casillaRey(juego, juego.turn()) : null);
 
+  /* Casilla de captura al paso tras la última jugada (la FEN la omite si esa captura dejaría al rey en jaque) */
+  function casillaAlPaso(juego) {
+    const u = juego.history({ verbose: true }).pop();
+    return u && u.piece === "p" && Math.abs(u.to[1] - u.from[1]) === 2 ? u.from[0] + (+u.from[1] + +u.to[1]) / 2 : null;
+  }
+  /* ¿Llegaría la pieza de «de» a «a» por su forma de moverse, sin mirar si su rey queda en jaque? */
+  function alcanza(juego, de, a) {
+    const p = juego.get(de), q = juego.get(a);
+    if (!p || de === a || (q && q.color === p.color)) return false;
+    if (p.type !== "p" || q || a === casillaAlPaso(juego)) return juego.attackers(a, p.color).includes(de);
+    const paso = p.color === "w" ? 1 : -1, salto = (a[1] - de[1]) * paso;
+    return a[0] === de[0] && (salto === 1 || (salto === 2 && de[1] === (p.color === "w" ? "2" : "7") && !juego.get(de[0] + (+de[1] + paso))));
+  }
+  const PIEZA = { p: "El peón", n: "El caballo", b: "El alfil", r: "La torre", q: "La dama", k: "El rey" };
+  /* Explica en pocas palabras por qué no se puede mover la pieza de «de» (o llevarla a «a»). null: nada que explicar. */
+  function motivoNoPermitida(juego, de, a = null) {
+    const p = juego.get(de);
+    if (!p) return null;
+    if (p.color !== juego.turn()) return p.color === "w" ? "Ahora juegan las negras" : "Ahora juegan las blancas";
+    const jaque = juego.inCheck();
+    if (a) {
+      if (p.type === "k" && !(juego instanceof Ajedrez960.Chess960) && de[0] === "e" && "cg".includes(a[0]) && a[1] === de[1]) return "Ahora no se puede enrocar";
+      if (!alcanza(juego, de, a)) return `${PIEZA[p.type]} no puede ir a esa casilla`;
+      if (p.type === "k") return "Ahí el rey estaría en jaque";
+      return jaque ? "Tu rey seguiría en jaque" : "Dejarías a tu rey en jaque";
+    }
+    if (juego.moves({ square: de }).length) return null;
+    const casillas = [..."abcdefgh"].flatMap(c => [..."12345678"].map(n => c + n));
+    if (!casillas.some(x => alcanza(juego, de, x))) return jaque ? "Tu rey está en jaque: protégelo" : `${PIEZA[p.type]} no tiene casillas libres`;
+    if (p.type === "k") return "El rey quedaría en jaque en cualquier casilla";
+    return jaque ? "Tu rey está en jaque: protégelo" : "Si la mueves, tu rey queda en jaque".replace("la", p.type === "r" || p.type === "q" ? "la" : "lo");
+  }
+
   /* ¿Puede el bando `color` dar mate con su material? (aproximación de la regla FIDE 6.9) */
   function puedeGanar(juego, color) {
     const piezas = [];
@@ -194,7 +227,7 @@
   window.Reglas = {
     sanES, crearJuego, juegoDePartida, es960,
     Chess, DEFAULT_POSITION, PUNTOS, MIN_MOVIMIENTOS, CAUSAS,
-    destinos, casillaRey, reyEnJaque, puedeGanar, finalAutomatico,
+    destinos, casillaRey, motivoNoPermitida, reyEnJaque, puedeGanar, finalAutomatico,
     pasosDePartida, pgnDePartida, partidaDePGN, problemasPosicion, fenDeMapa,
     puntosPartida, cumpleMinimo, textoResultado, resultadoCorto
   };
