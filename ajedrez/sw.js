@@ -1,8 +1,9 @@
 /* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
-const CACHE = "ajedrez-2d07078648";
+const CACHE = "ajedrez-6a2bc57365";
 const ARCHIVOS = [
 "./",
 "css/app.css",
+"css/duelo.css",
 "css/gran.css",
 "dos.html",
 "img/alb60/marca-agua-alb60.png",
@@ -41,6 +42,7 @@ const ARCHIVOS = [
 "js/aprender.js",
 "js/catalogo.js",
 "js/componentes.js",
+"js/duelo.js",
 "js/escaparate.js",
 "js/evaluacion.js",
 "js/explicacion.js",

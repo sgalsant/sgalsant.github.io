@@ -533,6 +533,7 @@
       const ox = x * lado + lado / 2, oy = y * lado + lado / 2;   // centro de la casilla, en el tablero sin girar
       let arrastrando = false;
       const mover = e => {
+        if (e.pointerId !== ev.pointerId) return;   // otro dedo (en el duelo se juega en dos tableros a la vez)
         const [lx, ly] = this.aLocal(e.clientX, e.clientY);
         const dx = lx - ox, dy = ly - oy;
         if (!arrastrando && Math.hypot(e.clientX - ev.clientX, e.clientY - ev.clientY) < lado * 0.15) return;
@@ -541,6 +542,7 @@
         el.style.transform = `translate(${dx}px,${dy}px) scale(1.2)`;
       };
       const soltar = e => {
+        if (e.pointerId !== ev.pointerId) return;
         window.removeEventListener("pointermove", mover);
         window.removeEventListener("pointerup", soltar);
         window.removeEventListener("pointercancel", soltar);

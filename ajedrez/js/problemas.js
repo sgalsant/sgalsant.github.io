@@ -93,7 +93,10 @@
       if (!lista().length) { cuerpo.append(el("div", { class: "vacio" }, "No hay problemas cargados.")); return; }
       const total = estadisticas(lista());
       cuerpo.append(
-        el("p", { class: "intro-problemas" }, "Elige un nivel. En cada problema tienes que encontrar la mejor jugada: el tablero se coloca con tu color abajo."),
+        Duelo.cabe() ? el("button", { class: "duelo-tarjeta", onclick: () => App.ir("duelo") },
+          el("div", {}, el("b", {}, "DUELO"), el("small", {}, "Dos equipos, dos tableros y un reloj")), el("span", { class: "rayo" }, "⚡"),
+          el("div", { class: "der" }, "¿Quién resuelve", el("br"), "más problemas?")) : "",
+        el("p", { class: "intro-problemas" }, Duelo.cabe() ? "O resuelve en solitario: elige un nivel y encuentra la mejor jugada." : "Elige un nivel. En cada problema tienes que encontrar la mejor jugada: el tablero se coloca con tu color abajo."),
         el("div", { class: "niveles" }, ...NIVELES.map(n => {
           const probs = deNivel(n.id);
           const e = estadisticas(probs);
@@ -323,5 +326,5 @@
     ponerEstado("Ya has visto la solución. Pulsa «Repetir» para hacerlo tú o «Siguiente» para otro problema.", "");
   }
 
-  window.Problemas = { NIVELES, nivelDe, lista, deNivel, estadisticas, etiquetaTemas, NOMBRE_TEMA };
+  window.Problemas = { NIVELES, nivelDe, lista, deNivel, estadisticas, etiquetaTemas, NOMBRE_TEMA, moverUci, uciDe };
 })();
