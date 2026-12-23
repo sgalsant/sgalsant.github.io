@@ -14,8 +14,37 @@
   const usados = new Set();     // problemas ya salidos: no se repiten en las revanchas
   let D = null;
 
-  // Hacen falta dos tableros grandes, uno al lado del otro; no se ofrece dentro de cada mitad de «dos tableros»
-  const cabe = () => !App.mesa && innerWidth >= 1200 && innerHeight >= 670 && innerWidth / innerHeight >= 1.5;
+  /* Hacen falta dos tableros, uno al lado del otro. Todo se escala con la altura, así que basta con una pantalla apaisada.
+     Devuelve por qué no se puede jugar aquí, o null si se puede. */
+  function motivo() {
+    if (App.mesa) return "Ahora hay dos tableros en la pantalla. Vuelve a un solo tablero para jugar un duelo, porque necesita la pantalla entera.";
+    if (Math.max(screen.width, screen.height) < 900 || Math.min(screen.width, screen.height) < 480)
+      return "Esta pantalla es demasiado pequeña: el duelo necesita dos tableros, uno al lado del otro. Pruébalo en la pantalla del aula, en un ordenador o en una tableta grande.";
+    if (innerHeight > innerWidth) return "La pantalla está en vertical y los dos tableros no caben uno al lado del otro. Ponla en horizontal.";
+    if (innerWidth < 900 || innerHeight < 480) return "La ventana es demasiado pequeña para dos tableros. Hazla más grande o ponla a pantalla completa.";
+    if (innerWidth / innerHeight < 1.4) return "La pantalla o la ventana es demasiado estrecha para poner dos tableros uno al lado del otro. Hace falta una más ancha.";
+    return null;
+  }
+  /* Tarjeta de la página de Problemas: si no se puede jugar, se ve desactivada y al pulsarla se explica el motivo.
+     Se pone al día si cambia el tamaño (al girar o al pasar a pantalla completa). */
+  function tarjeta() {
+    const t = el("button", { class: "duelo-tarjeta", onclick: () => {
+      const m = motivo();
+      if (!m) App.ir("duelo");
+      else UI.modal({ titulo: "⚡ El duelo no está disponible aquí", contenido: el("p", {}, m), botones: [{ texto: "Entendido", valor: true, clase: "prim" }] });
+    } },
+      el("div", {}, el("b", {}, "DUELO"), el("small", {}, "Dos equipos, dos tableros y un reloj")), el("span", { class: "rayo" }, "⚡"),
+      el("div", { class: "der" }, "¿Quién resuelve", el("br"), "más problemas?"));
+    let puesta = false;
+    const poner = () => {
+      if (puesta && !t.isConnected) { removeEventListener("resize", poner); return; }
+      puesta = t.isConnected;
+      t.setAttribute("aria-disabled", String(!!motivo()));
+    };
+    poner();
+    addEventListener("resize", poner);
+    return t;
+  }
 
   /* ---------- Parejas equilibradas ---------- */
   const TIPOS = ["fork", "pin", "skewer", "hangingPiece", "sacrifice", "promotion", "backRankMate", "discoveredAttack", "deflection", "trappedPiece"];
@@ -95,7 +124,7 @@
   function crearLado(equipo, i) {
     const l = { equipo, i, puntos: 0, fallos: 0, racha: 0, mejor: 0, n: -1, vez: 0, listo: false };
     l.marcador = el("span", { class: "pt" }, "0");
-    l.cab = el("div", { class: "du-eq " + equipo.id }, el("span", { class: "du-nombre" }, equipo.nombre), l.marcador);
+    l.cab = el("div", { class: "du-eq " + equipo.id }, el("span", { class: "du-nombre" }, el("span", {}, "Equipo "), equipo.nombre.slice(7)), l.marcador);
     l.raiz = el("div", { class: "du-lado " + equipo.id });
     return l;
   }
@@ -314,5 +343,5 @@
     for (let i = 0; i < 70; i++) raiz.append(el("i", { class: "du-confeti", style: `left:${Math.random() * 100}%;background:${cols[i % cols.length]};animation-duration:${2 + Math.random() * 2}s;animation-delay:${Math.random() * 1.5}s` }));
   }
 
-  window.Duelo = { cabe, crearParejas, get estado() { return D; } };
+  window.Duelo = { motivo, tarjeta, crearParejas, get estado() { return D; } };
 })();

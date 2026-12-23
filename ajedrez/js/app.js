@@ -306,7 +306,7 @@
         enCurso.length
           ? tarjeta("⏯", "Continuar partida", `${enCurso.length} en pausa`, "#b36a00", () => App.ir("continuar"), "continuar")
           : tarjeta("⏯", "Continuar partida", "Ninguna en pausa", "#b36a00", null, "deshabilitada"),
-        tarjeta("🧩", "Problemas", Duelo.cabe() ? "Resuelve en solitario o en duelo" : "Encuentra la mejor jugada", "#2e8b57", () => App.ir("problemas"), "problemas"),
+        tarjeta("🧩", "Problemas", "Resuelve en solitario o en duelo", "#2e8b57", () => App.ir("problemas"), "problemas"),
         tarjeta("🏁", "Torneo", "Próximamente", "#b5473a", null, "deshabilitada"),
         tarjeta("🎓", "Aprender", App.quizActivo ? "Tutorial, quiz y partidas históricas" : "Tutorial y partidas históricas", "#2a8c8c", () => App.ir("aprender"), "aprender"),
         ofrecer2 ? tarjeta("◫", "Dos tableros", "Dos partidas a la vez", "#0f6e74", async () => {
