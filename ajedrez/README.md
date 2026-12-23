@@ -146,6 +146,8 @@ Guarda el logo como `img/logo.png`. Aparecerá automáticamente junto al nombre 
 
 La aplicación se puede instalar como aplicación web (icono en el escritorio o en la pantalla de inicio, se abre sin barra del navegador y funciona sin internet). En el inicio aparece «⬇ Instalar en este equipo» cuando el navegador lo permite (Chrome y Edge en Windows, Android, ChromeOS, Linux y macOS) y, en iPhone/iPad, con las instrucciones de Safari («Compartir» > «Añadir a pantalla de inicio»).
 
+La aplicación usa primero la copia guardada en el equipo (unos 8 MB). Al abrirla solo hace una petición a internet, para saber si hay una versión nueva; si la hay, se descarga en segundo plano y se ve al volver al menú de inicio o la próxima vez que se abra. Los datos (partidas, nombres, ranking) no salen de la pantalla. Después de cambiar cualquier archivo hay que ejecutar `python3 generar-sw.py` antes de publicar: si no, las pantallas instaladas no reciben el cambio.
+
 ## Ubicación de la pantalla
 
 Profesorado > Ajustes > «📍 Ubicación de esta pantalla» (Aula 5, Taller 1, Biblioteca…). Se guarda en cada partida, valoración y problema, se muestra al pie del inicio y aparece en todos los archivos descargados (columna «Pantalla»). Los intentos de problemas se guardan por pantalla, de modo que al fusionar los datos de varias pantallas se suman.
