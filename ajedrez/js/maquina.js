@@ -3,12 +3,14 @@
 (function () {
   /* La máquina no comete errores graves a propósito. En cada turno valora varias jugadas («lineas») mirando unas cuantas por delante
      («profundidad»), descarta las que pierden más de un «margen» respecto a la mejor (en centésimas de peón) y elige al azar entre
-     las que quedan: todas son buenas, aunque no siempre la mejor. Antes de mover, compara más a fondo la elegida con la mejor y, si
-     resulta que perdía más de lo permitido, juega la mejor. Si tiene un mate seguro, lo juega. */
+     las que quedan. Antes de mover, compara más a fondo la elegida con la mejor y, si resulta que perdía más de lo permitido, juega la
+     mejor. Si ve un mate seguro, lo juega.
+     «omision» (niveles bajos): en ese tanto por uno de los turnos puede no darse cuenta de un regalo de quien juega, hasta el valor de
+     un caballo o un alfil (OMISION_MAXIMA). Nunca empeora por ello la posición que ya tenía: no pierde nada suyo. */
   const NIVELES = [
-    { id: 1, nombre: "Iniciación", ico: "🌱", color: "#2e8b57", sub: "Juega bien, pero sin afinar", lineas: 12, profundidad: 8, margen: 100 },
-    { id: 2, nombre: "Fácil", ico: "🙂", color: "#1f7a9c", sub: "Elige jugadas correctas", lineas: 10, profundidad: 8, margen: 70 },
-    { id: 3, nombre: "Medio", ico: "🤔", color: "#6a4c9c", sub: "Se acerca a la mejor jugada", lineas: 8, profundidad: 9, margen: 45 },
+    { id: 1, nombre: "Iniciación", ico: "🌱", color: "#2e8b57", sub: "Para dar los primeros pasos", lineas: 24, profundidad: 6, margen: 200, omision: 0.8 },
+    { id: 2, nombre: "Fácil", ico: "🙂", color: "#1f7a9c", sub: "No siempre aprovecha tus fallos", lineas: 18, profundidad: 7, margen: 130, omision: 0.3 },
+    { id: 3, nombre: "Medio", ico: "🤔", color: "#6a4c9c", sub: "Aprovecha casi todos tus fallos", lineas: 10, profundidad: 8, margen: 70 },
     { id: 4, nombre: "Difícil", ico: "🔥", color: "#b36b00", sub: "Casi siempre la mejor jugada", lineas: 6, profundidad: 10, margen: 20 },
     { id: 5, nombre: "Experto", ico: "🏅", color: "#b5473a", sub: "Siempre la mejor jugada", lineas: 1, profundidad: 18, margen: 0 }
   ];
@@ -20,21 +22,21 @@
     const m = texto.match(/^info .*\bdepth (\d+) .*?\bmultipv (\d+) .*?\bscore (cp|mate) (-?\d+)\b.*? pv (\S+)/);
     return m && { n: +m[2], valor: m[3] === "cp" ? +m[4] : Math.sign(+m[4] || -1) * (100000 - Math.abs(+m[4]) * 100), jugada: m[5] };
   }
-  function elegir(lineas, nivel, azar = Math.random) {
-    if (!lineas.length) return null;
-    const mejor = lineas.reduce((a, b) => (b.valor > a.valor ? b : a));
-    if (mejor.valor > 90000) return mejor.jugada;
-    const buenas = lineas.filter(l => mejor.valor - l.valor <= nivel.margen);
-    return buenas[Math.floor(azar() * buenas.length)].jugada;
-  }
-  /* buscar(cuántas líneas, orden) → { lineas, mejor }: lo que responde el motor */
-  async function decidir(buscar, nivel, azar) {
+  const OMISION_MAXIMA = 350;
+  /* memoria.valor: cómo creía estar la máquina tras su jugada anterior */
+  async function decidir(buscar, nivel, memoria = {}, azar = Math.random) {
     const r = await buscar(nivel.lineas, `go depth ${nivel.profundidad} movetime ${nivel.lineas > 1 ? TIEMPO : TIEMPO_UNICA}`);
-    const jugada = elegir(r.lineas, nivel, azar) || r.mejor;
-    if (nivel.lineas === 1 || jugada === r.mejor) return jugada;
-    const c = await buscar(2, `go depth ${PROFUNDIDAD_COMPROBAR} movetime ${TIEMPO_COMPROBAR} searchmoves ${r.mejor} ${jugada}`);
-    const valor = u => (c.lineas.find(l => l.jugada === u) || { valor: -Infinity }).valor;
-    return valor(r.mejor) - valor(jugada) <= nivel.margen ? jugada : r.mejor;
+    const mejor = r.lineas.find(l => l.jugada === r.mejor);
+    if (nivel.lineas === 1 || !mejor) return r.mejor;
+    const despistada = memoria.valor !== undefined && azar() < (nivel.omision || 0);
+    const minimo = v => Math.max(v - Math.max(OMISION_MAXIMA, nivel.margen), (despistada ? Math.min(v, memoria.valor) : v) - nivel.margen);
+    const fin = l => { memoria.valor = l.valor; return l.jugada; };
+    if (mejor.valor > 90000) return fin(mejor);
+    const buenas = r.lineas.filter(l => l.valor >= minimo(mejor.valor)), elegida = buenas[Math.floor(azar() * buenas.length)];
+    if (!elegida || elegida === mejor) return fin(mejor);
+    const c = await buscar(2, `go depth ${PROFUNDIDAD_COMPROBAR} movetime ${TIEMPO_COMPROBAR} searchmoves ${r.mejor} ${elegida.jugada}`);
+    const [a, b] = [mejor, elegida].map(x => c.lineas.find(l => l.jugada === x.jugada));
+    return a && b && b.valor >= minimo(a.valor) ? fin(b) : fin(a || mejor);
   }
   if (typeof module !== "undefined") { module.exports = { NIVELES, leerLinea, decidir }; return; }
 
@@ -55,7 +57,7 @@
 
   /* ---------- Motor propio, aparte del de la barra de evaluación ---------- */
   class Rival {
-    constructor() { this.versiones = versionesElegidas(); this.listo = this.arrancar(); this.listo.catch(() => {}); }
+    constructor() { this.memoria = {}; this.versiones = versionesElegidas(); this.listo = this.arrancar(); this.listo.catch(() => {}); }
     /* Prueba las versiones de la más potente a la más segura */
     async arrancar() {
       while (this.versiones.length && !this.cerrado) {
@@ -96,7 +98,7 @@
           medida.posiciones += dato("nodes");
           return { lineas: Object.values(lineas), mejor: fin.split(" ")[1] };
         };
-        const jugada = await decidir(buscar, nivel);
+        const jugada = await decidir(buscar, nivel, this.memoria);
         medida.segundos = (performance.now() - t0) / 1000;
         this.medida = medida;
         return jugada;
@@ -271,6 +273,7 @@
   async function deshacer() {
     if (M.ocupado || M.fin) return;
     let m;
+    M.rival.memoria = {};
     do m = M.juego.undo(); while (m && m.color !== M.color);
     await mostrar(jugadas().pop(), false);
     if (M) turno();
