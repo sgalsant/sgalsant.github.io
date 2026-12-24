@@ -216,7 +216,7 @@ El mismo código sirve para los dos sitios, desde la carpeta `ajedrez/` del repo
 
 La presentación y su código QR (`img/presentacion/qr.svg`) llevan a la de Cloudflare, https://ajedrez.sgalsant.workers.dev/. La de GitHub, https://sgalsant.github.io/ajedrez/, se mantiene para quien ya la usa.
 
-Antes de publicar hay que ejecutar `python3 generar-sw.py`. Cada dirección guarda sus propias partidas y su ranking.
+Antes de publicar hay que ejecutar `python3 generar-sw.py`. `sw.js` lleva la huella de cada archivo: una pantalla solo instala la versión nueva si todos coinciden (recién publicada, Cloudflare puede repartir un rato archivos de la anterior); si no, sigue con la que tenía y lo intenta al abrir otra vez. Cada dirección guarda sus propias partidas y su ranking.
 
 ## Jugar contra la máquina (en pruebas)
 
