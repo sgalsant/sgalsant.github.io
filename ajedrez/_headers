@@ -1,4 +1,4 @@
-# Solo lo usa Cloudflare Pages (GitHub Pages lo ignora): aísla la página para que Stockfish pueda usar varios hilos
+# Solo lo usa Cloudflare (GitHub Pages lo ignora): aísla la página para que Stockfish pueda usar varios hilos
 /*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp

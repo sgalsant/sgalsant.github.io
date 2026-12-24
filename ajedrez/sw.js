@@ -1,5 +1,5 @@
 /* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
-const CACHE = "ajedrez-e931591728";
+const CACHE = "ajedrez-bb69b51f96";
 const ARCHIVOS = [
 "./",
 "css/app.css",
@@ -325,7 +325,7 @@ const ARCHIVOS = [
 "piezas/xkcd/wR.svg",
 "presentacion.html"
 ];
-/* Cloudflare Pages redirige «index.html» a «./» y «pagina.html» a «pagina». El navegador no admite una respuesta redirigida
+/* Cloudflare redirige «index.html» a «./» y «pagina.html» a «pagina». El navegador no admite una respuesta redirigida
    al abrir una página, así que se guarda una copia limpia. */
 async function guardar(c, a) {
   const r = await fetch(new Request(a, { cache: "reload" }));

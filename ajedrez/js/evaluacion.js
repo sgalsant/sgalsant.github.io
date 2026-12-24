@@ -5,7 +5,7 @@
   const { el } = UI;
   /* Tres versiones del mismo motor. Por defecto se usa la de JavaScript, que funciona en cualquier sitio, también al abrir el archivo
      directamente. El profesorado puede activar WebAssembly (más potente): con varios hilos si el servidor envía las cabeceras de
-     «_headers» (Cloudflare Pages sí, GitHub Pages no) y, si no, con uno. Se deja un núcleo libre para la pantalla y, con dos tableros,
+     «_headers» (Cloudflare sí, GitHub Pages no) y, si no, con uno. Se deja un núcleo libre para la pantalla y, con dos tableros,
      se reparten entre los dos. */
   const RUTA_JS = "js/motor/stockfish-19-js.js", RUTA = "js/motor/stockfish-19-lite-single.js", RUTA_HILOS = "js/motor/stockfish-19-lite.js";
   const HAY_WASM = typeof WebAssembly === "object" && location.protocol !== "file:";

@@ -17,7 +17,7 @@ version = h.hexdigest()[:10]
 sw = f"""/* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
 const CACHE = "ajedrez-{version}";
 const ARCHIVOS = {json.dumps(["./"] + archivos, indent=0)};
-/* Cloudflare Pages redirige «index.html» a «./» y «pagina.html» a «pagina». El navegador no admite una respuesta redirigida
+/* Cloudflare redirige «index.html» a «./» y «pagina.html» a «pagina». El navegador no admite una respuesta redirigida
    al abrir una página, así que se guarda una copia limpia. */
 async function guardar(c, a) {{
   const r = await fetch(new Request(a, {{ cache: "reload" }}));
