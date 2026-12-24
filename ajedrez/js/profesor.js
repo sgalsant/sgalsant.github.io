@@ -256,6 +256,11 @@
       el("div", { class: "seccion" }, el("h2", {}, "Escaparate"),
         el("p", { class: "nota" }, "Si nadie usa la pantalla, tras el tiempo de inactividad se reproducen partidas históricas con el ranking del instituto, para animar a jugar. Al tocar la pantalla se vuelve al inicio."),
         chips([[true, "Activado"], [false, "Desactivado"]], Store.ajustes().escaparate !== false, v => Store.guardarAjustes({ escaparate: v }))),
+      el("div", { class: "seccion" }, el("h2", {}, "Motor de la barra de evaluación"),
+        el("p", { class: "nota" }, "Sin WebAssembly funciona en cualquier equipo y basta para el aula. Con WebAssembly analiza más posiciones en el mismo tiempo. En los dos casos calcula esta pantalla, sin internet. "
+          + (!MotorEvaluacion.posible ? "Aquí no se puede activar: la aplicación está abierta desde un archivo o el navegador no lo admite."
+            : MotorEvaluacion.posible > 1 ? `Aquí usaría ${MotorEvaluacion.posible} hilos a la vez.` : "Aquí usaría un solo hilo.")),
+        MotorEvaluacion.posible ? chips([[false, "Sin WebAssembly"], [true, "Con WebAssembly"]], !!aj.webassembly, async v => { await Store.guardarAjustes({ webassembly: v }); MotorEvaluacion.reconfigurar(); }) : ""),
       el("div", { class: "seccion" }, el("h2", {}, "Volver al inicio si nadie toca la pantalla"),
         el("p", { class: "nota" }, "Si hay una partida en juego, se pone en pausa y se guarda."),
         chips([[0, "Nunca"], [2, "2 min"], [5, "5 min"], [10, "10 min"], [20, "20 min"]], aj.inactividadMin, v => Store.guardarAjustes({ inactividadMin: v }))),

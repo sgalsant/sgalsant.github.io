@@ -211,8 +211,8 @@ Refuerza el tutorial con 60 preguntas (5 por lección): elegir una opción, verd
 
 El mismo código sirve para los dos sitios, desde la carpeta `ajedrez/` del repositorio `sgalsant.github.io` (rama `master`):
 
-- **GitHub Pages:** ignora `_headers`; Stockfish usa un hilo.
-- **Cloudflare Pages:** proyecto conectado al repositorio, sin orden de compilación y con `ajedrez` como carpeta de salida. Aplica `_headers` (COOP y COEP) y Stockfish usa varios hilos.
+- **GitHub Pages:** ignora `_headers`; si se activa WebAssembly, Stockfish usa un hilo.
+- **Cloudflare Pages:** proyecto conectado al repositorio, sin orden de compilación y con `ajedrez` como carpeta de salida. Aplica `_headers` (COOP y COEP); si se activa WebAssembly, Stockfish usa varios hilos.
 
 Antes de publicar hay que ejecutar `python3 generar-sw.py`. Cada dirección guarda sus propias partidas y su ranking.
 
@@ -221,7 +221,13 @@ Antes de publicar hay que ejecutar `python3 generar-sw.py`. Cada dirección guar
 - **Repaso** (visor, partidas guardadas e históricas, y modo explicación): aparece activada; «📊 Evaluación» la oculta o la muestra.
 - **Partidas libres:** desactivada en cada partida nueva; se activa en «⚙ Configurar la partida» o, durante la partida, con «📊 Evaluación», que también la oculta. La revancha la mantiene. En las partidas para el ranking no existe.
 
-Valor en peones, siempre + para las blancas y − para las negras; «M3» es mate en 3; al acabar, 1-0, 0-1 o ½. Al tocar la barra se explica. El motor es Stockfish.js 19 «lite single-threaded» (`js/motor/`, 1,9 MB, GPL-3.0, paquete npm `stockfish`), local y en un Web Worker: no bloquea la interfaz ni necesita cabeceras especiales. Si el servidor envía las de `_headers`, se usa la versión de varios hilos (`stockfish-19-lite`, hasta 4 hilos, dejando un núcleo libre; con dos tableros se reparten); si esta falla, se vuelve sola a la de un hilo. `js/evaluacion.js` analiza como mucho 1,2 s la última posición pedida, recuerda las ya vistas y apaga el motor a los 30 s de dejar de usarse. No funciona al abrir el archivo directamente (`file://`): avisa; en local, `python3 -m http.server` y abrir `http://localhost:8000`.
+Valor en peones, siempre + para las blancas y − para las negras; «M3» es mate en 3; al acabar, 1-0, 0-1 o ½. Al tocar la barra se explica. El motor es Stockfish.js 19 (`js/motor/`, GPL-3.0, paquete npm `stockfish`), local y en un Web Worker: no bloquea la interfaz. `js/evaluacion.js` analiza como mucho 1,2 s la última posición pedida, recuerda las ya vistas y apaga el motor a los 30 s de dejar de usarse. Hay tres versiones:
+
+- **JavaScript, sin WebAssembly** (`stockfish-19-js.js`, 3 MB): la de por defecto. Funciona en cualquier servidor, sin conexión y también al abrir `index.html` como archivo.
+- **WebAssembly con un hilo** (`stockfish-19-lite-single`): se usa si el profesorado lo activa en Modo docente › Ajustes › «Motor de la barra de evaluación».
+- **WebAssembly con varios hilos** (`stockfish-19-lite`, hasta 4, dejando un núcleo libre; con dos tableros se reparten): con ese mismo ajuste, si el servidor envía las cabeceras de `_headers`.
+
+Si una versión falla, se pasa sola a la siguiente más segura. El ajuste es de cada pantalla.
 
 ## Mensajes de jugadas no permitidas
 
