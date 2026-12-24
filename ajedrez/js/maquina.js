@@ -1,34 +1,42 @@
 /* Jugar contra la máquina (Stockfish, en esta pantalla y sin internet). EN PRUEBAS: no aparece en ningún menú;
    se abre con index.html?maquina=1. No se guarda ni cuenta para el ranking. */
 (function () {
-  /* Cada nivel mira unas jugadas por delante («profundidad») y valora varias candidatas («lineas»). A cada valoración se le suma
-     un error al azar («error», en centésimas de peón) y se juega la que queda mejor: cuanto mayor es el error, más se equivoca.
-     «tope»: a partir de esa ventaja no distingue, así que puede pasar por alto un mate o dejar escapar una partida ganada. */
+  /* La máquina no comete errores graves a propósito. En cada turno valora varias jugadas («lineas») mirando unas cuantas por delante
+     («profundidad»), descarta las que pierden más de un «margen» respecto a la mejor (en centésimas de peón) y elige al azar entre
+     las que quedan: todas son buenas, aunque no siempre la mejor. Antes de mover, compara más a fondo la elegida con la mejor y, si
+     resulta que perdía más de lo permitido, juega la mejor. Si tiene un mate seguro, lo juega. */
   const NIVELES = [
-    { id: 1, nombre: "Iniciación", ico: "🌱", color: "#2e8b57", sub: "Se equivoca mucho", lineas: 40, profundidad: 2, error: 230, tope: 1500 },
-    { id: 2, nombre: "Fácil", ico: "🙂", color: "#1f7a9c", sub: "Comete errores a menudo", lineas: 40, profundidad: 3, error: 175, tope: 2500 },
-    { id: 3, nombre: "Medio", ico: "🤔", color: "#6a4c9c", sub: "Falla de vez en cuando", lineas: 30, profundidad: 4, error: 125, tope: 4000 },
-    { id: 4, nombre: "Difícil", ico: "🔥", color: "#b36b00", sub: "Casi no perdona", lineas: 15, profundidad: 5, error: 95, tope: 8000 },
-    { id: 5, nombre: "Experto", ico: "🏅", color: "#b5473a", sub: "A toda su fuerza", lineas: 1, profundidad: 18, error: 0, tope: 1e6 }
+    { id: 1, nombre: "Iniciación", ico: "🌱", color: "#2e8b57", sub: "Juega bien, pero sin afinar", lineas: 12, profundidad: 8, margen: 100 },
+    { id: 2, nombre: "Fácil", ico: "🙂", color: "#1f7a9c", sub: "Elige jugadas correctas", lineas: 10, profundidad: 8, margen: 70 },
+    { id: 3, nombre: "Medio", ico: "🤔", color: "#6a4c9c", sub: "Se acerca a la mejor jugada", lineas: 8, profundidad: 9, margen: 45 },
+    { id: 4, nombre: "Difícil", ico: "🔥", color: "#b36b00", sub: "Casi siempre la mejor jugada", lineas: 6, profundidad: 10, margen: 20 },
+    { id: 5, nombre: "Experto", ico: "🏅", color: "#b5473a", sub: "Siempre la mejor jugada", lineas: 1, profundidad: 18, margen: 0 }
   ];
-  const TIEMPO_MAXIMO = 2500;   // por jugada, para que en una pantalla lenta no haya que esperar
+  // Tiempo máximo por jugada (ms), para que en una pantalla lenta no haya que esperar
+  const TIEMPO = 1500, TIEMPO_COMPROBAR = 1000, TIEMPO_UNICA = 2500, PROFUNDIDAD_COMPROBAR = 12;
 
   /* Valoración de una línea «info» del motor, para quien mueve */
   function leerLinea(texto) {
     const m = texto.match(/^info .*\bdepth (\d+) .*?\bmultipv (\d+) .*?\bscore (cp|mate) (-?\d+)\b.*? pv (\S+)/);
     return m && { n: +m[2], valor: m[3] === "cp" ? +m[4] : Math.sign(+m[4] || -1) * (100000 - Math.abs(+m[4]) * 100), jugada: m[5] };
   }
-  const normal = azar => Math.sqrt(-2 * Math.log(1 - azar())) * Math.cos(2 * Math.PI * azar());
   function elegir(lineas, nivel, azar = Math.random) {
-    let mejor = null, max = -Infinity;
-    for (const l of lineas) {
-      const v = Math.max(-nivel.tope, Math.min(nivel.tope, l.valor)) + (nivel.error ? normal(azar) * nivel.error : 0) + l.valor / 1e6;
-      if (v > max) { max = v; mejor = l.jugada; }
-    }
-    return mejor;
+    if (!lineas.length) return null;
+    const mejor = lineas.reduce((a, b) => (b.valor > a.valor ? b : a));
+    if (mejor.valor > 90000) return mejor.jugada;
+    const buenas = lineas.filter(l => mejor.valor - l.valor <= nivel.margen);
+    return buenas[Math.floor(azar() * buenas.length)].jugada;
   }
-  const orden = n => `go depth ${n.profundidad} movetime ${TIEMPO_MAXIMO}`;
-  if (typeof module !== "undefined") { module.exports = { NIVELES, leerLinea, elegir, orden }; return; }
+  /* buscar(cuántas líneas, orden) → { lineas, mejor }: lo que responde el motor */
+  async function decidir(buscar, nivel, azar) {
+    const r = await buscar(nivel.lineas, `go depth ${nivel.profundidad} movetime ${nivel.lineas > 1 ? TIEMPO : TIEMPO_UNICA}`);
+    const jugada = elegir(r.lineas, nivel, azar) || r.mejor;
+    if (nivel.lineas === 1 || jugada === r.mejor) return jugada;
+    const c = await buscar(2, `go depth ${PROFUNDIDAD_COMPROBAR} movetime ${TIEMPO_COMPROBAR} searchmoves ${r.mejor} ${jugada}`);
+    const valor = u => (c.lineas.find(l => l.jugada === u) || { valor: -Infinity }).valor;
+    return valor(r.mejor) - valor(jugada) <= nivel.margen ? jugada : r.mejor;
+  }
+  if (typeof module !== "undefined") { module.exports = { NIVELES, leerLinea, decidir }; return; }
 
   const { el } = UI;
   let elegido = { nivel: 2, color: "w" };
@@ -76,14 +84,22 @@
     async pensar(jugadas, nivel, reintento = true) {
       try {
         await this.listo;
-        const lineas = {}, t0 = performance.now();
-        let ultima = "";
-        this.w.postMessage("setoption name MultiPV value " + nivel.lineas);
-        this.w.postMessage("position startpos moves " + jugadas.join(" "));
-        const fin = await this.pedir(orden(nivel), "bestmove", 20000, l => { const x = leerLinea(l); if (x) { lineas[x.n] = x; ultima = l; } });
-        const dato = n => +(ultima.match(new RegExp("\\b" + n + " (\\d+)")) || [])[1] || 0;
-        this.medida = { segundos: (performance.now() - t0) / 1000, profundidad: dato("depth"), posiciones: dato("nodes") };
-        return elegir(Object.values(lineas), nivel) || fin.split(" ")[1];
+        const t0 = performance.now(), medida = { segundos: 0, profundidad: 0, posiciones: 0 };
+        const buscar = async (cuantas, orden) => {
+          const lineas = {};
+          let ultima = "";
+          this.w.postMessage("setoption name MultiPV value " + cuantas);
+          this.w.postMessage("position startpos moves " + jugadas.join(" "));
+          const fin = await this.pedir(orden, "bestmove", 20000, l => { const x = leerLinea(l); if (x) { lineas[x.n] = x; ultima = l; } });
+          const dato = n => +(ultima.match(new RegExp("\\b" + n + " (\\d+)")) || [])[1] || 0;
+          medida.profundidad = Math.max(medida.profundidad, dato("depth"));
+          medida.posiciones += dato("nodes");
+          return { lineas: Object.values(lineas), mejor: fin.split(" ")[1] };
+        };
+        const jugada = await decidir(buscar, nivel);
+        medida.segundos = (performance.now() - t0) / 1000;
+        this.medida = medida;
+        return jugada;
       } catch (e) {
         if (!reintento || this.cerrado) throw e;
         if (this.w) this.w.terminate();
