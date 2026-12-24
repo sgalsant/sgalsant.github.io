@@ -222,6 +222,8 @@ Antes de publicar hay que ejecutar `python3 generar-sw.py`. `sw.js` lleva la hue
 
 `js/maquina.js`. No aparece en ningún menú: se abre con `index.html?maquina=1`. Cinco niveles; los cuatro primeros valoran varias jugadas, les suman un error al azar y juegan la que queda mejor (`NIVELES`: líneas, profundidad, error y tope). Usa la misma versión de Stockfish que la barra de evaluación, en otro Web Worker. La partida no se guarda ni cuenta para el ranking.
 
+Para las pruebas, esa página deja elegir el motor (sin WebAssembly, o WebAssembly con 1, 2, 3… hilos, según el equipo y el servidor) sin cambiar el ajuste del profesorado; la elección se recuerda en esa pantalla (`localStorage`, `ajedrez-maquina-motor`). Durante la partida se muestra el motor que se está usando de verdad y lo que ha tardado.
+
 ## Barra de evaluación (Stockfish)
 
 - **Repaso** (visor, partidas guardadas e históricas, y modo explicación): aparece activada; «📊 Evaluación» la oculta o la muestra.

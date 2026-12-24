@@ -32,11 +32,22 @@
 
   const { el } = UI;
   let elegido = { nivel: 2, color: "w" };
+
+  /* Motor para esta prueba: null = lo que diga el ajuste del profesorado; 0 = sin WebAssembly; 1, 2, 3… = WebAssembly con esos hilos */
+  const CLAVE_MOTOR = "ajedrez-maquina-motor";
+  let hilosElegidos = (() => { try { const v = localStorage.getItem(CLAVE_MOTOR); return v === null ? null : +v || 0; } catch (e) { return null; } })();
+  function motorActual() {
+    const max = MotorEvaluacion.maximoHilos, auto = MotorEvaluacion.versionesPosibles()[0];
+    return Math.min(max, hilosElegidos === null ? (auto.tipo === "js" ? 0 : auto.hilos) : hilosElegidos);
+  }
+  const versionesElegidas = () => { const n = motorActual(); return MotorEvaluacion.versionesPosibles(n > 0, n); };
+  const nombreMotor = v => v.tipo === "js" ? "sin WebAssembly" : `WebAssembly, ${v.hilos} ${v.hilos === 1 ? "hilo" : "hilos"}`;
+  const decimal = n => n.toFixed(1).replace(".", ",");
   let M = null;
 
   /* ---------- Motor propio, aparte del de la barra de evaluación ---------- */
   class Rival {
-    constructor() { this.versiones = MotorEvaluacion.versionesPosibles(); this.listo = this.arrancar(); this.listo.catch(() => {}); }
+    constructor() { this.versiones = versionesElegidas(); this.listo = this.arrancar(); this.listo.catch(() => {}); }
     /* Prueba las versiones de la más potente a la más segura */
     async arrancar() {
       while (this.versiones.length && !this.cerrado) {
@@ -47,6 +58,7 @@
           await this.pedir("uci", "uciok", 20000);
           if (version.hilos > 1) this.w.postMessage("setoption name Threads value " + version.hilos);
           await this.pedir("isready", "readyok", 20000);
+          this.version = version;
           return;
         } catch (e) { if (this.w) this.w.terminate(); this.w = null; }
       }
@@ -64,10 +76,13 @@
     async pensar(jugadas, nivel, reintento = true) {
       try {
         await this.listo;
-        const lineas = {};
+        const lineas = {}, t0 = performance.now();
+        let ultima = "";
         this.w.postMessage("setoption name MultiPV value " + nivel.lineas);
         this.w.postMessage("position startpos moves " + jugadas.join(" "));
-        const fin = await this.pedir(orden(nivel), "bestmove", 20000, l => { const x = leerLinea(l); if (x) lineas[x.n] = x; });
+        const fin = await this.pedir(orden(nivel), "bestmove", 20000, l => { const x = leerLinea(l); if (x) { lineas[x.n] = x; ultima = l; } });
+        const dato = n => +(ultima.match(new RegExp("\\b" + n + " (\\d+)")) || [])[1] || 0;
+        this.medida = { segundos: (performance.now() - t0) / 1000, profundidad: dato("depth"), posiciones: dato("nodes") };
         return elegir(Object.values(lineas), nivel) || fin.split(" ")[1];
       } catch (e) {
         if (!reintento || this.cerrado) throw e;
@@ -88,6 +103,7 @@
         el("div", { class: "maquina-color" }, el("b", {}, "¿Con qué color juegas?"),
           el("div", { class: "chips" }, ...[["w", "♔ Blancas"], ["b", "♚ Negras"], ["azar", "🎲 Al azar"]].map(([v, n]) =>
             el("button", { class: "chip", "aria-pressed": String(elegido.color === v), onclick: () => { elegido.color = v; pintar(); } }, n)))),
+        selectorMotor(pintar),
         el("p", { class: "intro-problemas" }, "Toca un nivel para empezar. Sin reloj."),
         el("div", { class: "niveles" }, ...NIVELES.map(n => el("button", { class: "tarjeta", style: `background:${n.color}`, onclick: () => { elegido.nivel = n.id; App.ir("maquinaPartida"); } },
           el("span", { class: "ico" }, n.ico), el("div", {}, el("b", {}, n.nombre), el("small", {}, n.sub))))),
@@ -95,6 +111,22 @@
       pintar();
     }
   };
+
+  function selectorMotor(pintar) {
+    const max = MotorEvaluacion.maximoHilos, actual = motorActual();
+    const opcion = (n, texto) => el("button", { class: "chip", disabled: n > max, "aria-pressed": String(n === actual), onclick: () => {
+      hilosElegidos = n;
+      try { localStorage.setItem(CLAVE_MOTOR, n); } catch (e) {}
+      pintar();
+    } }, texto);
+    const cuantos = Math.max(4, max);
+    return el("div", { class: "maquina-color maquina-motor" }, el("b", {}, "Motor (prueba)"),
+      el("div", { class: "chips" }, opcion(0, "Sin WebAssembly"),
+        ...Array.from({ length: cuantos }, (_, i) => opcion(i + 1, i ? `${i + 1} hilos` : "WebAssembly, 1 hilo"))),
+      el("p", { class: "nota" }, max === 0 ? "Aquí no se puede usar WebAssembly: la aplicación está abierta desde un archivo o el navegador no lo admite."
+        : max === 1 ? (window.crossOriginIsolated ? "Este equipo solo tiene un núcleo disponible para el navegador." : "Aquí solo se puede usar un hilo. Para usar más, abre la aplicación desde la dirección de Cloudflare.")
+          : `Este equipo admite hasta ${max} hilos. El motor cambia la rapidez; la fuerza solo cambia en «Experto».`));
+  }
 
   /* ---------- Partida ---------- */
   App.pantallas.maquinaPartida = {
@@ -124,12 +156,13 @@
       });
       M.estado = el("div", { class: "estado-problema", role: "status" });
       M.lista = el("div", { class: "jugadas" });
+      M.datos = el("div", { class: "nota datos-maquina" }, "Motor: preparándose…");
       M.bDeshacer = el("button", { class: "btn", onclick: deshacer }, "↶ Deshacer");
       M.bRendirse = el("button", { class: "btn", onclick: rendirse }, "🏳 Rendirse");
       lateral.append(
         el("div", { class: "info-partida info-problema" }, el("b", {}, `${color === "w" ? "♔" : "♚"} Juegas con ${color === "w" ? "blancas" : "negras"}`),
           el("div", { class: "nota" }, `Máquina: nivel ${nivel.nombre} ${nivel.ico}`)),
-        M.estado, M.lista,
+        M.estado, M.lista, M.datos,
         el("div", { class: "navegacion botones-maquina" }, M.bDeshacer, M.bRendirse));
       const yo = M;
       pintar();
@@ -212,6 +245,8 @@
       return;
     }
     if (M !== yo || M.fin) return;
+    const r = M.rival, d = r.medida;
+    M.datos.textContent = `Motor: ${nombreMotor(r.version)} · última jugada: ${decimal(d.segundos)} s, profundidad ${d.profundidad}, ${d.posiciones.toLocaleString("es-ES")} posiciones`;
     const m = M.juego.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || undefined });
     await mostrar(m);
     if (M === yo && !M.fin && !acabada()) turno();

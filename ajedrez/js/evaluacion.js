@@ -12,11 +12,11 @@
   const HILOS = !window.crossOriginIsolated || typeof SharedArrayBuffer === "undefined" ? 1
     : Math.max(1, Math.min(4, Math.floor(((navigator.hardwareConcurrency || 1) - 1) / (/[?&]mesa=/.test(location.search) ? 2 : 1))));
   /* De la preferida a la más segura: si una falla, se pasa a la siguiente */
-  function versiones() {
+  function versiones(wasm = !!Store.ajustes().webassembly, hilos = HILOS) {
     const v = [{ tipo: "js", hilos: 1 }];
-    if (HAY_WASM && Store.ajustes().webassembly) {
+    if (HAY_WASM && wasm) {
       v.unshift({ tipo: "wasm", ruta: RUTA, hilos: 1 });
-      if (HILOS > 1) v.unshift({ tipo: "wasm", ruta: RUTA_HILOS, hilos: HILOS });
+      if (hilos > 1) v.unshift({ tipo: "wasm", ruta: RUTA_HILOS, hilos });
     }
     return v;
   }
@@ -228,5 +228,6 @@
   window.BarraEvaluacion = BarraEvaluacion;
   window.MotorEvaluacion = Motor;
   Motor.versionesPosibles = versiones; Motor.crear = crearTrabajador;   // los usa también la partida contra la máquina
+  Motor.maximoHilos = !HAY_WASM ? 0 : window.crossOriginIsolated && typeof SharedArrayBuffer !== "undefined" ? Math.min(8, navigator.hardwareConcurrency || 1) : 1;
   Motor.posible = HAY_WASM ? HILOS : 0;   // hilos que habría con WebAssembly; 0 si aquí no se puede usar
 })();
