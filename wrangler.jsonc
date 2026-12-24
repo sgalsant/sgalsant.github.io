@@ -1,6 +1,6 @@
 // Publicación en Cloudflare: solo la carpeta «ajedrez». GitHub Pages no usa este archivo.
 {
-  "name": "ajedrez-ies",
+  "name": "ajedrez",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./ajedrez" }
 }

@@ -212,7 +212,7 @@ Refuerza el tutorial con 60 preguntas (5 por lección): elegir una opción, verd
 El mismo código sirve para los dos sitios, desde la carpeta `ajedrez/` del repositorio `sgalsant.github.io` (rama `master`):
 
 - **GitHub Pages:** ignora `_headers`; si se activa WebAssembly, Stockfish usa un hilo.
-- **Cloudflare (Workers, archivos estáticos):** proyecto `ajedrez-ies` conectado al repositorio, sin orden de compilación y con `npx wrangler deploy`; `wrangler.jsonc`, en la raíz del repositorio, indica la carpeta. Aplica `_headers` (COOP y COEP); si se activa WebAssembly, Stockfish usa varios hilos.
+- **Cloudflare (Workers, archivos estáticos):** proyecto `ajedrez` conectado al repositorio, sin orden de compilación y con `npx wrangler deploy`; `wrangler.jsonc`, en la raíz del repositorio, indica la carpeta. Aplica `_headers` (COOP y COEP); si se activa WebAssembly, Stockfish usa varios hilos.
 
 Antes de publicar hay que ejecutar `python3 generar-sw.py`. Cada dirección guarda sus propias partidas y su ranking.
 
