@@ -227,5 +227,6 @@
   }
   window.BarraEvaluacion = BarraEvaluacion;
   window.MotorEvaluacion = Motor;
+  Motor.versionesPosibles = versiones; Motor.crear = crearTrabajador;   // los usa también la partida contra la máquina
   Motor.posible = HAY_WASM ? HILOS : 0;   // hilos que habría con WebAssembly; 0 si aquí no se puede usar
 })();

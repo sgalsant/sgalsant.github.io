@@ -218,6 +218,10 @@ La presentación y su código QR (`img/presentacion/qr.svg`) llevan a la de Clou
 
 Antes de publicar hay que ejecutar `python3 generar-sw.py`. Cada dirección guarda sus propias partidas y su ranking.
 
+## Jugar contra la máquina (en pruebas)
+
+`js/maquina.js`. No aparece en ningún menú: se abre con `index.html?maquina=1`. Cinco niveles; los cuatro primeros valoran varias jugadas, les suman un error al azar y juegan la que queda mejor (`NIVELES`: líneas, profundidad, error y tope). Usa la misma versión de Stockfish que la barra de evaluación, en otro Web Worker. La partida no se guarda ni cuenta para el ranking.
+
 ## Barra de evaluación (Stockfish)
 
 - **Repaso** (visor, partidas guardadas e históricas, y modo explicación): aparece activada; «📊 Evaluación» la oculta o la muestra.

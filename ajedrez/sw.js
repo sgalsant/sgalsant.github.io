@@ -1,5 +1,5 @@
 /* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
-const CACHE = "ajedrez-c6b25e2fac";
+const CACHE = "ajedrez-e6e6acd690";
 const ARCHIVOS = [
 "./",
 "css/app.css",
@@ -49,6 +49,7 @@ const ARCHIVOS = [
 "js/guardadas.js",
 "js/historicas.js",
 "js/lecciones.js",
+"js/maquina.js",
 "js/motor/stockfish-19-js.js",
 "js/motor/stockfish-19-lite-single.js",
 "js/motor/stockfish-19-lite-single.wasm",
