@@ -3,23 +3,27 @@
  * El valor va siempre desde el punto de vista de las blancas: + blancas, − negras. */
 (function () {
   const { el } = UI;
-  const RUTA = "js/motor/stockfish-19-lite-single.js";
+  /* Con varios hilos analiza más, pero el navegador solo lo permite si el servidor envía las cabeceras de «_headers» (Cloudflare
+     Pages sí, GitHub Pages no). Se deja un núcleo libre para la pantalla y, con dos tableros, se reparten entre los dos. */
+  const RUTA = "js/motor/stockfish-19-lite-single.js", RUTA_HILOS = "js/motor/stockfish-19-lite.js";
+  const HILOS = !window.crossOriginIsolated || typeof SharedArrayBuffer === "undefined" ? 1
+    : Math.max(1, Math.min(4, Math.floor(((navigator.hardwareConcurrency || 1) - 1) / (/[?&]mesa=/.test(location.search) ? 2 : 1))));
   const TIEMPO = 1200, PROFUNDIDAD = 22, CARGA_MAX = 20000, REPOSO = 30000;
 
   /* ---------- Motor: uno solo por página; siempre atiende a la última posición pedida ---------- */
   const Motor = {
     w: null, estado: "apagado",   // apagado | cargando | listo | error
-    error: "", actual: null, siguiente: null, usuarios: 0, reinicios: 0, vistas: new Map(),
+    error: "", actual: null, siguiente: null, usuarios: 0, reinicios: 0, hilos: HILOS, vistas: new Map(),
 
     encender() {
       clearTimeout(this.reposo);
       if (this.w || this.estado === "error") return;
       if (location.protocol === "file:") { this.fallar("La evaluación no funciona si se abre el archivo directamente (file://). Abre la aplicación desde su dirección web o desde un servidor local."); return; }
       this.estado = "cargando";
-      try { this.w = new Worker(RUTA); } catch (e) { this.fallar("Este navegador no puede usar el motor de análisis."); return; }
+      try { this.w = new Worker(this.hilos > 1 ? RUTA_HILOS : RUTA); } catch (e) { this.fallar("Este navegador no puede usar el motor de análisis."); return; }
       this.w.onmessage = e => this.recibir(String(e.data));
       this.w.onerror = e => { if (e.preventDefault) e.preventDefault(); this.caido(); };
-      this.espera = setTimeout(() => this.fallar("El motor de análisis no ha respondido."), CARGA_MAX);
+      this.espera = setTimeout(() => { if (!this.sinHilos()) this.fallar("El motor de análisis no ha respondido."); }, CARGA_MAX);
       this.w.postMessage("uci");
     },
     apagar() {
@@ -32,8 +36,17 @@
       this.apagar(); this.estado = "error"; this.error = texto; this.siguiente = null;
       if (p) p.avisar({ error: texto });
     },
+    /* Si falla el motor de varios hilos, se sigue con el de uno, que funciona en cualquier sitio */
+    sinHilos() {
+      if (this.hilos === 1) return false;
+      const p = this.siguiente || this.actual;
+      this.hilos = 1;
+      this.apagar(); this.siguiente = p; this.encender();
+      return true;
+    },
     /* Si el motor se cae, se reinicia una vez; si vuelve a fallar, se avisa. */
     caido() {
+      if (this.sinHilos()) return;
       const p = this.siguiente || this.actual;
       if (this.reinicios++ >= 1) { this.fallar("El motor de análisis ha dejado de funcionar."); return; }
       this.apagar(); this.siguiente = p; this.encender();
@@ -59,7 +72,7 @@
       this.w.postMessage(`go depth ${PROFUNDIDAD} movetime ${TIEMPO}`);
     },
     recibir(linea) {
-      if (linea.startsWith("uciok")) { this.w.postMessage("isready"); return; }
+      if (linea.startsWith("uciok")) { if (this.hilos > 1) this.w.postMessage("setoption name Threads value " + this.hilos); this.w.postMessage("isready"); return; }
       if (linea.startsWith("readyok")) { clearTimeout(this.espera); this.estado = "listo"; this.empezar(); return; }
       const p = this.actual;
       if (!p) return;
@@ -170,7 +183,7 @@
     explicar() {
       UI.modal({ titulo: "📊 Evaluación: " + this.texto.textContent, contenido: el("div", {}, el("p", {}, el("b", {}, this.explicacion)),
         el("p", {}, "La barra muestra quién está mejor si, a partir de ahora, se jugara de forma perfecta. Se mide en peones: + si van mejor las blancas y − si van mejor las negras. «M3» significa que hay jaque mate en 3 jugadas."),
-        el("p", { class: "nota" }, "No dice quién va a ganar: todavía se puede acertar o fallar en cada jugada. La calcula el programa Stockfish en esta misma pantalla, sin internet.")),
+        el("p", { class: "nota" }, "No dice quién va a ganar: todavía se puede acertar o fallar en cada jugada. La calcula el programa Stockfish en esta misma pantalla, sin internet" + (Motor.hilos > 1 ? `, con ${Motor.hilos} hilos a la vez.` : "."))),
         botones: [{ texto: "Entendido", valor: true, clase: "prim" }] });
     }
   }
