@@ -214,6 +214,8 @@ El mismo código sirve para los dos sitios, desde la carpeta `ajedrez/` del repo
 - **GitHub Pages:** ignora `_headers`; si se activa WebAssembly, Stockfish usa un hilo.
 - **Cloudflare (Workers, archivos estáticos):** proyecto `ajedrez` conectado al repositorio, sin orden de compilación y con `npx wrangler deploy`; `wrangler.jsonc`, en la raíz del repositorio, indica la carpeta. Aplica `_headers` (COOP y COEP); si se activa WebAssembly, Stockfish usa varios hilos.
 
+La presentación y su código QR (`img/presentacion/qr.svg`) llevan a la de Cloudflare, https://ajedrez.sgalsant.workers.dev/. La de GitHub, https://sgalsant.github.io/ajedrez/, se mantiene para quien ya la usa.
+
 Antes de publicar hay que ejecutar `python3 generar-sw.py`. Cada dirección guarda sus propias partidas y su ranking.
 
 ## Barra de evaluación (Stockfish)
