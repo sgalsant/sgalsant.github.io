@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel · Ajedrez · IES Ana Luisa Benítez</title>
+<link rel="stylesheet" href="/estilo.css">
+<script src="/programa.js" defer></script>
+</head>
+<body>
+<header><b>IES Ana Luisa Benítez</b><h1>Ajedrez · Panel</h1><span id="quien"></span></header>
+<main>
+  <div class="fila"><div id="periodo" role="group" aria-label="Periodo"></div><button id="actualizar">↻ Actualizar</button></div>
+  <p id="aviso" role="status" hidden></p>
+  <section id="cifras"></section>
+  <section><div class="fila"><h2>Pantallas</h2><button id="nueva" class="prim">+ Añadir pantalla</button></div><div id="pantallas" class="tabla"></div></section>
+  <section><h2>En qué se usa</h2><div id="uso" class="tabla"></div></section>
+  <section><h2>Últimas partidas</h2><div id="partidas" class="tabla"></div></section>
+</main>
+<dialog id="dialogo"></dialog>
+</body>
+</html>

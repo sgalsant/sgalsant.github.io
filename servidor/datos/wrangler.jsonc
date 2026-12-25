@@ -1,0 +1,15 @@
+// Servidor de datos: recibe lo que envían las pantallas. Sin claves aquí: el repositorio es público.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ajedrez-datos",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // La base de datos se crea sola la primera vez, en la Unión Europea. El panel usa la misma (por el nombre).
+  "d1_databases": [{ "binding": "BD", "database_name": "ajedrez-datos", "jurisdiction": "eu" }],
+  "ratelimits": [
+    { "name": "LIMITE_ALTAS", "namespace_id": "7101", "simple": { "limit": 10, "period": 60 } },
+    { "name": "LIMITE_ENVIOS", "namespace_id": "7102", "simple": { "limit": 120, "period": 60 } }
+  ]
+}

@@ -46,6 +46,7 @@
         el("button", { onclick: ev => { ev.stopPropagation(); App.cerrarSesion(); UI.aviso("Has salido del modo docente"); } }, "Salir")));
       window.addEventListener("resize", () => this.aplicarDiseno());
       this.vigilarInactividad();
+      Servidor.iniciar();
       // Pantalla completa automática: al primer toque (los navegadores exigen un gesto de la persona)
       window.addEventListener("pointerdown", () => {
         if (MESA) { try { parent.postMessage({ ajedrez: "gesto" }, location.origin === "null" ? "*" : location.origin); } catch (e) {} return; }
@@ -84,10 +85,9 @@
     /* Partidas iniciadas en esta pantalla, terminen como terminen (acabadas, sin terminar, caducadas o en pausa).
        No cuenta las importadas de otras pantallas. Las anteriores a esta función, sin marca de pantalla, cuentan si llevan el nombre de esta pantalla. */
     partidasIniciadas() {
-      const yo = Store.dispositivo(), nombre = Store.ajustes().nombrePantalla || "";
-      return Store.todos("partidas").filter(p => p.tipo === "partida" && !p.importada &&
-        (p.dispositivo ? p.dispositivo === yo : (p.pantalla || "") === nombre)).length + breves();
+      return Store.todos("partidas").filter(App.esPropia).length + breves();
     },
+    esPropia: p => p.tipo === "partida" && !p.importada && (p.dispositivo ? p.dispositivo === Store.dispositivo() : (p.pantalla || "") === (Store.ajustes().nombrePantalla || "")),
     // Las partidas libres breves no se guardan: solo se cuenta que se iniciaron
     contarBreve() { try { localStorage.setItem("ajedrez-breves", breves() + 1); } catch (e) {} },
 

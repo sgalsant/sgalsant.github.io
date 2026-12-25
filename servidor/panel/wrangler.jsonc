@@ -1,0 +1,10 @@
+// Panel de administración. Hay que activar Cloudflare Access en su dirección: si no, no muestra nada a nadie.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ajedrez-panel",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [{ "binding": "BD", "database_name": "ajedrez-datos", "jurisdiction": "eu" }]
+}

@@ -374,6 +374,7 @@
         if (!salir) { if (S && estabaCorriendo && !S.pausada) arrancarReloj(); return false; }
         await guardar();
         App.contarBreve();
+        Servidor.alAbandonarBreve(S.reg);
         return true;
       }
       // Al salir se puede proteger la partida con una contraseña de 5 cifras (si no la tiene ya)

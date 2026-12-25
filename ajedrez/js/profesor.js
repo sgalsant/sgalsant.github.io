@@ -14,12 +14,12 @@
       const tabs = el("div", { class: "chips pestanas-profesor", style: "margin-bottom:16px" });
       const cont = el("div");
       cuerpo.append(tabs, cont);
-      const SECCIONES = [["jugadores", "👥 Participantes"], ["partidas", "♟ Partidas"], ["explicaciones", "✎ Explicaciones"], ["ranking", "🏆 Ranking"], ["ajustes", "⚙ Ajustes"], ["valoraciones", "⭐ Valoraciones"], ["problemas", "🧩 Problemas"], ["copias", "💾 Copias de seguridad"], ["torneos", "🏁 Torneos"]];
+      const SECCIONES = [["jugadores", "👥 Participantes"], ["partidas", "♟ Partidas"], ["explicaciones", "✎ Explicaciones"], ["ranking", "🏆 Ranking"], ["ajustes", "⚙ Ajustes"], ["valoraciones", "⭐ Valoraciones"], ["problemas", "🧩 Problemas"], ["copias", "💾 Copias de seguridad"], ["servidor", "☁ Servidor"], ["torneos", "🏁 Torneos"]];
       const pintar = () => {
         tabs.innerHTML = "";
         SECCIONES.forEach(([id, n]) => tabs.append(el("button", { class: "chip", "aria-pressed": String(seccion === id), onclick: () => { seccion = id; pintar(); } }, n)));
         cont.innerHTML = "";
-        ({ jugadores, partidas, explicaciones, ranking, ajustes, valoraciones, problemas, copias, torneos })[seccion](cont, pintar);
+        ({ jugadores, partidas, explicaciones, ranking, ajustes, valoraciones, problemas, copias, torneos, servidor: Servidor.seccion })[seccion](cont, pintar);
       };
       pintar();
     }
@@ -397,6 +397,7 @@
       if (modo === "reemplazar" && !(await UI.confirmar("Reemplazar datos", "Se borrarán todos los datos de esta pantalla y se sustituirán por los de la copia. ¿Seguro?", "Reemplazar", "Cancelar"))) return;
       const pantallaPropia = Store.ajustes().nombrePantalla;
       const n = await Store.importar(datos, modo);
+      Servidor.apuntarTodo();
       if (modo === "fusionar" && pantallaPropia !== undefined) await Store.guardarAjustes({ nombrePantalla: pantallaPropia });
       UI.aviso(`Copia${datos.pantalla ? " de «" + datos.pantalla + "»" : ""} importada (${n} registros)`, 4000);
       App.ir("profesor");

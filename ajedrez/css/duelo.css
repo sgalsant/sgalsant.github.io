@@ -98,3 +98,8 @@ body.gran .maquina-color { max-width: none; margin: calc(24 * var(--u)) calc(40 
 .maquina-motor .chip:disabled { opacity: .4; }
 body.gran .maquina-motor .nota, body.gran .datos-maquina { font-size: calc(24 * var(--u)); }
 @media (max-width: 700px) { .juego.maquina .estado-problema { order: 1; } .juego.maquina .info-partida { order: 0; } .juego.maquina .botones-maquina { order: 2; } .juego.maquina .jugadas { flex: none; order: 3; } .juego.maquina .datos-maquina { order: 4; } }
+
+/* Modo docente › Servidor */
+.error-servidor { color: #c0392b; font-weight: 600; } .error-servidor:empty { display: none; }
+body.gran .error-servidor { color: #ff9d94; }
+body.gran .seccion .campo > span { color: #c9d6ee; }

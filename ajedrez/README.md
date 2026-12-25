@@ -240,3 +240,14 @@ Si una versión falla, se pasa sola a la siguiente más segura. El ajuste es de 
 ## Mensajes de jugadas no permitidas
 
 Al tocar una pieza que no puede mover o intentar una jugada no permitida, el panel de esa persona explica el motivo 3,5 segundos («Ahora juegan las negras», «Tu rey está en jaque: protégelo», «Dejarías a tu rey en jaque»…), sin sonido y sin tapar el tablero, el reloj ni los botones. Activados en cada partida nueva; se quitan en «⚙ Configurar la partida» y la revancha mantiene lo elegido. Los textos están en `motivoNoPermitida` (`js/reglas.js`).
+
+## Enviar datos a un servidor (opcional)
+
+Apagado de fábrica. Se activa en **Modo docente › Servidor** con la dirección del servidor y un código de un solo uso creado en el panel; antes hay que cambiar la contraseña docente de fábrica. Código en `js/servidor.js` (pantalla) y en la carpeta `servidor/` del repositorio (dos Workers de Cloudflare que comparten una base de datos D1 en la Unión Europea):
+
+- `servidor/datos` (`ajedrez-datos`): recibe los datos. Cada pantalla tiene su propia clave, de la que el servidor solo guarda la huella (SHA-256), y solo puede tocar sus partidas.
+- `servidor/panel` (`ajedrez-panel`): panel de administración, protegido con Cloudflare Access. Sin Access responde 403 a todo.
+
+La pantalla guarda siempre primero en local, apunta lo que cambia y lo envía cada hora si hay algo pendiente (también poco después de abrir y al recuperar la conexión). Una anotación solo se quita cuando el servidor confirma, y repetir un envío no duplica nada.
+
+Se envían las partidas (todas, también las que no se terminan y las libres breves con alguna jugada), las estrellas, el tiempo de uso por apartado y los totales de problemas por nivel. **Nunca** nombres, grupos, comentarios, explicaciones ni contraseñas: la función `ficha` es la lista cerrada, y el servidor descarta cualquier otro campo. El tiempo de uso es la suma de los ratos entre un toque y el siguiente que no pasan de 5 minutos.

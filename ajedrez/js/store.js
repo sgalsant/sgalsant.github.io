@@ -95,9 +95,11 @@
       cache[col].set(obj.id, obj);
       const copia = JSON.parse(JSON.stringify(obj));
       if (canal) canal.postMessage({ tipo: "guardar", col, obj: copia });
+      if (window.Servidor) Servidor.alGuardar(col, obj);
       return escribir(col, copia).then(() => obj);
     },
-    borrar(col, id) {
+    borrar(col, id, reemplazo = false) {
+      if (window.Servidor && !reemplazo) Servidor.alBorrar(col, id, cache[col].get(id));   // al reemplazar por una copia, el servidor conserva lo suyo
       cache[col].delete(id);
       if (canal) canal.postMessage({ tipo: "borrar", col, id });
       return borrarBD(col, id);
@@ -135,7 +137,7 @@
     async importar(datos, modo) {
       if (!datos || datos.app !== "ajedrez-ies") throw new Error("El archivo no es una copia de esta aplicación.");
       if (modo === "reemplazar") {
-        for (const c of COLECCIONES) for (const id of [...cache[c].keys()]) await this.borrar(c, id);
+        for (const c of COLECCIONES) for (const id of [...cache[c].keys()]) await this.borrar(c, id, true);
       }
       let n = 0;
       for (const c of COLECCIONES) {
