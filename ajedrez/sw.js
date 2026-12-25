@@ -1,5 +1,5 @@
 /* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
-const CACHE = "ajedrez-bbbbedf72b";
+const CACHE = "ajedrez-6a35929e3d";
 /* Cada archivo con su huella (SHA-256 abreviado) */
 const ARCHIVOS = {
 "./": "ec6f29c7660b6333",
@@ -70,7 +70,7 @@ const ARCHIVOS = {
 "js/reglas.js": "20ff71891c35de2b",
 "js/servidor.js": "a6c1848267fd6d1f",
 "js/sonido.js": "5201e78066b392f8",
-"js/store.js": "c6bf635f51a0c8b1",
+"js/store.js": "8364c2186b3254f1",
 "js/tablero.js": "89a7e4e179e8df7a",
 "js/ui.js": "4323608118127062",
 "js/vendor/chess.js": "98cf1f968c7fa1d1",

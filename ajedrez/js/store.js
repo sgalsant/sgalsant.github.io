@@ -60,7 +60,7 @@
     return Promise.resolve();
   }
 
-  /* Al abrir: borra los nombres, grupos, fichas de participantes y comentarios de explicaciones que guardaban las versiones anteriores.
+  /* Al abrir: borra los nombres, grupos, fichas de participantes y comentarios que guardaban las versiones anteriores.
      Las partidas, las estrellas y las explicaciones se conservan. Es una sola operación: o se hace entera o se repite la próxima vez. */
   function borrarAntiguo() {
     const cambiados = ["partidas", "valoraciones", "explicaciones"].flatMap(c => [...cache[c].values()].filter(o => Store.quitarAntiguo(c, o)).map(o => [c, o]));
@@ -71,6 +71,16 @@
     tx.objectStore("jugadores").clear();
     cambiados.forEach(([c, o]) => tx.objectStore(c).put(o));
     tx.onerror = tx.onabort = () => console.error("No se han podido borrar los datos antiguos", tx.error);
+  }
+
+  /* Comentarios de las explicaciones y de las partidas jugadas. No toca los de un PGN importado. */
+  function quitarComentarios(col, o) {
+    const sitios = col === "explicaciones" ? o.pasos : col === "partidas" && !o.importada ? o.jugadas : null;
+    const comentados = (sitios || []).filter(x => x && x.comentario);
+    comentados.forEach(x => { delete x.comentario; });
+    const inicial = col === "partidas" && !o.importada && !!o.comentarioInicial;
+    if (inicial) delete o.comentarioInicial;
+    return inicial || comentados.length > 0;
   }
 
   /* Con dos tableros, cada mitad es una copia de la aplicación: este canal mantiene sus datos al día. */
@@ -139,9 +149,13 @@
     },
     guardarAjustes(a) { return this.guardar("ajustes", Object.assign(this.ajustes(), a, { id: "general" })); },
 
-    /* La aplicación ya no guarda nombres, grupos ni comentarios en las explicaciones. Quita los que tenga un registro antiguo y dice si había alguno.
-       Las partidas de un PGN o contra la máquina no tienen ficha (id) y conservan los suyos. */
+    /* La aplicación ya no guarda nombres, grupos ni comentarios. Quita los que tenga un registro antiguo y dice si había alguno.
+       Las partidas importadas de un PGN conservan sus nombres y sus comentarios. */
     quitarAntiguo(col, o) {
+      const comentarios = quitarComentarios(col, o);
+      return this.quitarNombres(col, o) || comentarios;
+    },
+    quitarNombres(col, o) {
       if (col === "partidas" && o.tipo === "partida" && ((o.blancas || {}).id || (o.negras || {}).id)) {
         o.blancas = { id: null, nombre: "Blancas", grupo: "" }; o.negras = { id: null, nombre: "Negras", grupo: "" };
         o.oficial = false; o.puntua = false;
@@ -149,13 +163,7 @@
       }
       const bando = { w: "Blancas", b: "Negras" }[o.color] || "—";
       if (col === "valoraciones" && (o.jugadorId || o.grupo || (o.nombre || "—") !== bando)) { delete o.jugadorId; delete o.grupo; o.nombre = bando; return true; }
-      if (col === "explicaciones") {
-        const comentados = (o.pasos || []).filter(p => p && p.comentario);
-        comentados.forEach(p => { delete p.comentario; });
-        const autor = !!o.autor;
-        delete o.autor;
-        return autor || comentados.length > 0;
-      }
+      if (col === "explicaciones" && o.autor) { delete o.autor; return true; }
       return false;
     },
 
