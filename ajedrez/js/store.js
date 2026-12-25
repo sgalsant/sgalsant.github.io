@@ -60,17 +60,17 @@
     return Promise.resolve();
   }
 
-  /* Al abrir: borra los nombres, grupos y fichas de participantes que guardaban las versiones anteriores.
-     Las partidas y las estrellas se conservan. Es una sola operación: o se hace entera o se repite la próxima vez. */
-  function borrarNombres() {
-    const cambiados = ["partidas", "valoraciones", "explicaciones"].flatMap(c => [...cache[c].values()].filter(o => Store.quitarNombres(c, o)).map(o => [c, o]));
+  /* Al abrir: borra los nombres, grupos, fichas de participantes y comentarios de explicaciones que guardaban las versiones anteriores.
+     Las partidas, las estrellas y las explicaciones se conservan. Es una sola operación: o se hace entera o se repite la próxima vez. */
+  function borrarAntiguo() {
+    const cambiados = ["partidas", "valoraciones", "explicaciones"].flatMap(c => [...cache[c].values()].filter(o => Store.quitarAntiguo(c, o)).map(o => [c, o]));
     if (!cambiados.length && !cache.jugadores.size) return;
     cache.jugadores.clear();
     if (!bd) { guardarRespaldo(); return; }
     const tx = bd.transaction(["jugadores", "partidas", "valoraciones", "explicaciones"], "readwrite");
     tx.objectStore("jugadores").clear();
     cambiados.forEach(([c, o]) => tx.objectStore(c).put(o));
-    tx.onerror = tx.onabort = () => console.error("No se han podido borrar los nombres antiguos", tx.error);
+    tx.onerror = tx.onabort = () => console.error("No se han podido borrar los datos antiguos", tx.error);
   }
 
   /* Con dos tableros, cada mitad es una copia de la aplicación: este canal mantiene sus datos al día. */
@@ -98,7 +98,7 @@
         const datos = JSON.parse(localStorage.getItem(NOMBRE_BD) || "{}");
         COLECCIONES.forEach(c => (datos[c] || []).forEach(o => cache[c].set(o.id, o)));
       }
-      try { borrarNombres(); } catch (e) { console.error("No se han podido borrar los nombres antiguos", e); }
+      try { borrarAntiguo(); } catch (e) { console.error("No se han podido borrar los datos antiguos", e); }
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     },
     todos: col => [...cache[col].values()],
@@ -139,9 +139,9 @@
     },
     guardarAjustes(a) { return this.guardar("ajustes", Object.assign(this.ajustes(), a, { id: "general" })); },
 
-    /* La aplicación ya no guarda nombres ni grupos. Quita los que tenga un registro antiguo y dice si había alguno.
+    /* La aplicación ya no guarda nombres, grupos ni comentarios en las explicaciones. Quita los que tenga un registro antiguo y dice si había alguno.
        Las partidas de un PGN o contra la máquina no tienen ficha (id) y conservan los suyos. */
-    quitarNombres(col, o) {
+    quitarAntiguo(col, o) {
       if (col === "partidas" && o.tipo === "partida" && ((o.blancas || {}).id || (o.negras || {}).id)) {
         o.blancas = { id: null, nombre: "Blancas", grupo: "" }; o.negras = { id: null, nombre: "Negras", grupo: "" };
         o.oficial = false; o.puntua = false;
@@ -149,7 +149,13 @@
       }
       const bando = { w: "Blancas", b: "Negras" }[o.color] || "—";
       if (col === "valoraciones" && (o.jugadorId || o.grupo || (o.nombre || "—") !== bando)) { delete o.jugadorId; delete o.grupo; o.nombre = bando; return true; }
-      if (col === "explicaciones" && o.autor) { delete o.autor; return true; }
+      if (col === "explicaciones") {
+        const comentados = (o.pasos || []).filter(p => p && p.comentario);
+        comentados.forEach(p => { delete p.comentario; });
+        const autor = !!o.autor;
+        delete o.autor;
+        return autor || comentados.length > 0;
+      }
       return false;
     },
 
@@ -170,7 +176,7 @@
         if (c === "ajustes" && modo !== "reemplazar") continue;   // al fusionar, cada pantalla conserva sus ajustes y su PIN
         if (c === "jugadores") continue;   // fichas de participantes de copias antiguas
         for (const o of datos[c] || []) {
-          this.quitarNombres(c, o);
+          this.quitarAntiguo(c, o);
           const actual = cache[c].get(o.id);
           if (!actual || (o.modificado || "") >= (actual.modificado || "")) {
             cache[c].set(o.id, o);

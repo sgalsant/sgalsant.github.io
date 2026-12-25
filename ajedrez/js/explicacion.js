@@ -1,5 +1,5 @@
 /* Modo explicación: colocar piezas, mover con reglas o libremente, flechas y marcas,
- * pasos, navegación y guardado. No se escriben comentarios; los de explicaciones antiguas se muestran solo para leer. */
+ * pasos, navegación y guardado. No hay comentarios: los de versiones anteriores se borran al abrir (js/store.js). */
 (function () {
   const { el, esc } = UI;
   const SIMBOLO = { wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙", bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟" };
@@ -12,7 +12,7 @@
 
   function nuevaExplicacion(fen = Reglas.DEFAULT_POSITION, titulo = "") {
     return { tipo: "explicacion", titulo, fecha: null, config: null,
-      pasos: [{ fen, etiqueta: "Posición inicial", tipo: "inicio", comentario: "", flechas: [], marcas: [] }] };
+      pasos: [{ fen, etiqueta: "Posición inicial", tipo: "inicio", flechas: [], marcas: [] }] };
   }
 
   /* Juego para comprobar movimientos en la posición actual. Admite posiciones incompletas
@@ -156,8 +156,7 @@
       el("button", { class: "btn", onclick: () => irA(E.i + 1) }, "▶"),
       el("button", { class: "btn", onclick: () => irA(E.rec.pasos.length - 1) }, "⏭"));
     E.listaEl = el("div", { class: "jugadas", style: "min-height:140px;max-height:28vh" });
-    E.comentarioEl = el("div", { class: "comentario-paso" });
-    L.append(E.navEl, E.listaEl, E.comentarioEl);
+    L.append(E.navEl, E.listaEl);
     pintarHerramientas();
   }
 
@@ -202,15 +201,12 @@
     if (E.eval) E.eval.poner(p.fen, { de960: Ajedrez960.esFen960(p.fen) });
     const prom = E.tablero.ponerPosicion(p.fen, { animar, pista });
     E.turnoEl.textContent = turnoDe(p.fen) === "w" ? "Mueven: blancas" : "Mueven: negras";
-    E.comentarioEl.textContent = p.comentario || "";
-    E.comentarioEl.hidden = !E.rec.pasos.some(x => x.comentario);
     E.tituloEl.textContent = "Explicación" + (E.rec.titulo ? ": " + E.rec.titulo : "") + (E.sucio ? " •" : "");
     // Lista de pasos
     const tabla = el("table");
     E.rec.pasos.forEach((ps, i) => tabla.append(el("tr", {},
       el("td", { class: "num" }, ps.tipo === "jugada" || i === 0 ? "" : "•"),
-      el("td", { class: "j" + (i === E.i ? " actual" : ""), onclick: () => irA(i) }, i === 0 ? "Posición inicial" : ps.etiqueta,
-        ps.comentario ? el("span", { class: "com" }, "💬") : null))));
+      el("td", { class: "j" + (i === E.i ? " actual" : ""), onclick: () => irA(i) }, i === 0 ? "Posición inicial" : ps.etiqueta))));
     E.listaEl.innerHTML = "";
     E.listaEl.append(tabla);
     const act = E.listaEl.querySelector(".actual");
@@ -239,7 +235,6 @@
     }
     paso.flechas = paso.flechas || [];
     paso.marcas = paso.marcas || [];
-    paso.comentario = paso.comentario || "";
     E.rec.pasos.push(paso);
     E.i = E.rec.pasos.length - 1;
     E.sucio = true;
@@ -351,7 +346,7 @@
       const ok = await UI.confirmar(texto, "Se empezará una explicación nueva desde esta posición y se borrarán los pasos actuales. ¿Continuar?", "Sí", "Cancelar");
       if (!ok) return;
     }
-    E.rec.pasos = [{ fen, etiqueta: "Posición inicial", tipo: "inicio", comentario: "", flechas: [], marcas: [] }];
+    E.rec.pasos = [{ fen, etiqueta: "Posición inicial", tipo: "inicio", flechas: [], marcas: [] }];
     E.i = 0;
     E.sucio = true;
     if (fen === VACIO) { E.herramienta = "pieza"; UI.aviso("Elige una pieza de la paleta y toca una casilla para colocarla"); }

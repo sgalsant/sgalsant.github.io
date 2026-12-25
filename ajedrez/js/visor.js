@@ -8,10 +8,10 @@
     const pasos = ex.pasos;
     if (!pasos.slice(1).every(p => p.tipo === "jugada" && p.legal)) return null;
     return {
-      fenInicial: pasos[0].fen, comentarioInicial: pasos[0].comentario || "",
+      fenInicial: pasos[0].fen,
       blancas: { nombre: "?" }, negras: { nombre: "?" },
       torneoNombre: ex.titulo, inicio: ex.fecha, resultado: "*", config: ex.config,
-      jugadas: pasos.slice(1).map(p => ({ de: p.pista.de, a: p.pista.a, promocion: p.pista.promocion || null, comentario: p.comentario || "" }))
+      jugadas: pasos.slice(1).map(p => ({ de: p.pista.de, a: p.pista.a, promocion: p.pista.promocion || null }))
     };
   }
 

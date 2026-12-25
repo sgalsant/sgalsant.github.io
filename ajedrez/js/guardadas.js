@@ -97,7 +97,7 @@
         const datos = JSON.parse(texto);
         if (datos.app !== "ajedrez-ies") throw new Error("El archivo no es de esta aplicación.");
         if (datos.tipo === "explicacion") {
-          Store.quitarNombres("explicaciones", datos.explicacion);
+          Store.quitarAntiguo("explicaciones", datos.explicacion);
           await Store.guardar("explicaciones", datos.explicacion);
           UI.aviso("Explicación importada");
           pestaña = "explicaciones";

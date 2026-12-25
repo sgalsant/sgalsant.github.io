@@ -21,7 +21,7 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
 - **Contraseña al parar:** al parar los relojes se puede poner una contraseña de 5 cifras, que hará falta para continuar. El profesorado la quita con la contraseña docente («La ha olvidado») o desde Profesorado → Partidas.
 - **Partidas guardadas y visor:**
   - Botones de avanzar, retroceder y reproducción automática.
-  - Muestra los comentarios del PGN, incluidas las flechas y casillas de Lichess, en las partidas históricas y en las importadas. Solo se leen: no se pueden añadir ni cambiar. En el modo explicación tampoco se escriben; los de explicaciones guardadas con versiones anteriores se siguen mostrando.
+  - Muestra los comentarios del PGN, incluidas las flechas y casillas de Lichess, en las partidas históricas y en las importadas. Solo se leen: no se pueden añadir ni cambiar. El modo explicación no tiene comentarios: los que se escribieron con versiones anteriores se borran solos, sin copia, al abrir la aplicación actualizada y al importar una copia antigua. Se conservan las explicaciones, con sus pasos, flechas y marcas.
   - Para comentar una partida histórica, se pega su PGN con comentarios { entre llaves } en `jugadas` (`js/historicas.js`). Los de los problemas van en `js/problemas-comentarios.js` y aparecen a medida que se resuelven. Ojo: los comentarios de libros, revistas o webs tienen derechos de autor.
   - Exporta en PGN e importa archivos PGN.
 - **Modo explicación:**

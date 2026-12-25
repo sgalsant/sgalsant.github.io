@@ -1,5 +1,5 @@
 /* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
-const CACHE = "ajedrez-f9bc67481c";
+const CACHE = "ajedrez-62dcb9b6b1";
 /* Cada archivo con su huella (SHA-256 abreviado) */
 const ARCHIVOS = {
 "./": "ec6f29c7660b6333",
@@ -49,8 +49,8 @@ const ARCHIVOS = {
 "js/duelo.js": "4731f24baf2333dd",
 "js/escaparate.js": "6d7d864a3a15e149",
 "js/evaluacion.js": "aeca21a564ec5d1f",
-"js/explicacion.js": "d0e90b384b186746",
-"js/guardadas.js": "b4b72d0f4a5fec1d",
+"js/explicacion.js": "9af68099d8cd2572",
+"js/guardadas.js": "dd641e29e1079c2d",
 "js/historicas.js": "279ab5602c4eb236",
 "js/lecciones.js": "80893ff37b1837c4",
 "js/maquina.js": "7e5ae0b62ad9cb3c",
@@ -70,11 +70,11 @@ const ARCHIVOS = {
 "js/reglas.js": "20ff71891c35de2b",
 "js/servidor.js": "a6c1848267fd6d1f",
 "js/sonido.js": "5201e78066b392f8",
-"js/store.js": "d6b82162564a87c9",
+"js/store.js": "c6bf635f51a0c8b1",
 "js/tablero.js": "89a7e4e179e8df7a",
 "js/ui.js": "4323608118127062",
 "js/vendor/chess.js": "98cf1f968c7fa1d1",
-"js/visor.js": "65b4be309dc70f8c",
+"js/visor.js": "b9f5becb6f4bd357",
 "js/zip.js": "4eb08ce7170e2263",
 "manifest.webmanifest": "63c6b328be293b72",
 "piezas/alb60/bB.svg": "43517dcc08cff81c",
