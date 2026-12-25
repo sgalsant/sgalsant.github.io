@@ -5,12 +5,13 @@
   const { el } = UI;
   /* Tres versiones del mismo motor. Por defecto se usa la de JavaScript, que funciona en cualquier sitio, también al abrir el archivo
      directamente. El profesorado puede activar WebAssembly (más potente): con varios hilos si el servidor envía las cabeceras de
-     «_headers» (Cloudflare sí, GitHub Pages no) y, si no, con uno. Se deja un núcleo libre para la pantalla y, con dos tableros,
-     se reparten entre los dos. */
+     «_headers» (Cloudflare sí, GitHub Pages no) y, si no, con uno. Se dejan al menos dos hilos libres para que la pantalla vaya
+     fluida (RESERVA) y, con dos tableros, los demás se reparten entre los dos. */
   const RUTA_JS = "js/motor/stockfish-19-js.js", RUTA = "js/motor/stockfish-19-lite-single.js", RUTA_HILOS = "js/motor/stockfish-19-lite.js";
   const HAY_WASM = typeof WebAssembly === "object" && location.protocol !== "file:";
+  const RESERVA = 2;
   const HILOS = !window.crossOriginIsolated || typeof SharedArrayBuffer === "undefined" ? 1
-    : Math.max(1, Math.min(4, Math.floor(((navigator.hardwareConcurrency || 1) - 1) / (/[?&]mesa=/.test(location.search) ? 2 : 1))));
+    : Math.max(1, Math.min(4, Math.floor(((navigator.hardwareConcurrency || 1) - RESERVA) / (/[?&]mesa=/.test(location.search) ? 2 : 1))));
   /* De la preferida a la más segura: si una falla, se pasa a la siguiente */
   function versiones(wasm = !!Store.ajustes().webassembly, hilos = HILOS) {
     const v = [{ tipo: "js", hilos: 1 }];
@@ -41,7 +42,7 @@
   /* ---------- Motor: uno solo por página; siempre atiende a la última posición pedida ---------- */
   const Motor = {
     w: null, estado: "apagado",   // apagado | cargando | listo | error
-    error: "", actual: null, siguiente: null, usuarios: 0, reinicios: 0, versiones: null, intento: 0, vistas: new Map(),
+    error: "", actual: null, siguiente: null, usuarios: 0, reinicios: 0, cedido: false, versiones: null, intento: 0, vistas: new Map(),
 
     get version() { return this.versiones ? this.versiones[0] : versiones()[0]; },
 
@@ -97,12 +98,18 @@
       if (this.actual) { if (!this.actual.parada) { this.actual.parada = true; this.w.postMessage("stop"); } }
       else this.empezar();
     },
+    /* Mientras piensa la máquina, la barra espera: así nunca calculan los dos motores a la vez y no se gastan los hilos reservados */
+    ceder(si) {
+      this.cedido = si;
+      if (!si) this.empezar();
+      else if (this.actual && !this.actual.parada) { this.actual.parada = true; if (this.w) this.w.postMessage("stop"); }
+    },
     soltar(barra) {
       if (this.siguiente && this.siguiente.barra === barra) this.siguiente = null;
       if (this.actual && this.actual.barra === barra && !this.actual.parada) { this.actual.parada = true; if (this.w) this.w.postMessage("stop"); }
     },
     empezar() {
-      if (this.estado !== "listo" || this.actual || !this.siguiente) return;
+      if (this.estado !== "listo" || this.cedido || this.actual || !this.siguiente) return;
       const p = this.actual = this.siguiente;
       this.siguiente = null;
       this.w.postMessage("setoption name UCI_Chess960 value " + (p.de960 ? "true" : "false"));

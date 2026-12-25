@@ -217,7 +217,7 @@ Antes de publicar hay que ejecutar `python3 generar-sw.py`. `sw.js` lleva la hue
 
 `js/maquina.js`. Tarjeta «🤖 Contra la máquina» del inicio. Cinco niveles, y ninguno comete errores graves a propósito: la máquina valora varias jugadas, descarta las que pierden más de un margen respecto a la mejor (`NIVELES`: líneas, profundidad y margen en centésimas de peón), elige al azar entre las que quedan y la comprueba más a fondo antes de mover. «Experto» juega siempre la mejor. En «Iniciación» y «Fácil» el margen es mayor y, además, en algunos turnos (`omision`) puede no aprovechar un regalo de hasta el valor de un caballo o un alfil, sin perder nada suyo por ello. Usa la misma versión de Stockfish que la barra de evaluación, en otro Web Worker. La partida no se guarda.
 
-El motor es el del ajuste docente. Para hacer pruebas, `index.html?maquina=1` abre directamente esta pantalla y deja elegir el motor (sin WebAssembly, o WebAssembly con 1, 2, 3… hilos, según el equipo y el servidor) sin cambiar el ajuste del profesorado; la elección se recuerda en esa pantalla (`localStorage`, `ajedrez-maquina-motor`). Durante la partida se muestra el motor que se está usando de verdad y lo que ha tardado.
+El motor es el del ajuste docente. Mientras la máquina piensa, la barra de evaluación espera (`MotorEvaluacion.ceder`), para que no calculen los dos motores a la vez. Para hacer pruebas, `index.html?maquina=1` abre directamente esta pantalla y deja elegir el motor (sin WebAssembly, o WebAssembly con 1, 2, 3… hilos, según el equipo y el servidor) sin cambiar el ajuste del profesorado; la elección se recuerda en esa pantalla (`localStorage`, `ajedrez-maquina-motor`). Durante la partida se muestra el motor que se está usando de verdad y lo que ha tardado.
 
 ## Barra de evaluación (Stockfish)
 
@@ -227,8 +227,8 @@ El motor es el del ajuste docente. Para hacer pruebas, `index.html?maquina=1` ab
 Valor en peones, siempre + para las blancas y − para las negras; «M3» es mate en 3; al acabar, 1-0, 0-1 o ½. Al tocar la barra se explica. El motor es Stockfish.js 19 (`js/motor/`, GPL-3.0, paquete npm `stockfish`), local y en un Web Worker: no bloquea la interfaz. `js/evaluacion.js` analiza como mucho 1,2 s la última posición pedida, recuerda las ya vistas y apaga el motor a los 30 s de dejar de usarse. Hay tres versiones:
 
 - **JavaScript, sin WebAssembly** (`stockfish-19-js.js`, 3 MB): la de por defecto. Funciona en cualquier servidor, sin conexión y también al abrir `index.html` como archivo.
-- **WebAssembly con un hilo** (`stockfish-19-lite-single`): se usa si el profesorado lo activa en Modo docente › Ajustes › «Motor de la barra de evaluación».
-- **WebAssembly con varios hilos** (`stockfish-19-lite`, hasta 4, dejando un núcleo libre; con dos tableros se reparten): con ese mismo ajuste, si el servidor envía las cabeceras de `_headers`.
+- **WebAssembly con un hilo** (`stockfish-19-lite-single`): se usa si el profesorado lo activa en Modo docente › Ajustes › «Motor de análisis: barra de evaluación y máquina».
+- **WebAssembly con varios hilos** (`stockfish-19-lite`, hasta 4, dejando al menos dos hilos del procesador libres para la pantalla; con dos tableros se reparten; en equipos de 3 hilos o menos se usa la versión de un hilo): con ese mismo ajuste, si el servidor envía las cabeceras de `_headers`.
 
 Si una versión falla, se pasa sola a la siguiente más segura. El ajuste es de cada pantalla.
 

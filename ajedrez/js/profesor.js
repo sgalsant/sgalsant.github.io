@@ -174,7 +174,7 @@
       el("div", { class: "seccion" }, el("h2", {}, "Motor de análisis: barra de evaluación y máquina"),
         el("p", { class: "nota" }, "Sin WebAssembly funciona en cualquier equipo y basta para el aula. Con WebAssembly analiza más posiciones en el mismo tiempo. En los dos casos calcula esta pantalla, sin internet. "
           + (!MotorEvaluacion.posible ? "Aquí no se puede activar: la aplicación está abierta desde un archivo o el navegador no lo admite."
-            : MotorEvaluacion.posible > 1 ? `Aquí usaría ${MotorEvaluacion.posible} hilos a la vez.` : "Aquí usaría un solo hilo.")),
+            : MotorEvaluacion.posible > 1 ? `Aquí usaría ${MotorEvaluacion.posible} hilos a la vez y dejaría al menos otros dos libres para que la pantalla vaya fluida.` : "Aquí usaría un solo hilo.")),
         MotorEvaluacion.posible ? chips([[false, "Sin WebAssembly"], [true, "Con WebAssembly"]], !!aj.webassembly, async v => { await Store.guardarAjustes({ webassembly: v }); MotorEvaluacion.reconfigurar(); }) : ""),
       el("div", { class: "seccion" }, el("h2", {}, "Volver al inicio si nadie toca la pantalla"),
         el("p", { class: "nota" }, "Si hay una partida en juego, se pone en pausa y se guarda."),

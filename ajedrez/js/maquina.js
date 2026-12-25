@@ -200,6 +200,7 @@
       clearTimeout(M.aviso);
       M.tiempo.terminar();
       M.rival.cerrar();
+      MotorEvaluacion.ceder(false);
       if (M.eval) M.eval.destruir();
       M.tablero.destruir();
       M = null;
@@ -253,6 +254,7 @@
   async function piensa() {
     const yo = M;
     M.ocupado = true;
+    MotorEvaluacion.ceder(true);
     pintar();
     ponerEstado(M.juego.history().length ? "La máquina está pensando…" : "Empieza la máquina…");
     let uci;
@@ -262,7 +264,7 @@
     } catch (e) {
       if (M === yo && !M.fin) ponerEstado("La máquina no funciona en este navegador. Prueba en otra pantalla.", "mal");
       return;
-    }
+    } finally { if (M === yo) MotorEvaluacion.ceder(false); }
     if (M !== yo || M.fin) return;
     const r = M.rival, d = r.medida;
     M.datos.textContent = `Motor: ${nombreMotor(r.version)} · última jugada: ${decimal(d.segundos)} s, profundidad ${d.profundidad}, ${d.posiciones.toLocaleString("es-ES")} posiciones`;

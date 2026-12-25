@@ -1,5 +1,5 @@
 /* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
-const CACHE = "ajedrez-8d25ac5e14";
+const CACHE = "ajedrez-f9bc67481c";
 /* Cada archivo con su huella (SHA-256 abreviado) */
 const ARCHIVOS = {
 "./": "ec6f29c7660b6333",
@@ -48,12 +48,12 @@ const ARCHIVOS = {
 "js/componentes.js": "c13a89e278e3d266",
 "js/duelo.js": "4731f24baf2333dd",
 "js/escaparate.js": "6d7d864a3a15e149",
-"js/evaluacion.js": "5a9c3327b179d7d9",
+"js/evaluacion.js": "aeca21a564ec5d1f",
 "js/explicacion.js": "d0e90b384b186746",
 "js/guardadas.js": "b4b72d0f4a5fec1d",
 "js/historicas.js": "279ab5602c4eb236",
 "js/lecciones.js": "80893ff37b1837c4",
-"js/maquina.js": "e71e07768aea91c9",
+"js/maquina.js": "7e5ae0b62ad9cb3c",
 "js/motor/stockfish-19-js.js": "570bf279856e62f5",
 "js/motor/stockfish-19-lite-single.js": "2ecba87750dc4dbd",
 "js/motor/stockfish-19-lite-single.wasm": "ee4f115bdb2d32ca",
@@ -65,7 +65,7 @@ const ARCHIVOS = {
 "js/problemas-comentarios.js": "6f6f6e39389efe06",
 "js/problemas-datos.js": "ec502921e6cb951e",
 "js/problemas.js": "9cdc03e6442dce1c",
-"js/profesor.js": "0d082c4e8b319016",
+"js/profesor.js": "972ae083ed1c4cc1",
 "js/quiz.js": "8714965c736702d3",
 "js/reglas.js": "20ff71891c35de2b",
 "js/servidor.js": "a6c1848267fd6d1f",
