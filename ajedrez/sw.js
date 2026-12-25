@@ -1,5 +1,5 @@
 /* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
-const CACHE = "ajedrez-5a85384c79";
+const CACHE = "ajedrez-68a3cca5ad";
 /* Cada archivo con su huella (SHA-256 abreviado) */
 const ARCHIVOS = {
 "./": "ec6f29c7660b6333",
@@ -329,7 +329,7 @@ const ARCHIVOS = {
 "piezas/xkcd/wP.svg": "b4601fa5ab17ab9f",
 "piezas/xkcd/wQ.svg": "0c0cb665b50bd190",
 "piezas/xkcd/wR.svg": "8962caa7707c33a4",
-"presentacion.html": "e8b5b407b42ba0ee"
+"presentacion.html": "cd80a6e100071eeb"
 };
 /* Cloudflare redirige «index.html» a «./» y «pagina.html» a «pagina». El navegador no admite una respuesta redirigida
    al abrir una página, así que se guarda una copia limpia. */

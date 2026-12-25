@@ -54,6 +54,7 @@
   .paso .explica { display: grid; grid-template-columns: 64px 1fr; gap: 18px; align-items: start; font-size: 28px; line-height: 1.35; color: var(--suave); }
   .paso .explica b { color: #fff; }
   .paso .n { width: 64px; height: 64px; border-radius: 50%; background: var(--oro); color: #1b1b1b; font-weight: 900; font-size: 34px; display: grid; place-items: center; }
+  .garantia { margin: 0 0 26px; font-size: 32px; border-width: 3px; }
   .sello-prueba { display: inline-block; background: var(--oro); color: #1b1b1b; border-radius: 999px; padding: 8px 24px; font-size: 28px; }
   .tarjeta.en-prueba { border: 3px dashed var(--oro); }
   .tarjetas.cuatro { grid-template-columns: repeat(4, 1fr); gap: 26px; }
@@ -133,7 +134,7 @@
         <ul class="lista">
           <li><span class="i">🌐</span><div>Se abre en el navegador de la pantalla: <b>ajedrez.sgalsant.workers.dev</b></div></li>
           <li><span class="i">⛶</span><div>Al primer toque pasa a <b>pantalla completa</b>: solo se ve la aplicación.</div></li>
-          <li><span class="i">📴</span><div><b>Todo se ejecuta en local</b>, en la propia pantalla: <b>no necesita conexión a Internet</b> para jugar (también puede copiarse en la pantalla y abrirse sin red).</div></li>
+          <li><span class="i">📴</span><div><b>Se ejecuta enteramente en local</b>, en la propia pantalla: <b>no requiere servidor</b> ni conexión a Internet para jugar (también puede copiarse en la pantalla y abrirse sin red).</div></li>
           <li><span class="i">💻</span><div>Funciona en las pantallas (Windows y Android), en ordenadores, tabletas y móviles.</div></li>
         </ul>
       </div>
@@ -383,12 +384,13 @@
   <!-- 17. Privacidad -->
   <section class="diapo centrada">
     <div class="marca">IES Ana Luisa Benítez</div>
-    <h2><span class="pre">Privacidad</span>Pocos datos y sin nombres</h2>
+    <h2><span class="pre">Privacidad</span>No requiere servidor: todo se queda en la pantalla</h2>
+    <div class="destacado garantia">🔒 Si la pantalla no se da de alta en el servidor, <b>no se transmite ningún dato ni se establece ninguna conexión con él</b>. La aplicación se ejecuta <b>enteramente en local</b>.</div>
     <div class="tarjetas cuatro">
       <div class="tarjeta"><div class="i">👤</div><h3>Lo mínimo</h3><p>No se piden nombres ni grupos: las partidas son anónimas, entre «Blancas» y «Negras».</p></div>
-      <div class="tarjeta"><div class="i">🏫</div><h3>En la pantalla</h3><p>Los datos se guardan en el navegador de cada pantalla. No hay cuentas y se puede jugar sin conexión.</p></div>
+      <div class="tarjeta"><div class="i">🏫</div><h3>En la pantalla</h3><p>Los datos se guardan en su navegador, sin cuentas. Internet solo se usa para abrir la página y recibir versiones nuevas.</p></div>
       <div class="tarjeta"><div class="i">💾</div><h3>Copias de seguridad</h3><p>El profesorado descarga copias de seguridad y puede reunir los datos de varias aulas.</p></div>
-      <div class="tarjeta en-prueba"><div class="i">🧪</div><h3>Servidor, en prueba</h3><p>Es opcional. Solo si se activa, la pantalla le envía partidas, estrellas, tiempo de uso y totales de problemas. Nunca nombres.</p></div>
+      <div class="tarjeta en-prueba"><div class="i">🧪</div><h3>Servidor, en prueba</h3><p>Es opcional. Solo si el profesorado da de alta la pantalla, le envía partidas, estrellas, tiempo de uso y totales de problemas. Nunca nombres.</p></div>
     </div>
   </section>
 
@@ -416,7 +418,7 @@
         <div class="nodo otros">🌍<b>Otros centros</b><span>cada uno, con su código y sus pantallas</span></div>
       </div>
       <div class="texto">
-        <div class="destacado">El servidor <b>todavía está en fase de prueba</b>. Es opcional, viene apagado y la aplicación funciona igual sin él.</div>
+        <div class="destacado">El servidor <b>todavía está en fase de prueba</b> y <b>la aplicación no lo necesita</b>. Si la pantalla no se da de alta, no se conecta a él ni le transmite ningún dato: todo funciona en local.</div>
         <ul class="lista">
           <li><span class="i">📥</span><div>Lo que se prueba: <b>reunir las partidas</b> y el tiempo de uso de todas las pantallas, sin nombres.</div></li>
           <li><span class="i">⏸</span><div>Un centro o una pantalla se pueden <b>pausar</b>; lo pendiente se envía al reanudar.</div></li>
