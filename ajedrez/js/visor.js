@@ -39,7 +39,7 @@
       const zona = el("div", { class: "zona-tablero" });
       const lateral = el("div", { class: "lateral" });
       pantalla.append(el("div", { class: "juego visor" }, zona, lateral));
-      V.tablero = new Tablero(zona, { config: guardada });
+      V.tablero = new Tablero(zona, { config: guardada, rotulos: esExp, orientacion: esExp && rec.orientacion === "b" ? "b" : "w" });
       V.zona = zona;
       V.eval = new BarraEvaluacion(zona, V.tablero);   // en el repaso, activada de entrada
 
@@ -150,7 +150,7 @@
   function explicarDesdeAqui() {
     const p = V.pasos[V.i];
     const nombre = V.esExp ? V.rec.titulo : `${App.nombre(V.rec, "blancas")} – ${App.nombre(V.rec, "negras")}`;
-    App.ir("explicacion", { fen: p.fen, config: V.tablero.config, titulo: `${nombre} (${V.i === 0 ? "inicio" : p.etiqueta})` });
+    App.ir("explicacion", { fen: p.fen, config: V.tablero.config, orientacion: V.tablero.op.orientacion, titulo: `${nombre} (${V.i === 0 ? "inicio" : p.etiqueta})` });
   }
 
   async function exportar() {

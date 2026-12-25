@@ -76,7 +76,7 @@
       let rec;
       if (params.abrir) rec = JSON.parse(JSON.stringify(Store.obtener("explicaciones", params.abrir)));
       else if (params.registro) rec = params.registro;
-      else rec = nuevaExplicacion(params.fen || Reglas.DEFAULT_POSITION, params.titulo || "");
+      else rec = Object.assign(nuevaExplicacion(params.fen || Reglas.DEFAULT_POSITION, params.titulo || ""), { orientacion: params.orientacion || "w" });
       const config = Object.assign({}, CONFIG_INICIAL, rec.config || params.config || aj.ultimaConfig);
       E = { rec, i: rec.pasos.length - 1, herramienta: "mover", pieza: "wQ", colorFlecha: "verde", config, sucio: false };
       if (rec.pasos.length === 1 && rec.pasos[0].fen !== Reglas.DEFAULT_POSITION) E.i = 0;
@@ -95,7 +95,7 @@
       pantalla.append(el("div", { class: "juego" }, zona, E.lateral));
 
       E.tablero = new Tablero(zona, {
-        config, interactivo: true, cualquierDestino: true, arrastrar: false,   // siempre dos toques: pieza marcada y destino   // se muestran las jugadas válidas, pero se puede mover a cualquier casilla
+        config, orientacion: rec.orientacion === "b" ? "b" : "w", rotulos: true, interactivo: true, cualquierDestino: true, arrastrar: false,   // siempre dos toques: pieza marcada y destino   // se muestran las jugadas válidas, pero se puede mover a cualquier casilla
         puedeMover: () => E.herramienta === "mover",
         destinos: sq => {
           const cod = mapaDe(pasoActual().fen)[sq];
@@ -147,7 +147,7 @@
       el("button", { class: "btn peq", onclick: () => cambiarBase(Reglas.DEFAULT_POSITION, "Posición inicial") }, "♙ Posición inicial"),
       el("button", { class: "btn peq", onclick: () => cambiarBase(VACIO, "Tablero vacío") }, "▢ Vaciar"),
       E.turnoEl = el("button", { class: "btn peq", onclick: cambiarTurno }),
-      el("button", { class: "btn peq", onclick: () => E.tablero.girar() }, "🔄 Girar")));
+      el("button", { class: "btn peq", onclick: () => { E.tablero.girar(); E.rec.orientacion = E.tablero.op.orientacion; } }, "🔄 Girar")));
     // Pasos
     E.navEl = el("div", { class: "navegacion" },
       el("button", { class: "btn", onclick: () => irA(0) }, "⏮"),

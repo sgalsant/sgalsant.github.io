@@ -26,6 +26,7 @@
     constructor(contenedor, opciones = {}) {
       this.op = Object.assign({
         orientacion: "w",
+        rotulos: false,              // «▲ Blancas» y «▼ Negras» en el marco: de qué lado es cada bando y hacia dónde avanza
         interactivo: false,
         herramienta: "mover",        // "mover" | "flecha"
         colorFlecha: "verde",
@@ -65,7 +66,7 @@
       // Marco con las coordenadas por fuera del tablero, en los cuatro lados
       this.bordes = { arriba: e("div", { class: "t-borde arriba" }), abajo: e("div", { class: "t-borde abajo" }),
         izq: e("div", { class: "t-borde izq" }), der: e("div", { class: "t-borde der" }) };
-      this.marco = e("div", { class: "tablero-marco" }, this.raiz, ...Object.values(this.bordes));
+      this.marco = e("div", { class: "tablero-marco" + (this.op.rotulos ? " con-rotulos" : "") }, this.raiz, ...Object.values(this.bordes));
       this.rotacion = 0;
       contenedor.append(this.marco);
       this.dibujarCasillas();
@@ -87,6 +88,10 @@
         for (const [k, txt] of [["arriba", cols], ["abajo", cols], ["izq", filas], ["der", filas]]) {
           this.bordes[k].innerHTML = "";
           for (const ch of txt) this.bordes[k].append(UI.el("span", {}, ch));
+        }
+        if (this.op.rotulos) for (const k of ["arriba", "abajo"]) {
+          const blancas = (k === "abajo") === (this.op.orientacion === "w");
+          this.bordes[k].append(UI.el("b", { class: "t-rotulo " + (blancas ? "blancas" : "negras") }, (k === "abajo" ? "▲ " : "▼ ") + (blancas ? "Blancas" : "Negras")));
         }
       }
     }

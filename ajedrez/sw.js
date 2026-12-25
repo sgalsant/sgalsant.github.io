@@ -1,9 +1,9 @@
 /* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
-const CACHE = "ajedrez-68a3cca5ad";
+const CACHE = "ajedrez-c757f182a8";
 /* Cada archivo con su huella (SHA-256 abreviado) */
 const ARCHIVOS = {
 "./": "ec6f29c7660b6333",
-"css/app.css": "9b4e647300c6d153",
+"css/app.css": "d2d422336bd939de",
 "css/duelo.css": "6a62ba60dc0ffb34",
 "css/gran.css": "7b3626b61ae45154",
 "dos.html": "dceddb199518f2f6",
@@ -22,7 +22,7 @@ const ARCHIVOS = {
 "img/presentacion/07-parar-contrasena.webp": "1945d8e3992c23c0",
 "img/presentacion/08-parada.webp": "81b16d0894486358",
 "img/presentacion/10-fin-valoracion.webp": "0a6d8ad0ed3050bb",
-"img/presentacion/11-explicacion.webp": "e043c6912878ba65",
+"img/presentacion/11-explicacion.webp": "8c67321a43285b72",
 "img/presentacion/12-visor.webp": "43f7799799a6f465",
 "img/presentacion/13-guardadas.webp": "bd6444be93cbbf48",
 "img/presentacion/15-profesor-partidas.webp": "389d8ef8ce6d11af",
@@ -49,7 +49,7 @@ const ARCHIVOS = {
 "js/duelo.js": "4731f24baf2333dd",
 "js/escaparate.js": "6d7d864a3a15e149",
 "js/evaluacion.js": "5a9c3327b179d7d9",
-"js/explicacion.js": "33f06f1bf0176c2a",
+"js/explicacion.js": "f5bc4de5cddc42a8",
 "js/guardadas.js": "b4b72d0f4a5fec1d",
 "js/historicas.js": "279ab5602c4eb236",
 "js/lecciones.js": "80893ff37b1837c4",
@@ -71,10 +71,10 @@ const ARCHIVOS = {
 "js/servidor.js": "a6c1848267fd6d1f",
 "js/sonido.js": "5201e78066b392f8",
 "js/store.js": "d6b82162564a87c9",
-"js/tablero.js": "62cad62a2e5849bb",
+"js/tablero.js": "89a7e4e179e8df7a",
 "js/ui.js": "208dcf74abbb3b6b",
 "js/vendor/chess.js": "98cf1f968c7fa1d1",
-"js/visor.js": "fc4cc93ab8d69d77",
+"js/visor.js": "ece97b4a8a6acc85",
 "js/zip.js": "4eb08ce7170e2263",
 "manifest.webmanifest": "63c6b328be293b72",
 "piezas/alb60/bB.svg": "43517dcc08cff81c",

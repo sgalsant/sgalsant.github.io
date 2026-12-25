@@ -391,6 +391,12 @@ body.barra-oculta .juego.extremos .extremo:first-child, body.barra-oculta .juego
 .t-borde.arriba { top: 0; } .t-borde.abajo { bottom: 0; }
 .t-borde.izq, .t-borde.der { top: 4.6%; bottom: 4.6%; width: 4.6%; grid-template-rows: repeat(8, 1fr); }
 .t-borde.izq { left: 0; } .t-borde.der { right: 0; }
+/* Rótulos de bando (modo explicación): caben entre las letras centrales, que se apartan un poco sin salir de su columna */
+.t-rotulo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; font-size: 2.05cqw; line-height: 1;
+  padding: .55cqw .8cqw; border-radius: 2cqw; text-shadow: none; box-shadow: 0 0 0 .18cqw rgba(0, 0, 0, .35); }
+.t-rotulo.blancas { background: #fdfaf2; color: #1b1b1b; } .t-rotulo.negras { background: #14110e; color: #fff; box-shadow: 0 0 0 .18cqw #e9dcc3; }
+.con-rotulos .t-borde.arriba span:nth-child(4), .con-rotulos .t-borde.abajo span:nth-child(4) { transform: translateX(-1.9cqw); }
+.con-rotulos .t-borde.arriba span:nth-child(5), .con-rotulos .t-borde.abajo span:nth-child(5) { transform: translateX(1.9cqw); }
 .tablero-marco.derechas .t-borde span { transform: rotate(var(--contra)); }
 .t-coord { display: none; }
 

@@ -30,6 +30,7 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
   - Cualquier pieza se mueve tocándola. Las jugadas válidas se marcan en el tablero. Si un movimiento no es válido, se avisa con el motivo (por ejemplo, «el alfil solo se mueve en diagonal») y se pide confirmación. El aviso se puede desactivar («No volver a avisar» o el interruptor de Herramientas).
   - Flechas y casillas marcadas en cuatro colores.
   - Pasos con comentario, navegación y guardado.
+  - En el marco, «▲ Blancas» y «▼ Negras» indican de qué lado es cada bando y hacia dónde avanza. El giro del tablero se guarda con la explicación y se mantiene al usar «Explicar desde aquí».
   - Se puede empezar desde cualquier jugada de una partida guardada.
 - **Librería visual:**
   - 20 juegos de piezas, 6 colores de tablero y 3 estilos de animación, con velocidad y sonido ajustables.
