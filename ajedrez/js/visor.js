@@ -70,9 +70,8 @@
       V.comentario = el("div", { class: "comentario-paso" });
       const acciones = el("div", { class: "fila" },
         el("button", { class: "btn peq", onclick: explicarDesdeAqui }, "✎ Explicar desde aquí"),
-        el("button", { class: "btn peq", onclick: exportar }, "⬇ Exportar"),
-        esExp ? el("button", { class: "btn peq", onclick: comentarProfesor }, "💬 Comentar (docente)") : null);
-      lateral.append(...[info, nav, V.lista, esExp || pasos.some(p => p.comentario) ? V.comentario : null, acciones].filter(Boolean));
+        el("button", { class: "btn peq", onclick: exportar }, "⬇ Exportar"));
+      lateral.append(...[info, nav, V.lista, pasos.some(p => p.comentario) ? V.comentario : null, acciones].filter(Boolean));
 
       await V.tablero.ponerPosicion(pasos[0].fen, { animar: false });
       ir(params.paso != null ? params.paso : 0, false);
@@ -163,19 +162,6 @@
       botones: [{ texto: "Cancelar", valor: null }, comoPartida ? { texto: "PGN", valor: "pgn" } : null, { texto: "Formato de la aplicación", valor: "json", clase: "prim" }].filter(Boolean) });
     if (r === "pgn") UI.descargar(base + ".pgn", Reglas.pgnDePartida(comoPartida), "application/x-chess-pgn");
     if (r === "json") UI.descargar(base + ".ajedrez.json", JSON.stringify({ app: "ajedrez-ies", tipo: "explicacion", explicacion: V.rec }, null, 1));
-  }
-
-  async function comentarProfesor() {
-    if (!(await UI.pedirPIN("Comentario docente"))) return;
-    const p = V.pasos[V.i];
-    const t = await UI.pedirTexto(V.i === 0 ? "Comentario de la posición inicial" : `Comentario para ${p.etiqueta}`, { valor: p.comentario || "", multilinea: true });
-    if (t === null) return;
-    p.comentario = t;
-    V.rec.pasos[V.i].comentario = t;
-    await Store.guardar(V.col, V.rec);
-    V.comentario.textContent = t;
-    pintarLista();
-    UI.aviso("Comentario guardado");
   }
 
   window.Visor = { explicacionComoPartida };

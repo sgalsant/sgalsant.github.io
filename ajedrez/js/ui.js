@@ -92,19 +92,6 @@ if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = func
   const confirmar = (titulo, texto, si = "Sí", no = "No", rotar = 0) =>
     modal({ titulo, contenido: `<p>${texto}</p>`, rotar, botones: [{ texto: no, valor: false }, { texto: si, valor: true, clase: "prim" }] });
 
-  async function pedirTexto(titulo, { valor = "", etiqueta = "", multilinea = false, max = 500 } = {}) {
-    const campo = multilinea
-      ? el("textarea", { rows: 4, maxlength: max })
-      : el("input", { type: "text", maxlength: max });
-    campo.value = valor;
-    const cont = el("label", { class: "campo" }, etiqueta ? el("span", {}, etiqueta) : null, campo);
-    const r = await modal({ titulo, contenido: cont, botones: [
-      { texto: "Cancelar", valor: null },
-      { texto: "Aceptar", valor: () => campo.value.trim(), clase: "prim" }
-    ] });
-    return r;
-  }
-
   /* Contraseña del profesor. Si ya hay una sesión de profesor abierta, no se vuelve a pedir. */
   async function pedirPIN(titulo = "Modo docente") {
     if (window.App && App.profesorActivo()) { App.renovarSesion(); return true; }
@@ -222,5 +209,5 @@ if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = func
       terminar() { vivo = false; this.cancelar(); }
     };
   }
-  window.UI = { verEnLista, temporizadores, huella, duracion, finCorto, $, $$, esc, el, modal, confirmar, pedirTexto, pedirPIN, aviso, fecha, reloj, descargar, descargarBlob, leerArchivo, leerArchivoBinario };
+  window.UI = { verEnLista, temporizadores, huella, duracion, finCorto, $, $$, esc, el, modal, confirmar, pedirPIN, aviso, fecha, reloj, descargar, descargarBlob, leerArchivo, leerArchivoBinario };
 })();

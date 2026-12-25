@@ -1,5 +1,5 @@
 /* Modo explicación: colocar piezas, mover con reglas o libremente, flechas y marcas,
- * pasos con comentarios, navegación y guardado. */
+ * pasos, navegación y guardado. No se escriben comentarios; los de explicaciones antiguas se muestran solo para leer. */
 (function () {
   const { el, esc } = UI;
   const SIMBOLO = { wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙", bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟" };
@@ -157,10 +157,7 @@
       el("button", { class: "btn", onclick: () => irA(E.rec.pasos.length - 1) }, "⏭"));
     E.listaEl = el("div", { class: "jugadas", style: "min-height:140px;max-height:28vh" });
     E.comentarioEl = el("div", { class: "comentario-paso" });
-    L.append(E.navEl, E.listaEl,
-      el("div", { class: "fila", style: "align-items:stretch" },
-        el("div", { style: "flex:1" }, E.comentarioEl),
-        el("button", { class: "btn", onclick: comentar }, "💬 Comentar")));
+    L.append(E.navEl, E.listaEl, E.comentarioEl);
     pintarHerramientas();
   }
 
@@ -206,6 +203,7 @@
     const prom = E.tablero.ponerPosicion(p.fen, { animar, pista });
     E.turnoEl.textContent = turnoDe(p.fen) === "w" ? "Mueven: blancas" : "Mueven: negras";
     E.comentarioEl.textContent = p.comentario || "";
+    E.comentarioEl.hidden = !E.rec.pasos.some(x => x.comentario);
     E.tituloEl.textContent = "Explicación" + (E.rec.titulo ? ": " + E.rec.titulo : "") + (E.sucio ? " •" : "");
     // Lista de pasos
     const tabla = el("table");
@@ -353,7 +351,7 @@
       const ok = await UI.confirmar(texto, "Se empezará una explicación nueva desde esta posición y se borrarán los pasos actuales. ¿Continuar?", "Sí", "Cancelar");
       if (!ok) return;
     }
-    E.rec.pasos = [{ fen, etiqueta: "Posición inicial", tipo: "inicio", comentario: E.rec.pasos[0].comentario || "", flechas: [], marcas: [] }];
+    E.rec.pasos = [{ fen, etiqueta: "Posición inicial", tipo: "inicio", comentario: "", flechas: [], marcas: [] }];
     E.i = 0;
     E.sucio = true;
     if (fen === VACIO) { E.herramienta = "pieza"; UI.aviso("Elige una pieza de la paleta y toca una casilla para colocarla"); }
@@ -385,15 +383,6 @@
     }
     E.sucio = true;
     mostrarPaso(true);
-  }
-
-  async function comentar() {
-    const p = pasoActual();
-    const t = await UI.pedirTexto(E.i === 0 ? "Comentario de la posición inicial" : `Comentario para «${p.etiqueta}»`, { valor: p.comentario || "", multilinea: true, max: 1000 });
-    if (t === null) return;
-    p.comentario = t;
-    E.sucio = true;
-    mostrarPaso(false);
   }
 
   async function cambiarAspecto() {

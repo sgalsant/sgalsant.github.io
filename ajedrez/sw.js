@@ -1,5 +1,5 @@
 /* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
-const CACHE = "ajedrez-c757f182a8";
+const CACHE = "ajedrez-8d25ac5e14";
 /* Cada archivo con su huella (SHA-256 abreviado) */
 const ARCHIVOS = {
 "./": "ec6f29c7660b6333",
@@ -13,7 +13,7 @@ const ARCHIVOS = {
 "img/icono-512.png": "c05f87fb1e0985eb",
 "img/icono-maskable-512.png": "0e9084b65efe3e34",
 "img/icono.svg": "6bd323d8770c1fdf",
-"img/presentacion/01-presentacion.webp": "f6f2692034a87bd7",
+"img/presentacion/01-presentacion.webp": "543b958605c06eae",
 "img/presentacion/02-inicio.webp": "2db467ad8080c74d",
 "img/presentacion/03-jugar.webp": "ee9d85ae8385da14",
 "img/presentacion/04-profesor-ajustes.webp": "a944dfc99bfd50bb",
@@ -22,7 +22,7 @@ const ARCHIVOS = {
 "img/presentacion/07-parar-contrasena.webp": "1945d8e3992c23c0",
 "img/presentacion/08-parada.webp": "81b16d0894486358",
 "img/presentacion/10-fin-valoracion.webp": "0a6d8ad0ed3050bb",
-"img/presentacion/11-explicacion.webp": "8c67321a43285b72",
+"img/presentacion/11-explicacion.webp": "cc3f5d6443181e37",
 "img/presentacion/12-visor.webp": "43f7799799a6f465",
 "img/presentacion/13-guardadas.webp": "bd6444be93cbbf48",
 "img/presentacion/15-profesor-partidas.webp": "389d8ef8ce6d11af",
@@ -49,7 +49,7 @@ const ARCHIVOS = {
 "js/duelo.js": "4731f24baf2333dd",
 "js/escaparate.js": "6d7d864a3a15e149",
 "js/evaluacion.js": "5a9c3327b179d7d9",
-"js/explicacion.js": "f5bc4de5cddc42a8",
+"js/explicacion.js": "d0e90b384b186746",
 "js/guardadas.js": "b4b72d0f4a5fec1d",
 "js/historicas.js": "279ab5602c4eb236",
 "js/lecciones.js": "80893ff37b1837c4",
@@ -61,7 +61,7 @@ const ARCHIVOS = {
 "js/motor/stockfish-19-lite.wasm": "ddf06cdaf0b8e35c",
 "js/partida.js": "98751a2c484ed55e",
 "js/preguntas.js": "61ba176aa2a735ed",
-"js/presentacion.js": "e45d927371d746ed",
+"js/presentacion.js": "9cdaded744660612",
 "js/problemas-comentarios.js": "6f6f6e39389efe06",
 "js/problemas-datos.js": "ec502921e6cb951e",
 "js/problemas.js": "9cdc03e6442dce1c",
@@ -72,9 +72,9 @@ const ARCHIVOS = {
 "js/sonido.js": "5201e78066b392f8",
 "js/store.js": "d6b82162564a87c9",
 "js/tablero.js": "89a7e4e179e8df7a",
-"js/ui.js": "208dcf74abbb3b6b",
+"js/ui.js": "4323608118127062",
 "js/vendor/chess.js": "98cf1f968c7fa1d1",
-"js/visor.js": "ece97b4a8a6acc85",
+"js/visor.js": "65b4be309dc70f8c",
 "js/zip.js": "4eb08ce7170e2263",
 "manifest.webmanifest": "63c6b328be293b72",
 "piezas/alb60/bB.svg": "43517dcc08cff81c",
@@ -329,7 +329,7 @@ const ARCHIVOS = {
 "piezas/xkcd/wP.svg": "b4601fa5ab17ab9f",
 "piezas/xkcd/wQ.svg": "0c0cb665b50bd190",
 "piezas/xkcd/wR.svg": "8962caa7707c33a4",
-"presentacion.html": "cd80a6e100071eeb"
+"presentacion.html": "1eb0b19d3626d76d"
 };
 /* Cloudflare redirige «index.html» a «./» y «pagina.html» a «pagina». El navegador no admite una respuesta redirigida
    al abrir una página, así que se guarda una copia limpia. */
