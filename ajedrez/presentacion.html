@@ -54,6 +54,9 @@
   .paso .explica { display: grid; grid-template-columns: 64px 1fr; gap: 18px; align-items: start; font-size: 28px; line-height: 1.35; color: var(--suave); }
   .paso .explica b { color: #fff; }
   .paso .n { width: 64px; height: 64px; border-radius: 50%; background: var(--oro); color: #1b1b1b; font-weight: 900; font-size: 34px; display: grid; place-items: center; }
+  .sello-prueba { display: inline-block; background: var(--oro); color: #1b1b1b; border-radius: 999px; padding: 8px 24px; font-size: 28px; }
+  .tarjeta.en-prueba { border: 3px dashed var(--oro); }
+  .tarjetas.cuatro { grid-template-columns: repeat(4, 1fr); gap: 26px; }
   .esquema { display: grid; gap: 34px; justify-items: center; position: relative; }
   .esquema .nodo { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 48px; text-align: center;
     background: rgba(255, 255, 255, .07); border: 2px solid var(--borde); border-radius: 24px; padding: 18px 22px; min-width: 190px; }
@@ -117,7 +120,7 @@
     <div class="tarjetas">
       <div class="tarjeta"><div class="i">♟</div><h3>Difundir el ajedrez</h3><p>Concentración, cálculo, paciencia y respeto al rival, en recreos, guardias o como recurso en clase.</p></div>
       <div class="tarjeta"><div class="i">🖐</div><h3>Pensada para la pantalla</h3><p>Diseñada para pantallas de 65 pulgadas o más, con un tablero enorme que se maneja con el dedo.</p></div>
-      <div class="tarjeta"><div class="i">🔒</div><h3>Sencilla y segura</h3><p>Sin instalar nada, sin cuentas para el alumnado y con los datos guardados en el propio centro.</p></div>
+      <div class="tarjeta"><div class="i">🔒</div><h3>Sencilla y segura</h3><p>Sin instalar nada, sin cuentas para el alumnado y con los datos guardados en la propia pantalla.</p></div>
     </div>
   </section>
 
@@ -154,6 +157,7 @@
           <li><span class="i">📂</span><div><b>Partidas guardadas</b> para repasarlas.</div></li>
           <li><span class="i">⏯</span><div><b>Continuar partida</b>: las partidas en pausa esperan a quienes las juegan.</div></li>
           <li><span class="i">🧩</span><div><b>Problemas</b>: encontrar la mejor jugada, por niveles.</div></li>
+          <li><span class="i">🎓</span><div><b>Aprender</b>: tutorial y partidas históricas.</div></li>
         </ul>
       </div>
       <div class="pantalla"><img src="img/presentacion/02-inicio.webp" alt="Menú de inicio"></div>
@@ -169,7 +173,7 @@
         <h2><span class="pre">Jugar</span>Elegir el tiempo… ¡y a jugar!</h2>
         <p style="color:var(--suave)">Ritmos habituales en los torneos (3+2, 5+3, 10+5, 15+10…), clasificados con el criterio oficial de la FIDE: relámpago o rápida.</p>
         <div class="destacado">No hay que escribir nombres: se juega como <b>«Blancas» y «Negras»</b>, y la partida se guarda para repasarla.</div>
-        <p style="color:var(--suave);font-size:28px">«⚙ Configurar» permite ajustar el resto: deshacer jugadas, tipo de reloj, disposición y aspecto de las piezas.</p>
+        <p style="color:var(--suave);font-size:28px">«⚙ Configurar» permite ajustar el resto: deshacer jugadas, tipo de reloj, disposición y aspecto de las piezas. También se puede jugar al Ajedrez 960.</p>
       </div>
     </div>
   </section>
@@ -208,7 +212,7 @@
     <div class="dos inverso">
       <div class="pantalla"><img src="img/presentacion/10-fin-valoracion.webp" alt="Fin de la partida y valoración"></div>
       <div class="texto">
-        <h2><span class="pre">Al terminar</span>Resultado, puntos y opinión</h2>
+        <h2><span class="pre">Al terminar</span>Resultado y opinión</h2>
         <ul class="lista">
           <li><span class="i">🏁</span><div>Resultado, motivo, <b>hora de inicio y de fin</b> y duración.</div></li>
           <li><span class="i">⭐</span><div>Cada participante <b>valora la experiencia</b> de 1 a 5 estrellas.</div></li>
@@ -275,7 +279,7 @@
       <div class="pantalla"><img src="img/presentacion/26-maquina-niveles.webp" alt="Elegir color y nivel"><div class="pie">Se elige el color y uno de los cinco niveles</div></div>
       <div class="pantalla"><img src="img/presentacion/27-maquina-partida.webp" alt="Partida contra la máquina"><div class="pie">Sin reloj, y se puede deshacer</div></div>
     </div>
-    <ul class="lista" style="margin-top:70px;display:grid;grid-template-columns:1fr 1fr;gap:16px 60px">
+    <ul class="lista" style="margin-top:58px;display:grid;grid-template-columns:1fr 1fr;gap:16px 60px">
       <li><span class="i">🌱</span><div>De <b>«Iniciación»</b> a <b>«Experto»</b>, para quien empieza y para quien ya sabe.</div></li>
       <li><span class="i">👍</span><div>En los niveles bajos juega <b>jugadas razonables</b>, aunque no sean las mejores.</div></li>
       <li><span class="i">📴</span><div>Funciona <b>sin internet</b>, en la propia pantalla.</div></li>
@@ -293,11 +297,26 @@
           <li><span class="i">🧩</span><div><b>1200 problemas</b> de partidas reales (Lichess, dominio público): mates, ataques dobles, clavadas…</div></li>
           <li><span class="i">🎯</span><div>Cada estudiante elige su <b>nivel</b>, de Iniciación a Experto.</div></li>
           <li><span class="i">💡</span><div>Si se equivoca, la jugada se deshace; hay <b>pistas</b> y se puede ver la solución.</div></li>
+          <li><span class="i">⚡</span><div><b>Duelo</b>: dos equipos, dos tableros y un reloj. Gana quien resuelve más.</div></li>
           <li><span class="i">📊</span><div>Se cuentan los <b>intentos y los resueltos</b> de cada problema.</div></li>
         </ul>
       </div>
       <div class="pantalla"><img src="img/presentacion/25-problema-pista.webp" alt="Resolver un problema con una pista"></div>
     </div>
+  </section>
+
+  <!-- Aprender -->
+  <section class="diapo">
+    <div class="marca">IES Ana Luisa Benítez</div>
+    <h2><span class="pre">Aprender</span>Tutorial y partidas históricas</h2>
+    <div class="pareja">
+      <div class="pantalla"><img src="img/presentacion/29-historicas.webp" alt="Lista de partidas históricas"><div class="pie">Cien partidas famosas, por épocas y con buscador</div></div>
+      <div class="pantalla"><img src="img/presentacion/28-historica-comentada.webp" alt="Partida histórica con comentarios"><div class="pie">Algunas, comentadas jugada a jugada</div></div>
+    </div>
+    <ul class="lista" style="margin-top:58px;display:grid;grid-template-columns:1fr 1fr;gap:16px 60px">
+      <li><span class="i">🎓</span><div><b>Tutorial</b> para aprender a jugar desde cero.</div></li>
+      <li><span class="i">💬</span><div>Los comentarios son <b>solo para leer</b>; también los hay en algunos problemas.</div></li>
+    </ul>
   </section>
 
   <!-- 11. Partidas guardadas -->
@@ -319,7 +338,7 @@
       <div class="pantalla"><img src="img/presentacion/04-profesor-ajustes.webp" alt="Ajustes del modo docente"><div class="pie">Ajustes de la pantalla</div></div>
       <div class="pantalla"><img src="img/presentacion/15-profesor-partidas.webp" alt="Modo docente"><div class="pie">Gestión de las partidas guardadas</div></div>
     </div>
-    <ul class="lista" style="margin-top:80px;display:grid;grid-template-columns:1fr 1fr;gap:16px 60px">
+    <ul class="lista" style="margin-top:58px;display:grid;grid-template-columns:1fr 1fr;gap:16px 60px">
       <li><span class="i">🔑</span><div>Se entra con la <b>contraseña docente</b>, que se facilita al profesorado.</div></li>
       <li><span class="i">🔓</span><div>Un indicador muestra la sesión abierta, con botón <b>«Salir»</b>.</div></li>
       <li><span class="i">⏲</span><div>La sesión <b>caduca sola a los 60 segundos</b> sin tocar la pantalla.</div></li>
@@ -364,11 +383,12 @@
   <!-- 17. Privacidad -->
   <section class="diapo centrada">
     <div class="marca">IES Ana Luisa Benítez</div>
-    <h2><span class="pre">Privacidad</span>Los datos no salen del centro</h2>
-    <div class="tarjetas">
+    <h2><span class="pre">Privacidad</span>Pocos datos y sin nombres</h2>
+    <div class="tarjetas cuatro">
       <div class="tarjeta"><div class="i">👤</div><h3>Lo mínimo</h3><p>No se piden nombres ni grupos: las partidas son anónimas, entre «Blancas» y «Negras».</p></div>
-      <div class="tarjeta"><div class="i">🏫</div><h3>Todo en local</h3><p>La aplicación funciona en la propia pantalla, sin conexión a Internet. Los datos se guardan en su navegador: no hay cuentas ni servidores externos.</p></div>
+      <div class="tarjeta"><div class="i">🏫</div><h3>En la pantalla</h3><p>Los datos se guardan en el navegador de cada pantalla. No hay cuentas y se puede jugar sin conexión.</p></div>
       <div class="tarjeta"><div class="i">💾</div><h3>Copias de seguridad</h3><p>El profesorado descarga copias de seguridad y puede reunir los datos de varias aulas.</p></div>
+      <div class="tarjeta en-prueba"><div class="i">🧪</div><h3>Servidor, en prueba</h3><p>Es opcional. Solo si se activa, la pantalla le envía partidas, estrellas, tiempo de uso y totales de problemas. Nunca nombres.</p></div>
     </div>
   </section>
 
@@ -378,29 +398,29 @@
     <h2><span class="pre">Próximos pasos</span>Lo que viene</h2>
     <div class="tarjetas">
       <div class="tarjeta"><div class="i">🏁</div><h3>Torneos</h3><p>Liguilla y sistema suizo con las reglas de la FIDE, creados por el profesorado.</p></div>
+      <div class="tarjeta"><div class="i">🧪</div><h3>Servidor</h3><p>Terminar las pruebas, primero con una sola pantalla, antes de usarlo en las aulas.</p></div>
       <div class="tarjeta"><div class="i">🙋</div><h3>Vuestra opinión</h3><p>Probarla en las aulas y recoger propuestas del profesorado y del alumnado.</p></div>
     </div>
   </section>
 
-  <!-- 19. Futuro: servidor de centro -->
+  <!-- Servidor, en fase de prueba -->
   <section class="diapo">
     <div class="marca">IES Ana Luisa Benítez</div>
-    <h2><span class="pre">Desarrollo futuro</span>Un servidor de centro conectaría todas las aulas</h2>
+    <h2><span class="pre"><span class="sello-prueba">🧪 En fase de prueba</span></span>Un servidor para reunir las partidas</h2>
     <div class="dos" style="grid-template-columns:1fr 1fr;gap:70px">
       <div class="esquema">
-        <div class="nodo centro">🖥️<b>Servidor del centro</b><span>partidas · torneos</span></div>
+        <div class="nodo centro">🖥️<b>Servidor único, en pruebas</b><span>panel para consultar los datos</span></div>
         <div class="aulas">
           <div class="nodo">🏫<b>Aula 1.1</b></div><div class="nodo">🏫<b>Aula 2.3</b></div><div class="nodo">🏫<b>Aula 3.2</b></div><div class="nodo">🏫<b>Biblioteca</b></div>
         </div>
-        <div class="nodo otros">🌍<b>Otros centros</b><span>partidas y torneos entre institutos</span></div>
+        <div class="nodo otros">🌍<b>Otros centros</b><span>cada uno, con su código y sus pantallas</span></div>
       </div>
       <div class="texto">
-        <p style="color:var(--suave);margin:0">Hoy cada pantalla funciona por su cuenta, en local. Con un servidor en el centro se podría:</p>
+        <div class="destacado">El servidor <b>todavía está en fase de prueba</b>. Es opcional, viene apagado y la aplicación funciona igual sin él.</div>
         <ul class="lista">
-          <li><span class="i">📥</span><div><b>Recopilar las partidas</b> de todas las aulas de forma centralizada.</div></li>
-          <li><span class="i">↔️</span><div>Jugar <b>partidas entre aulas</b>: cada participante en la pantalla de su aula.</div></li>
-          <li><span class="i">🏁</span><div><b>Organizar torneos</b> repartiendo las mesas entre las pantallas de diferentes aulas.</div></li>
-          <li><span class="i">🌍</span><div>Celebrar <b>partidas y torneos con otros centros</b>.</div></li>
+          <li><span class="i">📥</span><div>Lo que se prueba: <b>reunir las partidas</b> y el tiempo de uso de todas las pantallas, sin nombres.</div></li>
+          <li><span class="i">⏸</span><div>Un centro o una pantalla se pueden <b>pausar</b>; lo pendiente se envía al reanudar.</div></li>
+          <li><span class="i">🔭</span><div>Más adelante: <b>partidas y torneos</b> entre aulas y con otros centros.</div></li>
         </ul>
       </div>
     </div>

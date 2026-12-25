@@ -1,5 +1,5 @@
 /* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
-const CACHE = "ajedrez-589dd03228";
+const CACHE = "ajedrez-5a85384c79";
 /* Cada archivo con su huella (SHA-256 abreviado) */
 const ARCHIVOS = {
 "./": "ec6f29c7660b6333",
@@ -37,6 +37,8 @@ const ARCHIVOS = {
 "img/presentacion/25-problema-pista.webp": "3188092de9db51e5",
 "img/presentacion/26-maquina-niveles.webp": "054c9cf3789329c0",
 "img/presentacion/27-maquina-partida.webp": "75638c5199c75879",
+"img/presentacion/28-historica-comentada.webp": "5342c1e9131c5340",
+"img/presentacion/29-historicas.webp": "5bd93cfc4c82a2f6",
 "img/presentacion/qr.svg": "31e3e4921b50a01b",
 "index.html": "ec6f29c7660b6333",
 "js/ajedrez960.js": "5a5f853e29a25260",
@@ -327,7 +329,7 @@ const ARCHIVOS = {
 "piezas/xkcd/wP.svg": "b4601fa5ab17ab9f",
 "piezas/xkcd/wQ.svg": "0c0cb665b50bd190",
 "piezas/xkcd/wR.svg": "8962caa7707c33a4",
-"presentacion.html": "715a8713494114c8"
+"presentacion.html": "e8b5b407b42ba0ee"
 };
 /* Cloudflare redirige «index.html» a «./» y «pagina.html» a «pagina». El navegador no admite una respuesta redirigida
    al abrir una página, así que se guarda una copia limpia. */
