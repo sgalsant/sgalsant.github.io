@@ -13,8 +13,9 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
   - Ofrecer tablas y rendirse.
   - Todos los finales: mate, ahogado, triple repetición, regla de los 50 movimientos, material insuficiente y tiempo.
   - Guardado automático tras cada jugada, y reanudación desde el inicio.
-- **Registro de participantes** con nombre de pila y grupo.
-- **Partida libre o partida para el ranking:**
+- **Nombres, grupos y ranking: ocultos de fábrica.** Todas las partidas se juegan entre «Blancas» y «Negras». Se activan en Modo docente › Ajustes › «Nombres, grupos y ranking»; lo marcado con (N) solo existe entonces. Si la pantalla guarda nombres de antes, el modo docente avisa y ofrece borrarlos, con una copia previa: las partidas se conservan sin nombre.
+- **Registro de participantes** con nombre de pila y grupo (N).
+- **Partida libre o partida para el ranking (N):**
   - Sin el profesorado, el alumnado no escribe nombres: juega como «Blancas» y «Negras» (con sorteo opcional de quién lleva cada color). La partida se guarda, pero no cuenta para el ranking.
   - Con la contraseña docente, se eligen o crean las fichas de participantes y la partida queda validada para el ranking.
 - **Inicio y fin de cada partida** con fecha y hora, visibles en el visor, la lista, el PGN (etiquetas Time, EndDate y EndTime) y las hojas de cálculo.
@@ -22,7 +23,7 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
 - **Contraseña al salir:** al salir de una partida a medias se puede poner una contraseña de 5 cifras (opcional), que hará falta para continuarla. Si la partida ya tenía contraseña, no se vuelve a pedir.
 - **La contraseña se mantiene hasta el final de la partida:** se pide cada vez que se quiere continuar, no se borra al continuar y no se pide otra al parar o salir. Solo el profesorado puede quitarla.
 - **Contraseña al parar:** al parar los relojes se puede poner una contraseña de 5 cifras, que hará falta para continuar. El profesorado la quita con la contraseña docente («La ha olvidado») o desde Profesorado → Partidas.
-- **Ranking:** victoria 4 puntos, tablas 2 y derrota 1. Solo cuentan las partidas con al menos 10 movimientos por participante.
+- **Ranking (N):** victoria 4 puntos, tablas 2 y derrota 1. Solo cuentan las partidas con al menos 10 movimientos por participante.
 - **Partidas guardadas y visor:**
   - Botones de avanzar, retroceder y reproducción automática.
   - Muestra los comentarios.
@@ -38,9 +39,9 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
   - 20 juegos de piezas, 6 colores de tablero y 3 estilos de animación, con velocidad y sonido ajustables.
   - Cada pareja elige el aspecto al empezar y se guarda con la partida.
 - **Modo docente (con contraseña):**
-  - Gestión de participantes (editar, fusionar duplicados, desactivar).
+  - Gestión de participantes (editar, fusionar duplicados, desactivar) (N).
   - Borrar partidas o marcarlas como «no puntúa».
-  - Reiniciar el ranking.
+  - Reiniciar el ranking (N).
   - Activar los comentarios y fijar el tiempo de inactividad.
   - Cambiar el PIN.
   - Copias de seguridad.
@@ -53,12 +54,12 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
   - Lado a lado.
   - Uno en cada extremo (pantalla de pared): el tablero gira y los textos quedan derechos.
   - Cara a cara (pantalla tumbada en una mesa): cada panel mira hacia quien lo usa.
-- **Dos tableros a la vez** en pantallas grandes (a partir de 1600 × 880 píxeles): la pantalla se divide en dos partidas independientes que comparten participantes y ranking. Se activa desde el inicio con «Dos tableros» y se sale con «Volver a un tablero». Se puede desactivar en Profesorado → Ajustes. El navegador no conoce las pulgadas de la pantalla, así que se usa la resolución.
+- **Dos tableros a la vez** en pantallas grandes (a partir de 1600 × 880 píxeles): la pantalla se divide en dos partidas independientes que comparten partidas y ajustes. Se activa desde el inicio con «Dos tableros» y se sale con «Volver a un tablero». Se puede desactivar en Profesorado → Ajustes. El navegador no conoce las pulgadas de la pantalla, así que se usa la resolución.
 - **Adaptada a móviles y tabletas.** El nombre del instituto cambia de tamaño con la pantalla para no tapar nada.
 - **Pantalla completa:** al primer toque, la aplicación ocupa toda la pantalla, sin la barra del navegador. Se puede activar o quitar con ⛶ en la barra, o hacer que solo funcione con el botón (Profesorado → Ajustes).
 - **Barra superior ocultable** con «▴»: el nombre del instituto sigue siempre visible, el tablero gana altura y «▾ Menú» vuelve a mostrar la barra.
 - **El tablero ocupa la mayor parte de la pantalla.** Las piezas comidas se muestran en el panel de quien las comió.
-- **Escaparate:** cuando nadie usa la pantalla, se reproducen partidas históricas y se muestra el ranking.
+- **Escaparate:** cuando nadie usa la pantalla, se reproducen partidas históricas (y se muestra el ranking, si está activado).
 - **Descargar todo (ZIP)** desde el modo docente: copia completa, partidas en PGN y hojas de cálculo del ranking, las partidas, las fichas de participantes y los torneos. Las copias de varias pantallas se pueden reunir en una con «Importar y fusionar».
 
 - **Reloj de torneo:**

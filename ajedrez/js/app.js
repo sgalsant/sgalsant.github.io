@@ -82,6 +82,13 @@
       this.ir(!MESA && Store.ajustes().presentacion !== false ? "presentacion" : "inicio");
     },
 
+    /* Nombres, grupos y ranking: ocultos de fábrica (se activan en Modo docente › Ajustes). Ocultos, todas las partidas son libres
+       y las guardadas de antes se muestran como «Blancas» y «Negras». Sin ficha (id) no hay nombre que ocultar: libres, contra la máquina o de un PGN. */
+    conNombres: () => Store.ajustes().nombres === true,
+    esLibre: p => p.oficial === false || !App.conNombres(),
+    nombre: (p, lado) => (App.conNombres() || !p[lado].id ? p[lado].nombre : lado === "blancas" ? "Blancas" : "Negras"),
+    grupo: (p, lado) => (App.conNombres() && p[lado].grupo) || "",
+
     /* Partidas iniciadas en esta pantalla, terminen como terminen (acabadas, sin terminar, caducadas o en pausa).
        No cuenta las importadas de otras pantallas. Las anteriores a esta función, sin marca de pantalla, cuentan si llevan el nombre de esta pantalla. */
     partidasIniciadas() {
@@ -296,6 +303,7 @@
       const enCurso = Store.todos("partidas").filter(p => p.estado === "en_curso" && (!MESA || (p.mesa || null) === MESA)).sort((a, b) => (b.modificado || "").localeCompare(a.modificado || ""));
       const rejilla = el("div", { class: "inicio" });
       const ofrecer2 = !MESA && App.caben2() && Store.ajustes().dosTableros !== "nunca";
+      if (!App.conNombres()) { rejilla.classList.add("sin-ranking"); rejilla.style.setProperty("--ultima", ofrecer2 || MESA ? 2 : 3); }   // «Profesorado» ocupa el hueco
       const conContador = (t, n) => { if (!n) return t; t.querySelector("div").append(el("span", { class: "contador-tarjeta" }, `${n} ${n === 1 ? "partida iniciada" : "partidas iniciadas"}`)); return t; };
       const tarjeta = (ico, titulo, sub, color, accion, clase = "") =>
         el("button", { class: "tarjeta " + clase, style: `background:${color}`, onclick: accion, disabled: clase.includes("deshabilitada"), "aria-disabled": clase.includes("deshabilitada") ? "true" : null },
@@ -304,7 +312,7 @@
         conContador(tarjeta("♞", "Jugar", "Partida entre dos personas", "#1f7a3d", () => App.ir("nueva"), "principal"), App.partidasIniciadas()),
         tarjeta("✎", "Explicación", "Explica jugadas en el tablero", "#6a4c9c", () => App.ir("explicacion")),
         tarjeta("📂", "Partidas guardadas", "Repasa las partidas", "#1d4f8c", () => App.ir("guardadas")),
-        tarjeta("🏆", "Ranking", "Clasificación del instituto", "#b07a00", () => App.ir("ranking")),
+        App.conNombres() ? tarjeta("🏆", "Ranking", "Clasificación del instituto", "#b07a00", () => App.ir("ranking")) : null,
         enCurso.length
           ? tarjeta("⏯", "Continuar partida", `${enCurso.length} en pausa`, "#b36a00", () => App.ir("continuar"), "continuar")
           : tarjeta("⏯", "Continuar partida", "Ninguna en pausa", "#b36a00", null, "deshabilitada"),
@@ -317,12 +325,12 @@
         tarjeta("🔒", "Profesorado", "Gestión y ajustes", "#555b63", async () => { if (await UI.pedirPIN()) App.ir("profesor"); })
       ].filter(Boolean));
       // Portada y panel lateral (solo visibles en gran pantalla)
-      const portada = el("div", { class: "portada" }, el("h2", {}, "♞ Ajedrez en el aula"), el("p", {}, "Juega, aprende y sube en el ranking del instituto"));
+      const portada = el("div", { class: "portada" }, el("h2", {}, "♞ Ajedrez en el aula"), el("p", {}, App.conNombres() ? "Juega, aprende y sube en el ranking del instituto" : "Juega, aprende y comparte una partida"));
       const top = Ranking.calcular().slice(0, 5);
       const terminadas = Store.todos("partidas").filter(p => p.estado === "terminada");
       const semana = terminadas.filter(p => (Date.now() - new Date(p.fin || p.inicio)) < 7 * 864e5).length;
       const panel = el("aside", { class: "panel-inicio" },
-        el("div", { class: "caja" }, el("h3", {}, "🏆 Clasificación"),
+        !App.conNombres() ? null : el("div", { class: "caja" }, el("h3", {}, "🏆 Clasificación"),
           top.length
             ? el("ol", {}, ...top.map((f, i) => el("li", {}, el("span", { class: "p" }, ["🥇", "🥈", "🥉"][i] || i + 1),
                 el("span", {}, f.nombre, el("span", { class: "g" }, f.grupo || "")), el("span", { class: "pts" }, f.pts + " pts"))))
@@ -330,7 +338,8 @@
         el("div", { class: "caja cifras" },
           el("div", {}, el("b", {}, terminadas.length), el("span", {}, "partidas jugadas")),
           el("div", {}, el("b", {}, semana), el("span", {}, "esta semana")),
-          el("div", {}, el("b", {}, Store.todos("jugadores").filter(j => j.activo !== false).length), el("span", {}, "participantes"))),
+          App.conNombres() ? el("div", {}, el("b", {}, Store.todos("jugadores").filter(j => j.activo !== false).length), el("span", {}, "participantes"))
+            : el("div", {}, el("b", {}, new Set(Store.todos("problemas").filter(r => r.resueltos).map(r => r.problema)).size), el("span", {}, "problemas resueltos"))),
         App.instalable() ? el("button", { class: "caja instalar-panel", onclick: () => App.instalar() },
           el("b", {}, "⬇ Instalar la aplicación"), el("span", {}, "Icono en el escritorio, a pantalla completa y sin internet")) : null);
       cuerpo.append(el("div", { class: "inicio-envoltura" }, portada, rejilla, panel),
@@ -356,7 +365,7 @@
       if (r === null) return false;
       if (r === "profesor" && !(await UI.pedirPIN("Dar por terminada una partida protegida"))) return false;
     }
-    if (!(await UI.confirmar("Dejar sin terminar", "La partida se guardará como «sin terminar» y no puntuará. ¿Continuar?"))) return false;
+    if (!(await UI.confirmar("Dejar sin terminar", "La partida se guardará como «sin terminar»" + (App.conNombres() ? " y no puntuará" : "") + ". ¿Continuar?"))) return false;
     p.estado = "abandonada"; p.fin = new Date().toISOString(); p.causa = "abandonada";
     await Store.guardar("partidas", p);
     UI.aviso("Partida guardada como «sin terminar»");
@@ -383,7 +392,7 @@
         const lista = el("div", { class: "lista-pausadas" });
         enCurso.forEach(p => lista.append(el("div", { class: "fila-pausada" },
           el("button", { class: "retomar", onclick: () => App.ir("partida", { reanudar: p.id }) },
-            el("span", { class: "nombres" }, (p.clavePausa ? "🔒 " : "") + (p.oficial === false ? "Partida libre" : `${p.blancas.nombre} – ${p.negras.nombre}`), Reglas.es960(p) ? el("span", { class: "etiqueta" }, "960") : null),
+            el("span", { class: "nombres" }, (p.clavePausa ? "🔒 " : "") + (!App.conNombres() ? "Partida" : p.oficial === false ? "Partida libre" : `${p.blancas.nombre} – ${p.negras.nombre}`), Reglas.es960(p) ? el("span", { class: "etiqueta" }, "960") : null),
             el("span", { class: "detalle" }, `empezada ${UI.fecha(p.inicio)} · parada ${paradaEl(p.modificado || p.inicio)}` +
               ` · ${Math.ceil(p.jugadas.length / 2)} ${Math.ceil(p.jugadas.length / 2) === 1 ? "jugada" : "jugadas"}` + (p.jugadas.length ? ` · última: ${Reglas.sanES(p.jugadas[p.jugadas.length - 1].san)}` : "") +
               (p.ritmo ? ` · relojes ${UI.reloj(p.relojes.w)} / ${UI.reloj(p.relojes.b)}` : "") +

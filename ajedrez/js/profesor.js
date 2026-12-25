@@ -11,13 +11,19 @@
         el("b", {}, "⚠ Hay que cambiar la contraseña por defecto. "),
         "Sigue puesta la contraseña de fábrica, que viene en la documentación: cualquier persona que la conozca puede entrar en el modo docente. ",
         el("button", { class: "btn prim peq", onclick: cambiarPIN }, "Cambiar la contraseña ahora")));
+      if (!App.conNombres() && nombresGuardados()) cuerpo.append(el("div", { class: "seccion aviso-fabrica" },
+        el("b", {}, "👤 Esta pantalla todavía guarda nombres. "),
+        "Los nombres, los grupos y el ranking están ocultos, pero siguen guardados aquí. ",
+        el("button", { class: "btn prim peq", onclick: borrarNombres }, "Borrar los nombres…")));
       const tabs = el("div", { class: "chips pestanas-profesor", style: "margin-bottom:16px" });
       const cont = el("div");
       cuerpo.append(tabs, cont);
       const SECCIONES = [["jugadores", "👥 Participantes"], ["partidas", "♟ Partidas"], ["explicaciones", "✎ Explicaciones"], ["ranking", "🏆 Ranking"], ["ajustes", "⚙ Ajustes"], ["valoraciones", "⭐ Valoraciones"], ["problemas", "🧩 Problemas"], ["copias", "💾 Copias de seguridad"], ["servidor", "☁ Servidor"], ["torneos", "🏁 Torneos"]];
+      const visibles = SECCIONES.filter(([id]) => App.conNombres() || !["jugadores", "ranking"].includes(id));
+      if (!visibles.some(([id]) => id === seccion)) seccion = "partidas";
       const pintar = () => {
         tabs.innerHTML = "";
-        SECCIONES.forEach(([id, n]) => tabs.append(el("button", { class: "chip", "aria-pressed": String(seccion === id), onclick: () => { seccion = id; pintar(); } }, n)));
+        visibles.forEach(([id, n]) => tabs.append(el("button", { class: "chip", "aria-pressed": String(seccion === id), onclick: () => { seccion = id; pintar(); } }, n)));
         cont.innerHTML = "";
         ({ jugadores, partidas, explicaciones, ranking, ajustes, valoraciones, problemas, copias, torneos, servidor: Servidor.seccion })[seccion](cont, pintar);
       };
@@ -104,26 +110,26 @@
   /* ---------- Partidas ---------- */
   function partidas(cont, repintar) {
     const ps = Store.todos("partidas").sort((a, b) => (b.inicio || "").localeCompare(a.inicio || ""));
-    cont.append(el("p", { class: "nota" }, "«No puntúa» saca una partida del ranking sin borrarla (por ejemplo, si se jugó de broma)."));
+    if (App.conNombres()) cont.append(el("p", { class: "nota" }, "«No puntúa» saca una partida del ranking sin borrarla (por ejemplo, si se jugó de broma)."));
     if (!ps.length) { cont.append(el("div", { class: "vacio" }, "No hay partidas.")); return; }
-    cont.append(tablaConAcciones(["Inicio", "Fin", "Partida", "Resultado", "Ranking"], ps.map(p => {
+    cont.append(tablaConAcciones(["Inicio", "Fin", "Partida", "Resultado", App.conNombres() ? "Ranking" : null].filter(Boolean), ps.map(p => {
       const cuenta = !!Reglas.puntosPartida(p);
       return {
-        titulo: `${p.blancas.nombre} – ${p.negras.nombre}`,
+        titulo: `${App.nombre(p, "blancas")} – ${App.nombre(p, "negras")}`,
         celdas: [UI.fecha(p.inicio), UI.finCorto(p.inicio, p.fin),
-          [el("b", {}, `${p.blancas.nombre} – ${p.negras.nombre}`), p.torneoNombre ? el("span", { class: "etiqueta ok" }, p.torneoNombre) : null,
-            p.oficial === false ? el("span", { class: "etiqueta" }, "libre") : null, Reglas.es960(p) ? el("span", { class: "etiqueta" }, "960") : null, p.clavePausa ? el("span", { class: "etiqueta aviso" }, "🔒 contraseña") : null],
+          [el("b", {}, `${App.nombre(p, "blancas")} – ${App.nombre(p, "negras")}`), p.torneoNombre ? el("span", { class: "etiqueta ok" }, p.torneoNombre) : null,
+            p.oficial === false && App.conNombres() ? el("span", { class: "etiqueta" }, "libre") : null, Reglas.es960(p) ? el("span", { class: "etiqueta" }, "960") : null, p.clavePausa ? el("span", { class: "etiqueta aviso" }, "🔒 contraseña") : null],
           Reglas.textoResultado(p),
-          p.estado !== "terminada" || p.importada || p.oficial === false ? "—" : cuenta ? el("span", { class: "etiqueta ok" }, "puntúa") : el("span", { class: "etiqueta aviso" }, p.anulada ? "anulada" : "no puntúa")],
+          !App.conNombres() ? null : p.estado !== "terminada" || p.importada || p.oficial === false ? "—" : cuenta ? el("span", { class: "etiqueta ok" }, "puntúa") : el("span", { class: "etiqueta aviso" }, p.anulada ? "anulada" : "no puntúa")].filter(c => c !== null),
         acciones: [
           { texto: "👁 Ver la partida", accion: () => App.ir("visor", { id: p.id, volver: "profesor" }) },
           p.clavePausa ? { texto: "🔓 Quitar la contraseña", accion: async () => {
             if (!(await UI.confirmar("Quitar contraseña", "La partida se podrá continuar sin contraseña. ¿Quitarla?"))) return;
             p.clavePausa = null; await Store.guardar("partidas", p); UI.aviso("Contraseña quitada"); repintar();
           } } : null,
-          p.estado === "terminada" && p.puntua && !p.importada ? { texto: p.anulada ? "✔ Volver a puntuar" : "✖ No puntúa (sacarla del ranking)", accion: async () => { p.anulada = !p.anulada; await Store.guardar("partidas", p); repintar(); } } : null,
+          App.conNombres() && p.estado === "terminada" && p.puntua && !p.importada ? { texto: p.anulada ? "✔ Volver a puntuar" : "✖ No puntúa (sacarla del ranking)", accion: async () => { p.anulada = !p.anulada; await Store.guardar("partidas", p); repintar(); } } : null,
           { texto: "🗑 Borrar", clase: "borde-peligro", accion: async () => {
-            if (await UI.confirmar("Borrar partida", `¿Borrar la partida ${esc(p.blancas.nombre)} – ${esc(p.negras.nombre)}? Sus puntos desaparecerán del ranking.`, "Borrar", "Cancelar")) { await Store.borrar("partidas", p.id); repintar(); }
+            if (await UI.confirmar("Borrar partida", App.conNombres() ? `¿Borrar la partida ${esc(p.blancas.nombre)} – ${esc(p.negras.nombre)}? Sus puntos desaparecerán del ranking.` : `¿Borrar la partida del ${UI.fecha(p.inicio)}?`, "Borrar", "Cancelar")) { await Store.borrar("partidas", p.id); repintar(); }
           } }]
       };
     })));
@@ -134,9 +140,9 @@
   function explicaciones(cont, repintar) {
     const xs = Store.todos("explicaciones").sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
     if (!xs.length) { cont.append(el("div", { class: "vacio" }, "No hay explicaciones.")); return; }
-    cont.append(tablaConAcciones(["Título", "Autor", "Fecha"], xs.map(x => ({
+    cont.append(tablaConAcciones(["Título", App.conNombres() ? "Autor" : null, "Fecha"].filter(Boolean), xs.map(x => ({
       titulo: x.titulo,
-      celdas: [el("b", {}, x.titulo), x.autor || "—", UI.fecha(x.fecha)],
+      celdas: [el("b", {}, x.titulo), App.conNombres() ? x.autor || "—" : null, UI.fecha(x.fecha)].filter(c => c !== null),
       acciones: [
         { texto: "👁 Ver la explicación", accion: () => App.ir("visor", { id: x.id, tipo: "explicacion", volver: "profesor" }) },
         { texto: "🗑 Borrar", clase: "borde-peligro", accion: async () => {
@@ -167,13 +173,17 @@
           for (const v of vs) await Store.borrar("valoraciones", v.id);
           repintar();
         } }, "Borrar todas")));
-    const t = el("table", { class: "tabla" }, el("tr", {}, ...["Fecha", "Participante", "Grupo", "Valoración"].map(h => el("th", {}, h))));
-    vs.slice(0, 200).forEach(v => t.append(el("tr", {}, el("td", {}, UI.fecha(v.fecha)), el("td", {}, v.nombre), el("td", {}, v.grupo || "—"),
+    const t = el("table", { class: "tabla" }, el("tr", {}, ...(App.conNombres() ? ["Fecha", "Participante", "Grupo", "Valoración"] : ["Fecha", "Color", "Valoración"]).map(h => el("th", {}, h))));
+    vs.slice(0, 200).forEach(v => t.append(el("tr", {}, el("td", {}, UI.fecha(v.fecha)), el("td", {}, quienValora(v)), App.conNombres() ? el("td", {}, v.grupo || "—") : null,
       el("td", { class: "estrellas-txt" }, estrellasTxt(v.estrellas)))));
     cont.append(t);
   }
-  const csvValoraciones = () => csv([["Fecha", "Participante", "Grupo", "Estrellas", "Pantalla"]]
-    .concat(Store.todos("valoraciones").sort((a, b) => (a.fecha || "").localeCompare(b.fecha || "")).map(v => [UI.fecha(v.fecha), v.nombre, v.grupo, v.estrellas, v.pantalla])));
+  const quienValora = v => (App.conNombres() ? v.nombre : bando(v));
+  const bando = v => ({ w: "Blancas", b: "Negras" }[v.color] || "—");
+  /* Hoja de partidas con los nombres ocultos: sin las columnas «Tipo», «Grupo…» y «Puntúa». */
+  const sinRanking = filas => (App.conNombres() ? filas : filas.map(f => f.filter((_, i) => ![3, 5, 7, 12].includes(i))));
+  const csvValoraciones = () => csv([["Fecha", App.conNombres() ? "Participante" : "Color", ...(App.conNombres() ? ["Grupo"] : []), "Estrellas", "Pantalla"]]
+    .concat(Store.todos("valoraciones").sort((a, b) => (a.fecha || "").localeCompare(b.fecha || "")).map(v => [UI.fecha(v.fecha), quienValora(v), ...(App.conNombres() ? [v.grupo] : []), v.estrellas, v.pantalla])));
 
   /* ---------- Problemas: intentos y resueltos (no cuentan para el ranking) ---------- */
   function problemas(cont, repintar) {
@@ -188,7 +198,7 @@
         el("td", { class: "n" }, suma(rs, "alaPrimera")), el("td", { class: "n" }, suma(rs, "soluciones"))));
     });
     cont.append(
-      el("p", { class: "nota" }, "Los problemas no cuentan para el ranking. Se registra, para cada problema, cuántas veces se ha intentado y cuántas se ha resuelto en esta pantalla. «A la primera»: resuelto sin ningún fallo. Ver la solución cuenta como intento, pero no como resuelto, tampoco si después se repite y se hace bien."),
+      el("p", { class: "nota" }, (App.conNombres() ? "Los problemas no cuentan para el ranking. " : "") + "Se registra, para cada problema, cuántas veces se ha intentado y cuántas se ha resuelto en esta pantalla. «A la primera»: resuelto sin ningún fallo. Ver la solución cuenta como intento, pero no como resuelto, tampoco si después se repite y se hace bien."),
       t,
       el("div", { class: "fila", style: "margin-top:12px" },
         el("button", { class: "btn", onclick: () => UI.descargar(`problemas_${hoy()}.csv`, csvProblemas(), "text/csv") }, "⬇ Descargar (CSV)"),
@@ -238,6 +248,10 @@
         el("p", { class: "nota" }, "Indica dónde está esta pantalla. Se guarda en cada partida, valoración y problema, y aparece en todos los datos que se descargan, para saber de dónde viene cada uno al reunir los de varias pantallas."),
         el("div", { class: "fila" }, ubicacion, el("button", { class: "btn", onclick: guardarUbicacion }, "Guardar")),
         el("datalist", { id: "ubicaciones-tipicas" }, ...["Aula 1", "Aula 2", "Aula 3", "Aula 4", "Aula 5", "Aula 6", "Taller 1", "Taller 2", "Biblioteca", "Salón de actos", "Sala del profesorado", "Pasillo", "Cafetería"].map(v => el("option", { value: v })))),
+      el("div", { class: "seccion" }, el("h2", {}, "👤 Nombres, grupos y ranking"),
+        el("p", { class: "nota" }, "Ocultos: todas las partidas son libres, entre «Blancas» y «Negras», y no se registra a nadie. Visibles: el profesorado puede registrar nombre y grupo, validar partidas y mostrar el ranking del instituto."),
+        chips([[false, "Ocultos"], [true, "Visibles"]], App.conNombres(), async v => { await Store.guardarAjustes({ nombres: v }); App.ir("profesor"); }),
+        nombresGuardados() ? el("div", { class: "fila", style: "margin-top:12px" }, el("button", { class: "btn borde-peligro", onclick: borrarNombres }, "🗑 Borrar los nombres guardados…")) : ""),
       el("div", { class: "seccion" }, el("h2", {}, "Comentarios en las partidas"),
         el("p", { class: "nota" }, "Si se activan, el alumnado puede comentar jugadas durante la partida y el profesorado puede comentar después en el visor. En el modo explicación los comentarios están siempre disponibles."),
         chips([[false, "Desactivados"], [true, "Activados"]], aj.comentarios, v => Store.guardarAjustes({ comentarios: v }))),
@@ -273,6 +287,33 @@
       el("div", { class: "seccion" }, el("h2", {}, "Contraseña docente"),
         el("p", { class: "nota" }, "La sesión docente se cierra sola tras 60 segundos sin tocar la pantalla, o con «Salir» junto al nombre del instituto."),
         el("button", { class: "btn", onclick: cambiarPIN }, "Cambiar contraseña")));
+  }
+
+  /* ---------- Borrar los nombres guardados ---------- */
+  const partidasConNombre = () => Store.todos("partidas").filter(p => p.blancas.id || p.negras.id);
+  const valoracionesConNombre = () => Store.todos("valoraciones").filter(v => v.jugadorId || v.grupo || !["Blancas", "Negras", "—"].includes(v.nombre || "—"));
+  const explicacionesConNombre = () => Store.todos("explicaciones").filter(x => x.autor);
+  const nombresGuardados = () => Store.todos("jugadores").length + partidasConNombre().length + valoracionesConNombre().length + explicacionesConNombre().length;
+  async function borrarNombres() {
+    const n = (k, uno, varios) => `<b>${k}</b> ${k === 1 ? uno : varios}`;
+    const r = await UI.modal({ titulo: "Borrar los nombres guardados", contenido: el("div", { html: `
+      <p>Se borrarán de esta pantalla los nombres y grupos de ${n(Store.todos("jugadores").length, "ficha", "fichas")}, ${n(partidasConNombre().length, "partida", "partidas")} y ${n(valoracionesConNombre().length, "valoración", "valoraciones")}, y la autoría de ${n(explicacionesConNombre().length, "explicación", "explicaciones")}.</p>
+      <p>Las partidas se conservan, entre «Blancas» y «Negras», pero <b>el ranking se pierde y no se puede deshacer</b>.</p>
+      <p class="nota">La copia incluye los nombres: guárdala en un sitio seguro y no la dejes en esta pantalla. No se revisan los textos libres (comentarios y títulos) ni las partidas importadas de un PGN.</p>` }),
+      botones: [{ texto: "Cancelar", valor: null }, { texto: "Borrar sin copia", valor: "sin", clase: "borde-peligro" }, { texto: "⬇ Descargar copia y borrar", valor: "con", clase: "prim" }] });
+    if (!r) return;
+    if (r === "con") { const { blob, nombre } = paqueteCompleto(); UI.descargarBlob(nombre, blob); }
+    else if (!(await UI.confirmar("Borrar sin copia", "Los nombres y el ranking no se podrán recuperar. ¿Seguro?", "Borrar", "Cancelar"))) return;
+    for (const p of partidasConNombre()) {
+      p.blancas = { id: null, nombre: "Blancas", grupo: "" }; p.negras = { id: null, nombre: "Negras", grupo: "" };
+      p.oficial = false; p.puntua = false;
+      await Store.guardar("partidas", p);
+    }
+    for (const v of valoracionesConNombre()) { v.jugadorId = null; v.nombre = bando(v); v.grupo = ""; await Store.guardar("valoraciones", v); }
+    for (const x of explicacionesConNombre()) { x.autor = ""; await Store.guardar("explicaciones", x); }
+    for (const j of Store.todos("jugadores")) await Store.borrar("jugadores", j.id);
+    UI.aviso("✓ Nombres borrados", 3500);
+    App.ir("profesor");
   }
 
   async function cambiarPIN() {
@@ -324,25 +365,24 @@
         `copia_completa.json  Copia de todo. Se puede importar en otra pantalla (Docente > Copias de seguridad > Importar y fusionar).`,
         `partidas.pgn         Todas las partidas terminadas, para abrirlas en cualquier programa de ajedrez.`,
         `partidas.csv         Lista de partidas (se abre con Excel o LibreOffice).`,
-        `ranking.csv          Clasificación actual.`,
-        `jugadores.csv        Participantes registrados.`,
+        ...(App.conNombres() ? [`ranking.csv          Clasificación actual.`, `jugadores.csv        Participantes registrados.`] : []),
         `torneos.csv          Torneos y sus partidas.`,
         `explicaciones.json   Explicaciones guardadas.`,
         `valoraciones.csv     Valoraciones de la experiencia (1 a 5 estrellas) al terminar cada partida.`,
         `problemas.csv        Problemas intentados: veces intentado y resuelto (no cuentan para el ranking).`,
         ``,
         `Para reunir los datos de varias pantallas, importa en una sola todas las copias con «Importar y fusionar»:`,
-        `el ranking resultante incluye las partidas de todas ellas.`
+        `${App.conNombres() ? "el ranking resultante incluye" : "quedan reunidas"} las partidas de todas ellas.`
       ].join("\r\n") },
       { nombre: "copia_completa.json", texto: JSON.stringify(datos, null, 1) },
       { nombre: "partidas.pgn", texto: terminadas.map(Reglas.pgnDePartida).join("\n") },
-      { nombre: "partidas.csv", texto: csv([["Inicio", "Fin", "Duración", "Tipo", "Blancas", "Grupo blancas", "Negras", "Grupo negras", "Resultado", "Motivo", "Movimientos", "Ritmo", "Puntúa", "Torneo", "Ronda", "Pantalla", "Modalidad"]]
-        .concat(partidas.map(p => [UI.fecha(p.inicio), UI.fecha(p.fin), UI.duracion(p.inicio, p.fin), p.oficial === false ? "libre" : "ranking", p.blancas.nombre, p.blancas.grupo, p.negras.nombre, p.negras.grupo,
+      { nombre: "partidas.csv", texto: csv(sinRanking([["Inicio", "Fin", "Duración", "Tipo", "Blancas", "Grupo blancas", "Negras", "Grupo negras", "Resultado", "Motivo", "Movimientos", "Ritmo", "Puntúa", "Torneo", "Ronda", "Pantalla", "Modalidad"]]
+        .concat(partidas.map(p => [UI.fecha(p.inicio), UI.fecha(p.fin), UI.duracion(p.inicio, p.fin), p.oficial === false ? "libre" : "ranking", App.nombre(p, "blancas"), App.grupo(p, "blancas"), App.nombre(p, "negras"), App.grupo(p, "negras"),
           p.estado === "terminada" ? Reglas.resultadoCorto(p.resultado) : Reglas.textoResultado(p), Reglas.CAUSAS[p.causa] || "",
           Math.ceil(p.jugadas.length / 2), p.ritmo ? `${p.ritmo.min}+${p.ritmo.inc}` : "sin reloj",
-          Reglas.puntosPartida(p) ? "sí" : "no", p.torneoNombre || "", p.ronda || "", p.pantalla || pantalla, Reglas.es960(p) ? "Ajedrez 960" : "Clásico"]))) },
-      { nombre: "ranking.csv", texto: csvRanking(ranking) },
-      { nombre: "jugadores.csv", texto: csv([["Nombre", "Grupo", "Activo", "Alta"]]
+          Reglas.puntosPartida(p) ? "sí" : "no", p.torneoNombre || "", p.ronda || "", p.pantalla || pantalla, Reglas.es960(p) ? "Ajedrez 960" : "Clásico"])))) },
+      App.conNombres() && { nombre: "ranking.csv", texto: csvRanking(ranking) },
+      App.conNombres() && { nombre: "jugadores.csv", texto: csv([["Nombre", "Grupo", "Activo", "Alta"]]
         .concat(Store.todos("jugadores").map(j => [j.nombre, j.grupo, j.activo === false ? "no" : "sí", UI.fecha(j.creado)]))) },
       { nombre: "torneos.csv", texto: csv([["Torneo", "Sistema", "Fecha", "Participantes", "Rondas", "Partidas"]]
         .concat(torneos.map(t => [t.nombre, t.sistema, UI.fecha(t.creado), (t.jugadores || []).length, (t.emparejamientos || []).length,
@@ -350,7 +390,7 @@
       { nombre: "explicaciones.json", texto: JSON.stringify(Store.todos("explicaciones"), null, 1) },
       { nombre: "valoraciones.csv", texto: csvValoraciones() },
       { nombre: "problemas.csv", texto: csvProblemas() }
-    ];
+    ].filter(Boolean);
     return { blob: Zip.crear(archivos), nombre: `ajedrez_${nombreSeguro(pantalla) || "pantalla"}_${hoy()}.zip` };
   }
 
@@ -361,9 +401,9 @@
     nombre.onchange = () => Store.guardarAjustes({ nombrePantalla: nombre.value.trim() });
     cont.append(
       el("div", { class: "seccion" }, el("h2", {}, "Descargar toda la información"),
-        el("p", {}, `Esta pantalla guarda ${n("jugadores")} participantes, ${n("partidas")} partidas, ${n("torneos")} torneos, ${n("explicaciones")} explicaciones y ${n("valoraciones")} valoraciones.`),
+        el("p", {}, `Esta pantalla guarda ${App.conNombres() ? n("jugadores") + " participantes, " : ""}${n("partidas")} partidas, ${n("torneos")} torneos, ${n("explicaciones")} explicaciones y ${n("valoraciones")} valoraciones.`),
         el("label", { class: "campo", style: "max-width:520px" }, el("span", {}, "📍 Ubicación de esta pantalla (aparece en los archivos descargados; también se cambia en Ajustes)"), nombre),
-        el("p", { class: "nota" }, "Se descarga un archivo ZIP con: la copia completa (para importarla en otra pantalla), todas las partidas en PGN y hojas de cálculo con el ranking, las partidas, las fichas de participantes y los torneos."),
+        el("p", { class: "nota" }, "Se descarga un archivo ZIP con: la copia completa (para importarla en otra pantalla), todas las partidas en PGN y hojas de cálculo con las partidas, las valoraciones y los problemas" + (App.conNombres() ? ", el ranking y las fichas de participantes." : ".")),
         el("div", { class: "fila" },
           el("button", { class: "btn prim", onclick: () => {
             Store.guardarAjustes({ nombrePantalla: nombre.value.trim() });
@@ -377,7 +417,7 @@
             UI.descargar(`partidas_${hoy()}.pgn`, pgn, "application/x-chess-pgn");
           } }, "⬇ Solo las partidas (PGN)"))),
       el("div", { class: "seccion" }, el("h2", {}, "Reunir los datos de varias pantallas"),
-        el("p", { class: "nota" }, "Descarga el ZIP en cada pantalla y, en una sola (o en tu ordenador, abriendo la web), importa todos con «Importar y fusionar». Se añade lo que falta y se actualiza lo que haya cambiado: el ranking pasa a incluir las partidas de todas las pantallas. «Reemplazar» borra todo lo de esta pantalla y deja solo la copia."),
+        el("p", { class: "nota" }, "Descarga el ZIP en cada pantalla y, en una sola (o en tu ordenador, abriendo la web), importa todos con «Importar y fusionar». Se añade lo que falta y se actualiza lo que haya cambiado. «Reemplazar» borra todo lo de esta pantalla y deja solo la copia."),
         el("div", { class: "fila" },
           el("button", { class: "btn", onclick: () => importar("fusionar") }, "⬆ Importar y fusionar (ZIP o JSON)"),
           el("button", { class: "btn borde-peligro", onclick: () => importar("reemplazar") }, "⬆ Importar y reemplazar"))));

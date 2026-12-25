@@ -581,3 +581,12 @@ body.mitad .opcion-quiz { font-size: calc(27 * var(--u)); min-height: calc(76 * 
 body.gran .zona-tablero { --ancho-eval: calc(60 * var(--u)); } body.mitad .zona-tablero { --ancho-eval: calc(48 * var(--u)); }
 body.gran .mensaje-jugada { font-size: calc(28 * var(--u)); padding: calc(8 * var(--u)) calc(14 * var(--u)); border-radius: calc(14 * var(--u)); background: #f7dc93; }
 body.mitad .juego.lado .mensaje-jugada { font-size: calc(24 * var(--u)); padding-block: 0; }
+
+/* Sin la tarjeta «Ranking» (nombres ocultos), la última ocupa el hueco que queda en la rejilla */
+.inicio.sin-ranking .tarjeta:last-child { grid-column: span var(--ultima, 2); }
+@media (max-width: 1100px) { body:not(.mitad) .inicio.sin-ranking .tarjeta:last-child { grid-column: span 2; } }
+@media (min-width: 481px) and (max-width: 760px), (max-height: 560px) { body:not(.gran) .inicio.sin-ranking .tarjeta:last-child { grid-column: auto; } }
+
+/* Dos tableros: el aviso de pulsar el reloj ocupa el sitio de las capturas, para que la tarjeta no crezca y tape el tablero */
+body.mitad .juego.extremos .jugador.debe-pulsar .capturas { display: none; }
+body.mitad .juego.extremos .jugador.debe-pulsar .pulsa { grid-column: 1; white-space: nowrap; line-height: calc(34 * var(--u)); }

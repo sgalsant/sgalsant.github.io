@@ -125,7 +125,7 @@
         el("p", { class: "intro-problemas" }, "Toca un nivel para empezar. Sin reloj."),
         el("div", { class: "niveles" }, ...NIVELES.map(n => el("button", { class: "tarjeta", style: `background:${n.color}`, onclick: () => { elegido.nivel = n.id; App.ir("maquinaPartida"); } },
           el("span", { class: "ico" }, n.ico), el("div", {}, el("b", {}, n.nombre), el("small", {}, n.sub))))),
-        el("p", { class: "nota totales-problemas" }, "En pruebas. La partida no se guarda ni cuenta para el ranking. La máquina es el programa Stockfish, en esta misma pantalla y sin internet."));
+        el("p", { class: "nota totales-problemas" }, "En pruebas. La partida no se guarda. La máquina es el programa Stockfish, en esta misma pantalla y sin internet."));
       pintar();
     }
   };

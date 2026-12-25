@@ -411,7 +411,7 @@
     const autor = el("input", { type: "text", maxlength: 40, value: E.rec.autor || "" });
     const cont = el("div", {},
       el("label", { class: "campo" }, el("span", {}, "Título"), titulo),
-      el("label", { class: "campo" }, el("span", {}, "Autoría (nombre o «Docente»)"), autor));
+      App.conNombres() ? el("label", { class: "campo" }, el("span", {}, "Autoría (nombre o «Docente»)"), autor) : null);
     const ok = await UI.modal({ titulo: "Guardar explicación", contenido: cont, botones: [
       { texto: "Cancelar", valor: false },
       { texto: "Guardar", valor: true, clase: "prim", antes: () => { if (!titulo.value.trim()) { UI.aviso("Pon un título"); return false; } } }
@@ -440,7 +440,7 @@
     const cont = el("div", { class: "lista-jugadores" });
     let elegir;
     lista.forEach(x => cont.append(el("button", { onclick: () => { UI.modal.cerrarActual(); elegir(x.id); } },
-      el("b", {}, x.titulo), el("small", {}, `${x.autor || "—"} · ${UI.fecha(x.fecha)} · ${x.pasos.length - 1} pasos`))));
+      el("b", {}, x.titulo), el("small", {}, `${App.conNombres() ? (x.autor || "—") + " · " : ""}${UI.fecha(x.fecha)} · ${x.pasos.length - 1} pasos`))));
     const id = await new Promise(res => { elegir = res; UI.modal({ titulo: "Abrir explicación", contenido: cont, clase: "ancho", botones: [{ texto: "Cancelar", valor: null }] }).then(res); });
     if (!id) return;
     if (E.sucio && !(await UI.confirmar("Abrir explicación", "Hay cambios sin guardar que se perderán. ¿Continuar?", "Sí", "Cancelar"))) return;

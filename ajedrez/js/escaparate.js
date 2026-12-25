@@ -98,9 +98,9 @@
       <p class="esc-texto">${esc(h.texto)}</p>
       <div class="esc-jugada"><span class="num"></span><span class="san">&nbsp;</span></div>
       <div class="esc-progreso"><div></div></div>
-      <div class="esc-ranking"><h3>🏆 Ranking del instituto</h3>${top.length
+      ${!App.conNombres() ? "" : `<div class="esc-ranking"><h3>🏆 Ranking del instituto</h3>${top.length
         ? `<ol>${top.map((f, i) => `<li><span>${["🥇", "🥈", "🥉"][i] || i + 1 + "."} ${esc(f.nombre)}</span><b>${f.pts}</b></li>`).join("")}</ol>`
-        : "<p>¡Todavía no hay nadie! Juega una partida y aparece aquí.</p>"}</div>`;
+        : "<p>¡Todavía no hay nadie! Juega una partida y aparece aquí.</p>"}</div>`}`;
   }
 
   async function siguientePartida() {

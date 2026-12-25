@@ -22,9 +22,10 @@
       };
       const pintarFiltros = () => {
         filtros.innerHTML = "";
-        const buscar = el("input", { type: "search", placeholder: pestaña === "partidas" ? "Buscar participante…" : "Buscar título o autor…", value: estado.texto });
+        const buscar = el("input", { type: "search", placeholder: pestaña === "partidas" ? App.conNombres() ? "Buscar participante…" : "Buscar en las importadas…" : App.conNombres() ? "Buscar título o autor…" : "Buscar título…", value: estado.texto });
         buscar.oninput = () => { estado.texto = buscar.value; pintar(); };
-        filtros.append(buscar);
+        // Sin nombres, en las partidas solo hay algo que buscar si se ha importado alguna de un PGN
+        if (pestaña !== "partidas" || App.conNombres() || Store.todos("partidas").some(p => p.importada)) filtros.append(buscar);
         if (pestaña === "partidas") {
           const sel = el("select", {}, el("option", { value: "" }, "Cualquier participante"),
             ...Comp.jugadoresActivos().map(j => el("option", { value: j.id, selected: estado.jugador === j.id }, Comp.nombreCompleto(j))));
@@ -32,7 +33,8 @@
           const selEstado = el("select", {}, ...[["", "Todas"], ["en_curso", "En pausa"], ["terminada", "Terminadas"], ["abandonada", "Sin terminar"]]
             .map(([v, n]) => el("option", { value: v, selected: estado.estado === v }, n)));
           selEstado.onchange = () => { estado.estado = selEstado.value; pintar(); };
-          filtros.append(sel, selEstado);
+          if (App.conNombres()) filtros.append(sel);
+          filtros.append(selEstado);
         }
       };
       const pintar = () => {
@@ -42,7 +44,7 @@
           const ps = Store.todos("partidas")
             .filter(p => !estado.jugador || p.blancas.id === estado.jugador || p.negras.id === estado.jugador)
             .filter(p => !estado.estado || p.estado === estado.estado)
-            .filter(p => !q || Comp.normalizar(p.blancas.nombre + " " + p.negras.nombre + " " + (p.torneoNombre || "")).includes(q))
+            .filter(p => !q || Comp.normalizar(App.nombre(p, "blancas") + " " + App.nombre(p, "negras") + " " + (p.torneoNombre || "")).includes(q))
             .sort((a, b) => (b.inicio || "").localeCompare(a.inicio || ""));
           if (!ps.length) { lista.append(el("div", { class: "vacio" }, "No hay partidas guardadas.")); return; }
           const t = el("table", { class: "tabla" }, el("tr", {}, ...["Inicio", "Fin", "Blancas", "", "Negras", "Final", "Jugadas", ""].map(h => el("th", {}, h))));
@@ -51,15 +53,16 @@
             if (p.estado === "en_curso") etiquetas.push(el("span", { class: "etiqueta aviso" }, "en pausa"));
             else if (p.estado === "abandonada") etiquetas.push(el("span", { class: "etiqueta" }, "sin terminar"));
             else if (p.importada) etiquetas.push(el("span", { class: "etiqueta" }, "importada"));
+            else if (!App.conNombres()) ;
             else if (p.oficial === false) etiquetas.push(el("span", { class: "etiqueta" }, "libre"));
             else if (!Reglas.puntosPartida(p)) etiquetas.push(el("span", { class: "etiqueta aviso" }, "no puntúa"));
             if (Reglas.es960(p)) etiquetas.push(el("span", { class: "etiqueta" }, "960"));
             if (p.clavePausa) etiquetas.push(el("span", { class: "etiqueta aviso" }, "🔒 con contraseña"));
             if (p.torneoNombre) etiquetas.push(el("span", { class: "etiqueta ok" }, p.torneoNombre));
             t.append(el("tr", { class: "clic", onclick: () => abrirPartida(p) },
-              el("td", {}, UI.fecha(p.inicio)), el("td", {}, UI.finCorto(p.inicio, p.fin)), el("td", {}, el("b", {}, p.blancas.nombre)),
+              el("td", {}, UI.fecha(p.inicio)), el("td", {}, UI.finCorto(p.inicio, p.fin)), el("td", {}, el("b", {}, App.nombre(p, "blancas"))),
               el("td", { style: "font-weight:800" }, Reglas.resultadoCorto(p.resultado)),
-              el("td", {}, el("b", {}, p.negras.nombre)),
+              el("td", {}, el("b", {}, App.nombre(p, "negras"))),
               el("td", {}, p.causa ? Reglas.CAUSAS[p.causa] || p.causa : "—"),
               el("td", { class: "n" }, Math.ceil(p.jugadas.length / 2)),
               el("td", {}, etiquetas)));
@@ -67,12 +70,12 @@
           lista.append(t);
         } else {
           const xs = Store.todos("explicaciones")
-            .filter(x => !q || Comp.normalizar(x.titulo + " " + (x.autor || "")).includes(q))
+            .filter(x => !q || Comp.normalizar(x.titulo + " " + (App.conNombres() && x.autor || "")).includes(q))
             .sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
           if (!xs.length) { lista.append(el("div", { class: "vacio" }, "No hay explicaciones guardadas. Crea una desde «Explicación» en el inicio.")); return; }
-          const t = el("table", { class: "tabla" }, el("tr", {}, ...["Título", "Autor", "Fecha", "Pasos", ""].map(h => el("th", {}, h))));
+          const t = el("table", { class: "tabla" }, el("tr", {}, ...["Título", App.conNombres() ? "Autor" : null, "Fecha", "Pasos", ""].filter(h => h !== null).map(h => el("th", {}, h))));
           xs.forEach(x => t.append(el("tr", { class: "clic", onclick: () => App.ir("visor", { id: x.id, tipo: "explicacion", volver: "guardadas" }) },
-            el("td", {}, el("b", {}, x.titulo)), el("td", {}, x.autor || "—"), el("td", {}, UI.fecha(x.fecha)),
+            el("td", {}, el("b", {}, x.titulo)), App.conNombres() ? el("td", {}, x.autor || "—") : null, el("td", {}, UI.fecha(x.fecha)),
             el("td", { class: "n" }, x.pasos.length - 1),
             el("td", {}, el("button", { class: "btn peq", onclick: ev => { ev.stopPropagation(); App.ir("explicacion", { abrir: x.id }); } }, "✎ Editar")))));
           lista.append(t);

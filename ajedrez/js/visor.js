@@ -27,7 +27,7 @@
       const guardada = Object.assign({}, CONFIG_INICIAL, rec.config || {});
       V = { rec, esExp, col, pasos, i: 0, auto: null, propia: false, guardada, profesor: false };
 
-      const titulo = esExp ? `Explicación: ${rec.titulo}` : `${rec.blancas.nombre} contra ${rec.negras.nombre}`;
+      const titulo = esExp ? `Explicación: ${rec.titulo}` : `${App.nombre(rec, "blancas")} contra ${App.nombre(rec, "negras")}`;
       const bAspecto = el("button", { class: "btn peq", onclick: alternarAspecto }, "🎨 Ver con mi aspecto");
       V.bAspecto = bAspecto;
       const { pantalla, cuerpo } = App.pantalla(raiz, titulo, { volver: params.volver || "guardadas", acciones: [
@@ -51,14 +51,14 @@
           <div class="nota">♔ ${esc(h.blancas)}${h.negras ? ` · ♚ ${esc(h.negras)}` : ""}${h.lugar ? ` · ${esc(h.lugar)}, ${h.anio}` : ""}</div>
           <div class="nota">${esc(h.texto)}</div>`;
       } else if (esExp) {
-        info.innerHTML = `<b>${esc(rec.titulo)}</b><div class="nota">${esc(rec.autor || "")} · ${UI.fecha(rec.fecha)} · ${pasos.length - 1} pasos</div>`;
+        info.innerHTML = `<b>${esc(rec.titulo)}</b><div class="nota">${App.conNombres() && rec.autor ? esc(rec.autor) + " · " : ""}${UI.fecha(rec.fecha)} · ${pasos.length - 1} pasos</div>`;
       } else {
         const pts = Reglas.puntosPartida(rec);
-        info.innerHTML = `<b>♔ ${esc(rec.blancas.nombre)} &nbsp;${Reglas.resultadoCorto(rec.resultado)}&nbsp; ♚ ${esc(rec.negras.nombre)}</b>
+        info.innerHTML = `<b>♔ ${esc(App.nombre(rec, "blancas"))} &nbsp;${Reglas.resultadoCorto(rec.resultado)}&nbsp; ♚ ${esc(App.nombre(rec, "negras"))}</b>
           <div class="nota">Inicio: ${UI.fecha(rec.inicio)}${rec.fin ? ` · fin: ${UI.fecha(rec.fin)} · duración: ${UI.duracion(rec.inicio, rec.fin)}` : ""}</div>
-          <div class="nota">${Reglas.es960(rec) ? "Ajedrez 960 · " : ""}${rec.oficial === false ? "Partida libre · " : ""}${rec.ritmo ? rec.ritmo.min + "+" + rec.ritmo.inc : "sin reloj"}${rec.causa ? " · " + esc(Reglas.CAUSAS[rec.causa] || rec.causa) : ""}
+          <div class="nota">${Reglas.es960(rec) ? "Ajedrez 960 · " : ""}${rec.oficial === false && App.conNombres() ? "Partida libre · " : ""}${rec.ritmo ? rec.ritmo.min + "+" + rec.ritmo.inc : "sin reloj"}${rec.causa ? " · " + esc(Reglas.CAUSAS[rec.causa] || rec.causa) : ""}
           ${rec.torneoNombre ? " · " + esc(rec.torneoNombre) + (rec.ronda ? ", ronda " + rec.ronda : "") : ""}</div>
-          ${rec.estado === "terminada" && !pts && !rec.importada ? `<span class="etiqueta aviso" style="margin:6px 0 0">${rec.oficial === false ? "Libre: no cuenta para el ranking" : "No puntúa"}</span>` : ""}
+          ${rec.estado === "terminada" && !pts && !rec.importada && App.conNombres() ? `<span class="etiqueta aviso" style="margin:6px 0 0">${rec.oficial === false ? "Libre: no cuenta para el ranking" : "No puntúa"}</span>` : ""}
           ${(rec.deshechas || []).length ? `<div class="nota">Jugadas deshechas con permiso: ${rec.deshechas.length}</div>` : ""}`;
       }
       // Navegación
@@ -150,12 +150,12 @@
 
   function explicarDesdeAqui() {
     const p = V.pasos[V.i];
-    const nombre = V.esExp ? V.rec.titulo : `${V.rec.blancas.nombre} – ${V.rec.negras.nombre}`;
+    const nombre = V.esExp ? V.rec.titulo : `${App.nombre(V.rec, "blancas")} – ${App.nombre(V.rec, "negras")}`;
     App.ir("explicacion", { fen: p.fen, config: V.tablero.config, titulo: `${nombre} (${V.i === 0 ? "inicio" : p.etiqueta})` });
   }
 
   async function exportar() {
-    const base = nombreArchivo(V.esExp ? V.rec.titulo : `${V.rec.blancas.nombre}_${V.rec.negras.nombre}_${(V.rec.inicio || "").slice(0, 10)}`);
+    const base = nombreArchivo(V.esExp ? V.rec.titulo : `${App.nombre(V.rec, "blancas")}_${App.nombre(V.rec, "negras")}_${(V.rec.inicio || "").slice(0, 10)}`);
     if (!V.esExp) { UI.descargar(base + ".pgn", Reglas.pgnDePartida(V.rec), "application/x-chess-pgn"); return; }
     const comoPartida = explicacionComoPartida(V.rec);
     const r = await UI.modal({ titulo: "Exportar explicación", contenido: comoPartida

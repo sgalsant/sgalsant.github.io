@@ -113,8 +113,8 @@
       Site: "IES Ana Luisa Benítez" + (partida.pantalla ? " · " + partida.pantalla : ""),
       Date: fechaPGN(partida.inicio),
       Round: partida.ronda ? String(partida.ronda) : "-",
-      White: partida.blancas ? partida.blancas.nombre : "?",
-      Black: partida.negras ? partida.negras.nombre : "?",
+      White: partida.blancas ? App.nombre(partida, "blancas") : "?",
+      Black: partida.negras ? App.nombre(partida, "negras") : "?",
       Result: partida.resultado || "*"
     };
     if (partida.ritmo) cab.TimeControl = `${partida.ritmo.min * 60}+${partida.ritmo.inc}`;
@@ -122,7 +122,7 @@
     const hora = iso => { const d = new Date(iso); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, "0")).join(":"); };
     if (partida.inicio) cab.Time = hora(partida.inicio);
     if (partida.fin) { cab.EndDate = fechaPGN(partida.fin); cab.EndTime = hora(partida.fin); }
-    if (partida.oficial === false) cab.Annotator = "Partida libre (no cuenta para el ranking)";
+    if (partida.oficial === false && App.conNombres()) cab.Annotator = "Partida libre (no cuenta para el ranking)";
     if (partida.config) {
       cab.PieceSet = partida.config.piezas;
       cab.BoardTheme = partida.config.tablero;
@@ -214,8 +214,8 @@
   function textoResultado(p) {
     if (p.estado === "en_curso") return "En juego";
     if (p.estado === "abandonada") return "Sin terminar";
-    if (p.resultado === "1-0") return `Ganan blancas (${p.blancas.nombre})`;
-    if (p.resultado === "0-1") return `Ganan negras (${p.negras.nombre})`;
+    if (p.resultado === "1-0") return App.nombre(p, "blancas") === "Blancas" ? "Ganan blancas" : `Ganan blancas (${p.blancas.nombre})`;
+    if (p.resultado === "0-1") return App.nombre(p, "negras") === "Negras" ? "Ganan negras" : `Ganan negras (${p.negras.nombre})`;
     if (p.resultado === "1/2-1/2") return "Tablas";
     return "—";
   }
