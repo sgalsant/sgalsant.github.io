@@ -1,8 +1,11 @@
 /* Lo que comparten el servidor de datos y el panel */
 const TABLAS = [
+  // «codigo»: el código oficial del centro. Con el centro o la pantalla en pausa no se registra ningún dato
+  `CREATE TABLE IF NOT EXISTS centros (id TEXT PRIMARY KEY, codigo TEXT NOT NULL UNIQUE, nombre TEXT NOT NULL, creado TEXT NOT NULL, pausado INTEGER NOT NULL DEFAULT 0)`,
   // «clave_hash» y «codigo_hash»: solo se guardan las huellas; ni la clave de la pantalla ni el código se pueden leer aquí
-  `CREATE TABLE IF NOT EXISTS pantallas (id TEXT PRIMARY KEY, nombre TEXT NOT NULL, creada TEXT NOT NULL, vinculada TEXT, ultima TEXT,
-     anulada INTEGER NOT NULL DEFAULT 0, clave_hash TEXT UNIQUE, codigo_hash TEXT UNIQUE, codigo_caduca TEXT)`,
+  `CREATE TABLE IF NOT EXISTS pantallas (id TEXT PRIMARY KEY, centro_id TEXT NOT NULL REFERENCES centros (id), nombre TEXT NOT NULL, creada TEXT NOT NULL, vinculada TEXT, ultima TEXT,
+     anulada INTEGER NOT NULL DEFAULT 0, pausada INTEGER NOT NULL DEFAULT 0, clave_hash TEXT UNIQUE, codigo_hash TEXT UNIQUE, codigo_caduca TEXT)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS pantallas_nombre ON pantallas (centro_id, nombre COLLATE NOCASE)`,
   `CREATE TABLE IF NOT EXISTS partidas (id TEXT PRIMARY KEY, pantalla_id TEXT NOT NULL, estado TEXT NOT NULL, oficial INTEGER NOT NULL, breve INTEGER NOT NULL,
      puntua INTEGER NOT NULL, posicion960 INTEGER, inicio TEXT NOT NULL, fin TEXT, cambio TEXT NOT NULL, recibida TEXT NOT NULL, minutos REAL, incremento REAL,
      resultado TEXT, causa TEXT, jugadas TEXT NOT NULL, num_jugadas INTEGER NOT NULL, estrellas_b INTEGER, estrellas_n INTEGER, borrada INTEGER NOT NULL DEFAULT 0)`,

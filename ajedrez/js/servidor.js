@@ -82,7 +82,7 @@
       const r = await fetch(url + ruta, { method: "POST", signal: c.signal, credentials: "omit", referrerPolicy: "no-referrer",
         headers: Object.assign({ "Content-Type": "application/json" }, clave ? { Authorization: "Bearer " + clave } : {}), body: JSON.stringify(datos) });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw Object.assign(new Error(d.error || "servidor"), { codigo: r.status });
+      if (!r.ok) throw Object.assign(new Error(d.error || "servidor"), { codigo: r.status, datos: d });
       return d;
     } finally { clearTimeout(t); }
   }
@@ -116,7 +116,7 @@
         // Si una partida ha cambiado mientras se enviaba, su anotación es otra y queda para la próxima vez
         for (const x of lote) { omitir.add(x.k); if (leer(x.k, {}).m === x.v.m) localStorage.removeItem(x.k); }
         if (uso.length) usoEnviado(uso);
-        cambiar({ nombre: r.nombre, ultimo: Date.now(), ...(nuevos ? { problemas: sello } : {}) });
+        cambiar({ nombre: r.nombre, centro: r.centro, ultimo: Date.now(), ...(nuevos ? { problemas: sello } : {}) });
         primera = false;
       }
       if (rechazadas) console.warn("El servidor no ha admitido", rechazadas, "partidas");
@@ -125,6 +125,8 @@
     } catch (e) {
       if (estado().clave !== clave) return false;
       if (e.codigo === 401) cambiar({ anulada: true, error: "clave" });
+      // En pausa desde el panel: no es un fallo. Lo pendiente se queda aquí y se vuelve a probar cada hora
+      else if (e.codigo === 423) cambiar({ fallos: 0, error: "pausa", pausa: e.datos.en === "centro" ? "centro" : "pantalla", nombre: e.datos.nombre, centro: e.datos.centro });
       else cambiar({ fallos: (estado().fallos || 0) + 1, error: e.codigo ? "servidor" : "red" });
       return false;
     }
@@ -152,7 +154,7 @@
         : e.codigo ? "El servidor no ha podido responder. Inténtalo otra vez." : "No se puede conectar con el servidor. Comprueba la dirección y la conexión.");
     }
     olvidar();
-    if (!escribir(CLAVE, { url, clave: r.clave, nombre: r.nombre })) throw new Error("Este navegador no permite guardar la conexión.");
+    if (!escribir(CLAVE, { url, clave: r.clave, nombre: r.nombre, centro: r.centro })) throw new Error("Este navegador no permite guardar la conexión.");
     if (!Store.ajustes().nombrePantalla) await Store.guardarAjustes({ nombrePantalla: r.nombre });
     apuntarTodo();
     return sincronizar();
@@ -177,14 +179,15 @@
     if (e.clave) {
       const n = pendientes().length;
       const como = e.anulada ? "⛔ Esta pantalla se ha anulado en el panel. Para volver a conectarla hace falta un código nuevo."
+        : e.error === "pausa" ? `⏸ ${e.pausa === "centro" ? "El centro está" : "Esta pantalla está"} en pausa en el servidor: no se registran datos. Se puede seguir jugando; lo pendiente se guarda aquí y se enviará cuando se reanude.`
         : e.error === "red" ? "📴 Sin conexión con el servidor. Se volverá a intentar solo." : e.error ? "⚠ El servidor no ha podido guardar los datos. Se volverá a intentar solo." : "✓ Conectada";
       const boton = el("button", { class: "btn prim", disabled: !!e.anulada, onclick: async () => {
         boton.disabled = true; boton.textContent = "Enviando…";
         const bien = await sincronizar();
         if (!boton.isConnected) return;
-        UI.aviso(bien ? "✓ Datos enviados" : "No se han podido enviar. Se volverá a intentar.", 3500); repintar();
+        UI.aviso(bien ? "✓ Datos enviados" : estado().error === "pausa" ? "⏸ El registro está en pausa en el servidor" : "No se han podido enviar. Se volverá a intentar.", 3500); repintar();
       } }, "↻ Sincronizar ahora");
-      cont.append(el("div", { class: "seccion" }, el("h2", {}, `☁ Vinculada como «${e.nombre}»`), el("p", {}, como),
+      cont.append(el("div", { class: "seccion" }, el("h2", {}, `☁ Vinculada como «${e.nombre}»${e.centro ? ` · ${e.centro}` : ""}`), el("p", {}, como),
         el("p", { class: "nota" }, `Servidor: ${e.url}. Último envío: ${e.ultimo ? UI.fecha(new Date(e.ultimo).toISOString()) : "todavía ninguno"}. ${n ? `${n} ${n === 1 ? "partida pendiente" : "partidas pendientes"} de enviar.` : "No hay partidas pendientes."}`),
         el("div", { class: "fila" }, boton, el("button", { class: "btn borde-peligro", onclick: async () => {
           if (await UI.confirmar("Desvincular la pantalla", "Dejará de enviar datos. No se borra nada, ni aquí ni en el servidor. Para volver a conectarla hará falta un código nuevo.", "Desvincular", "Cancelar")) { olvidar(); repintar(); }
@@ -205,7 +208,7 @@
       catch (x) { error.textContent = x.message; boton.disabled = false; boton.textContent = "Vincular esta pantalla"; }
     } }, "Vincular esta pantalla");
     cont.append(el("div", { class: "seccion" }, el("h2", {}, "☁ Enviar datos a un servidor"),
-      el("p", { class: "nota" }, "Es opcional: sirve para seguir desde un panel las partidas de todas las pantallas. El código se crea en el panel de administración, con «Añadir pantalla», y solo sirve una vez."),
+      el("p", { class: "nota" }, "Es opcional: sirve para seguir desde un panel las partidas de todas las pantallas. El código se crea en el panel de administración, dentro del centro, con «Añadir pantalla», y solo sirve una vez."),
       el("label", { class: "campo", style: "max-width:620px" }, el("span", {}, "Dirección del servidor"), dir),
       el("label", { class: "campo", style: "max-width:620px" }, el("span", {}, "Código de la pantalla"), cod), error, boton), queSeEnvia);
   }

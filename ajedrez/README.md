@@ -13,7 +13,7 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
   - Ofrecer tablas y rendirse.
   - Todos los finales: mate, ahogado, triple repetición, regla de los 50 movimientos, material insuficiente y tiempo.
   - Guardado automático tras cada jugada, y reanudación desde el inicio.
-- **Sin nombres, grupos ni ranking:** todas las partidas se juegan entre «Blancas» y «Negras» (con sorteo opcional). Las versiones anteriores sí permitían registrar participantes: si una pantalla todavía guarda nombres, el modo docente avisa y ofrece borrarlos, con una copia previa. Al importar una copia antigua, los nombres se quitan.
+- **Sin nombres, grupos ni ranking:** todas las partidas se juegan entre «Blancas» y «Negras» (con sorteo opcional). Las versiones anteriores sí permitían registrar participantes: esos nombres y grupos se borran solos, sin copia, la primera vez que se abre la aplicación actualizada. Se conservan las partidas y las estrellas; las partidas importadas de un PGN mantienen los suyos.
 - **Inicio y fin de cada partida** con fecha y hora, visibles en el visor, la lista, el PGN (etiquetas Time, EndDate y EndTime) y las hojas de cálculo.
 - **Continuar partida:** las partidas en pausa ya no aparecen en el menú principal; están en «⏯ Continuar partida», que indica cuántas hay. Una partida protegida solo se puede dar por terminada con su contraseña o con la contraseña docente.
 - **Contraseña al salir:** al salir de una partida a medias se puede poner una contraseña de 5 cifras (opcional), que hará falta para continuarla. Si la partida ya tenía contraseña, no se vuelve a pedir.
@@ -236,10 +236,12 @@ Al tocar una pieza que no puede mover o intentar una jugada no permitida, el pan
 
 ## Enviar datos a un servidor (opcional)
 
-Apagado de fábrica. Se activa en **Modo docente › Servidor** con la dirección del servidor y un código de un solo uso creado en el panel; antes hay que cambiar la contraseña docente de fábrica. Código en `js/servidor.js` (pantalla) y en la carpeta `servidor/` del repositorio (dos Workers de Cloudflare que comparten una base de datos D1 en la Unión Europea):
+Apagado de fábrica. Se activa en **Modo docente › Servidor** con la dirección del servidor y un código de un solo uso creado en el panel, dentro del centro al que pertenece la pantalla; antes hay que cambiar la contraseña docente de fábrica. Código en `js/servidor.js` (pantalla) y en la carpeta `servidor/` del repositorio (dos Workers de Cloudflare que comparten una base de datos D1 en la Unión Europea):
 
 - `servidor/datos` (`ajedrez-datos`): recibe los datos. Cada pantalla tiene su propia clave, de la que el servidor solo guarda la huella (SHA-256), y solo puede tocar sus partidas.
 - `servidor/panel` (`ajedrez-panel`): panel de administración, protegido con Cloudflare Access. Sin Access responde 403 a todo.
+
+**Centros y pantallas.** En el panel se da de alta cada centro (código de centro, que no se puede repetir, y nombre) y, dentro, sus pantallas. Un centro o una pantalla se pueden **pausar**: el servidor responde 423 y no registra nada. La pantalla sigue funcionando, guarda lo pendiente y lo envía al reanudar (prueba cada hora). «Anular» es distinto: corta la conexión y hace falta un código nuevo.
 
 La pantalla guarda siempre primero en local, apunta lo que cambia y lo envía cada hora si hay algo pendiente (también poco después de abrir y al recuperar la conexión). Una anotación solo se quita cuando el servidor confirma, y repetir un envío no duplica nada.
 

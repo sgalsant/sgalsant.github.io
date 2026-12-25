@@ -1,11 +1,11 @@
 /* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
-const CACHE = "ajedrez-98d0c7f416";
+const CACHE = "ajedrez-cc5d4f402a";
 /* Cada archivo con su huella (SHA-256 abreviado) */
 const ARCHIVOS = {
 "./": "547d20e9b5938886",
-"css/app.css": "6758aa91460c467c",
+"css/app.css": "e949725c913634ff",
 "css/duelo.css": "6a62ba60dc0ffb34",
-"css/gran.css": "ac6dabcd316cc13c",
+"css/gran.css": "7b3626b61ae45154",
 "dos.html": "4d48f48e04192c8f",
 "img/alb60/marca-agua-alb60.png": "692cf762170bbd5f",
 "img/icono-180.png": "8cff71de0062b27a",
@@ -14,7 +14,7 @@ const ARCHIVOS = {
 "img/icono-maskable-512.png": "0e9084b65efe3e34",
 "img/icono.svg": "6bd323d8770c1fdf",
 "img/presentacion/01-presentacion.webp": "f6f2692034a87bd7",
-"img/presentacion/02-inicio.webp": "c1a1fbd78d357c17",
+"img/presentacion/02-inicio.webp": "2db467ad8080c74d",
 "img/presentacion/03-jugar.webp": "ee9d85ae8385da14",
 "img/presentacion/04-profesor-ajustes.webp": "a944dfc99bfd50bb",
 "img/presentacion/05-partida.webp": "d1ef3d14eb977606",
@@ -40,7 +40,7 @@ const ARCHIVOS = {
 "img/presentacion/qr.svg": "31e3e4921b50a01b",
 "index.html": "547d20e9b5938886",
 "js/ajedrez960.js": "5a5f853e29a25260",
-"js/app.js": "560d9034b1f34e45",
+"js/app.js": "8bd029abafc6ac02",
 "js/aprender.js": "a380021d9e0f5e34",
 "js/catalogo.js": "1cd2f887a454eab4",
 "js/componentes.js": "c13a89e278e3d266",
@@ -62,12 +62,12 @@ const ARCHIVOS = {
 "js/presentacion.js": "2c44a4f1a89aa01e",
 "js/problemas-datos.js": "ec502921e6cb951e",
 "js/problemas.js": "d29af465b788c92a",
-"js/profesor.js": "b9153d7c36861819",
+"js/profesor.js": "519182a3f684bc1b",
 "js/quiz.js": "8714965c736702d3",
 "js/reglas.js": "590117bdc57eafa4",
-"js/servidor.js": "5e35f9c949e5104c",
+"js/servidor.js": "dda1ffb9cc7fb7a8",
 "js/sonido.js": "5201e78066b392f8",
-"js/store.js": "2d6445c58f0e80dc",
+"js/store.js": "d6b82162564a87c9",
 "js/tablero.js": "62cad62a2e5849bb",
 "js/ui.js": "208dcf74abbb3b6b",
 "js/vendor/chess.js": "98cf1f968c7fa1d1",

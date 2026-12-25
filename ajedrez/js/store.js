@@ -60,6 +60,19 @@
     return Promise.resolve();
   }
 
+  /* Al abrir: borra los nombres, grupos y fichas de participantes que guardaban las versiones anteriores.
+     Las partidas y las estrellas se conservan. Es una sola operación: o se hace entera o se repite la próxima vez. */
+  function borrarNombres() {
+    const cambiados = ["partidas", "valoraciones", "explicaciones"].flatMap(c => [...cache[c].values()].filter(o => Store.quitarNombres(c, o)).map(o => [c, o]));
+    if (!cambiados.length && !cache.jugadores.size) return;
+    cache.jugadores.clear();
+    if (!bd) { guardarRespaldo(); return; }
+    const tx = bd.transaction(["jugadores", "partidas", "valoraciones", "explicaciones"], "readwrite");
+    tx.objectStore("jugadores").clear();
+    cambiados.forEach(([c, o]) => tx.objectStore(c).put(o));
+    tx.onerror = tx.onabort = () => console.error("No se han podido borrar los nombres antiguos", tx.error);
+  }
+
   /* Con dos tableros, cada mitad es una copia de la aplicación: este canal mantiene sus datos al día. */
   const canal = window.BroadcastChannel ? new BroadcastChannel("ajedrez-ies") : null;
   if (canal) canal.onmessage = ({ data }) => {
@@ -85,6 +98,7 @@
         const datos = JSON.parse(localStorage.getItem(NOMBRE_BD) || "{}");
         COLECCIONES.forEach(c => (datos[c] || []).forEach(o => cache[c].set(o.id, o)));
       }
+      try { borrarNombres(); } catch (e) { console.error("No se han podido borrar los nombres antiguos", e); }
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     },
     todos: col => [...cache[col].values()],

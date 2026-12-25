@@ -1,6 +1,7 @@
 /* Servidor de datos de la aplicación de ajedrez.
-   POST /vincular     { codigo }          → { clave, nombre }   (código de un solo uso, creado en el panel)
+   POST /vincular     { codigo }          → { clave, nombre, centro }   (código de un solo uso, creado en el panel)
    POST /sincronizar  con la clave de la pantalla: partidas, tiempo de uso y totales de problemas
+   Si la pantalla o su centro están en pausa, responde 423 y no guarda nada: la pantalla conserva lo pendiente.
    Nunca se guardan nombres, grupos ni comentarios: solo se copian los campos de «partida», abajo; cualquier otro se descarta. */
 import { preparar, huella, limpiarCodigo } from "../comun.js";
 
@@ -11,7 +12,7 @@ const CABECERAS = {
   "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST", "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Max-Age": "86400"
 };
 const responder = (estado, datos) => new Response(JSON.stringify(datos), { status: estado, headers: CABECERAS });
-class Fallo extends Error { constructor(estado, codigo) { super(codigo); this.estado = estado; } }
+class Fallo extends Error { constructor(estado, codigo, datos) { super(codigo); this.estado = estado; this.datos = datos; } }
 
 export default {
   async fetch(peticion, env) {
@@ -21,7 +22,7 @@ export default {
       if (peticion.method !== "POST" || !["/vincular", "/sincronizar"].includes(ruta)) throw new Fallo(404, "no_existe");
       return responder(200, await (ruta === "/vincular" ? vincular : sincronizar)(peticion, env));
     } catch (e) {
-      if (e instanceof Fallo) return responder(e.estado, { error: e.message });
+      if (e instanceof Fallo) return responder(e.estado, { error: e.message, ...e.datos });
       console.error(e);   // el detalle queda en el registro de Cloudflare, no se envía
       return responder(500, { error: "interno" });
     }
@@ -48,9 +49,9 @@ async function vincular(peticion, env) {
   const ahora = new Date().toISOString();
   // En una sola operación: el código deja de valer en cuanto se usa. Una clave anterior de esa pantalla deja de servir.
   const p = await env.BD.prepare(`UPDATE pantallas SET clave_hash = ?1, codigo_hash = NULL, codigo_caduca = NULL, vinculada = ?2, anulada = 0
-    WHERE codigo_hash = ?3 AND codigo_caduca > ?2 RETURNING nombre`).bind(await huella(clave), ahora, await huella(codigo)).first();
+    WHERE codigo_hash = ?3 AND codigo_caduca > ?2 RETURNING nombre, (SELECT nombre FROM centros WHERE id = centro_id) AS centro`).bind(await huella(clave), ahora, await huella(codigo)).first();
   if (!p) throw new Fallo(403, "codigo");
-  return { clave, nombre: p.nombre };
+  return { clave, nombre: p.nombre, centro: p.centro };
 }
 
 /* ---------- Comprobación de cada dato: lo que no tenga la forma esperada no entra ---------- */
@@ -83,8 +84,9 @@ async function sincronizar(peticion, env) {
   const { success } = await env.LIMITE_ENVIOS.limit({ key: hash });
   if (!success) throw new Fallo(429, "demasiados_intentos");
   await preparar(env.BD);
-  const pantalla = await env.BD.prepare("SELECT id, nombre FROM pantallas WHERE clave_hash = ? AND anulada = 0").bind(hash).first();
+  const pantalla = await env.BD.prepare("SELECT p.id, p.nombre, p.pausada, c.nombre AS centro, c.pausado FROM pantallas p JOIN centros c ON c.id = p.centro_id WHERE p.clave_hash = ? AND p.anulada = 0").bind(hash).first();
   if (!pantalla) throw new Fallo(401, "clave");
+  if (pantalla.pausado || pantalla.pausada) throw new Fallo(423, "pausa", { en: pantalla.pausado ? "centro" : "pantalla", nombre: pantalla.nombre, centro: pantalla.centro });
 
   const d = await leer(peticion), ahora = new Date().toISOString(), ordenes = [];
   const lista = v => (Array.isArray(v) ? v : []);
@@ -115,5 +117,5 @@ async function sincronizar(peticion, env) {
 
   ordenes.push(env.BD.prepare("UPDATE pantallas SET ultima = ? WHERE id = ?").bind(ahora, pantalla.id));
   await env.BD.batch(ordenes);   // todo o nada
-  return { nombre: pantalla.nombre, rechazadas };
+  return { nombre: pantalla.nombre, centro: pantalla.centro, rechazadas };
 }

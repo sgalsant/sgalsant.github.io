@@ -482,7 +482,27 @@ body.sesion-profesor #marca { background: linear-gradient(135deg, #1d4f8c, #8a5a
 .fila-pausada .retomar .btn { grid-row: 1 / span 2; grid-column: 2; pointer-events: none; }
 .fila-pausada > .btn { min-width: 52px; }
 .ver-todas { align-self: flex-start; }
-.inicio .tarjeta.principal .ico { font-size: 96px; }
+/* «Jugar»: rey blanco y dama negra, cada cual en su mitad */
+.inicio .tarjeta.principal { position: relative; overflow: hidden; gap: 6px; background: linear-gradient(205deg, #58b874 0, #3f9f5d 39.8%, #17652f 40%, #0f4f24 100%); }
+.inicio .tarjeta.principal .duelo { display: flex; justify-content: space-between; align-items: center; }
+.inicio .tarjeta.principal .duelo img { height: 92px; width: auto; pointer-events: none; }
+.inicio .tarjeta.principal .rey { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .45)); }
+.inicio .tarjeta.principal .dama { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35)); }
+.inicio .tarjeta.principal b { font-size: 34px; }
+.inicio .tarjeta.principal small { font-weight: 700; opacity: 1; }
+@media (min-width: 1101px) and (min-height: 561px) {
+  .inicio .tarjeta.principal .duelo { flex: 1; min-height: 0; position: relative; }
+  .inicio .tarjeta.principal .duelo img { position: absolute; width: 118%; height: 50%; object-fit: contain; }
+  .inicio .tarjeta.principal .dama { top: 0; right: -17%; }
+  .inicio .tarjeta.principal .rey { bottom: 0; left: -17%; }
+  .inicio .tarjeta.principal b { font-size: 46px; line-height: 1.1; }
+  .inicio .tarjeta.principal small { font-size: 20px; }
+}
+@media (max-width: 480px) {
+  .inicio .tarjeta.principal { flex-direction: row-reverse; align-items: center; justify-content: space-between; background: linear-gradient(110deg, #0f4f24 0, #17652f 71.8%, #3f9f5d 72%, #58b874 100%); }
+  .inicio .tarjeta.principal .duelo { gap: 14px; } .inicio .tarjeta.principal .duelo img { height: 84px; }
+  .inicio .tarjeta.principal b { font-size: 34px; } .inicio .tarjeta.principal small { display: block; font-size: 16px; }
+}
 
 /* ---------- Jugar: vista sencilla con los tiempos ---------- */
 .jugar-sencillo { max-width: 1300px; margin: 0 auto; }

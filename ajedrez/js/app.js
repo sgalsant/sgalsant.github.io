@@ -307,7 +307,9 @@
         el("button", { class: "tarjeta " + clase, style: `background:${color}`, onclick: accion, disabled: clase.includes("deshabilitada"), "aria-disabled": clase.includes("deshabilitada") ? "true" : null },
           el("span", { class: "ico" }, ico), el("div", {}, el("b", {}, titulo), el("small", {}, sub)));
       rejilla.append(...[
-        conContador(tarjeta("♞", "Jugar", "Partida entre dos personas", "#1f7a3d", () => App.ir("nueva"), "principal"), App.partidasIniciadas()),
+        conContador(el("button", { class: "tarjeta principal", onclick: () => App.ir("nueva") },
+          el("span", { class: "duelo", "aria-hidden": "true" }, el("img", { class: "rey", src: rutaPieza("staunty", "wK"), alt: "" }), el("img", { class: "dama", src: rutaPieza("staunty", "bQ"), alt: "" })),
+          el("div", {}, el("b", {}, "Jugar"), el("small", {}, "Partida para dos"))), App.partidasIniciadas()),
         tarjeta("🤖", "Contra la máquina", "Elige entre 5 niveles", "#a8327a", () => App.ir("maquina"), "maquina"),
         tarjeta("✎", "Explicación", "Explica jugadas en el tablero", "#6a4c9c", () => App.ir("explicacion")),
         tarjeta("📂", "Partidas guardadas", "Repasa las partidas", "#1d4f8c", () => App.ir("guardadas")),

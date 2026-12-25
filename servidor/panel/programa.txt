@@ -4,10 +4,10 @@ const el = (tag, at = {}, ...hijos) => { const e = document.createElement(tag); 
 const ESTADOS = { en_curso: "en pausa o en juego", abandonada: "sin terminar" };
 const CAUSAS = { mate: "jaque mate", rendicion: "rendición", tiempo: "tiempo agotado", ahogado: "rey ahogado", repeticion: "triple repetición", cincuenta: "50 movimientos", material: "material insuficiente", acuerdo: "mutuo acuerdo", tiempo_material: "tiempo agotado sin material", abandonada: "abandonada", caducada: "no se continuó" };
 const SECCIONES = { partidas: "Partidas", problemas: "Problemas", aprender: "Aprender", explicacion: "Explicación", repaso: "Repaso e históricas", maquina: "Contra la máquina", otros: "Inicio y menús" };
-const ERRORES = { repetida: "Ya hay una pantalla con ese nombre.", nombre: "Escribe un nombre." };
+const ERRORES = { repetida: "Ese centro ya tiene una pantalla con ese nombre.", centro_repetido: "Ya hay un centro con ese código.", codigo_centro: "El código del centro debe tener de 2 a 12 cifras o letras, sin espacios.", nombre: "Escribe un nombre." };
 const fecha = t => t ? new Date(t).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" }) : "—";
 const tiempo = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min` : `${Math.round(s / 60)} min`;
-let dias = 30;
+let dias = 30, elegido = "";
 
 async function pedir(ruta, datos) {
   const r = await fetch(ruta, datos ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) } : {});
@@ -23,20 +23,31 @@ const tabla = (cab, filas, vacio) => filas.length ? el("table", {}, el("tr", {},
 async function cargar() {
   $("periodo").replaceChildren(...[[7, "7 días"], [30, "30 días"], [365, "Un año"]].map(([n, t]) => el("button", { "aria-pressed": n === dias, onclick: () => { dias = n; cargar(); } }, t)));
   try {
-    const d = await pedir("/api/resumen?dias=" + dias);
+    const d = await pedir(`/api/resumen?dias=${dias}&centro=${elegido}`);
     avisar(""); $("quien").textContent = d.quien;
     const suma = (l, f) => l.reduce((a, x) => a + f(x), 0), de = (l, id) => l.filter(x => x.pantalla_id === id);
     const total = suma(d.partidas, x => x.n), acabadas = suma(d.partidas, x => x.estado === "terminada" ? x.n : 0);
     $("cifras").replaceChildren(...[[total, "partidas empezadas"], [acabadas, "terminadas"], [total - acabadas, "sin terminar"], [tiempo(suma(d.uso, x => x.segundos)), "de uso"]].map(([n, t]) => el("div", { class: "cifra" }, el("b", {}, n), el("span", {}, t))));
-    $("pantallas").replaceChildren(tabla(["Pantalla", "Estado", "Última conexión", "#Partidas", "#Terminadas", "#Uso", "#Problemas resueltos", ""], d.pantallas.map(p => {
+    $("centro").replaceChildren(el("option", { value: "" }, "Todos"), ...d.centros.map(c => el("option", { value: c.id }, `${c.nombre} (${c.codigo})`)));
+    $("centro").value = elegido;
+    const filaDe = (p, c) => {
       const g = de(d.partidas, p.id), pr = de(d.problemas, p.id)[0];
-      return [p.nombre, p.anulada ? "Anulada" : p.activa ? "Vinculada" : p.codigo ? "Esperando el código" : "Sin vincular", fecha(p.ultima), suma(g, x => x.n), suma(g, x => x.estado === "terminada" ? x.n : 0),
+      const estado = p.anulada ? "Anulada" : p.pausada ? "⏸ En pausa" : c.pausado ? "⏸ Centro en pausa" : p.activa ? "Vinculada" : p.codigo ? "Esperando el código" : "Sin vincular";
+      return [p.nombre, estado, fecha(p.ultima), suma(g, x => x.n), suma(g, x => x.estado === "terminada" ? x.n : 0),
         tiempo(suma(de(d.uso, p.id), x => x.segundos)), pr ? `${pr.resueltos} de ${pr.intentos}` : "—",
-        el("span", {}, el("button", { onclick: () => codigoPara(p) }, "Código nuevo"), p.activa ? el("button", { class: "peligro", onclick: () => anular(p) }, "Anular") : "")];
-    }), "Todavía no hay pantallas. Añade la primera para obtener su código."));
+        el("span", {}, p.anulada ? "" : el("button", { onclick: () => pausar("pantallas", p, p.pausada) }, p.pausada ? "▶ Reanudar" : "⏸ Pausar"), el("button", { onclick: () => codigoPara(p) }, "Código nuevo"),
+          el("button", { onclick: () => editarPantalla(p) }, "Editar"), p.activa ? el("button", { class: "peligro", onclick: () => anular(p) }, "Anular") : "")];
+    };
+    const vistos = d.centros.filter(c => !elegido || c.id === elegido);
+    $("centros").replaceChildren(...vistos.map(c => el("article", { class: "centro" + (c.pausado ? " en-pausa" : "") },
+      el("div", { class: "fila" }, el("h3", {}, c.nombre, el("span", { class: "codigo-centro" }, c.codigo), c.pausado ? el("span", { class: "sello" }, "⏸ En pausa: no se registran datos") : ""),
+        el("div", { class: "acciones" }, el("button", { onclick: () => pausar("centros", c, c.pausado) }, c.pausado ? "▶ Reanudar centro" : "⏸ Pausar centro"), el("button", { onclick: () => editarCentro(c) }, "Editar"), el("button", { class: "prim", onclick: () => nuevaPantalla(c) }, "+ Añadir pantalla"))),
+      el("div", { class: "tabla" }, tabla(["Pantalla", "Estado", "Última conexión", "#Partidas", "#Terminadas", "#Uso", "#Problemas", ""],
+        d.pantallas.filter(p => p.centro_id === c.id).map(p => filaDe(p, c)), "Este centro todavía no tiene pantallas.")))));
+    if (!vistos.length) $("centros").append(el("p", { class: "vacio tabla" }, "Todavía no hay centros. Añade el primero y, dentro, sus pantallas."));
     const sec = Object.keys(SECCIONES).map(s => [SECCIONES[s], suma(d.uso.filter(u => u.seccion === s), x => x.segundos)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
     $("uso").replaceChildren(tabla(["Apartado", "#Tiempo"], sec.map(([n, s]) => [n, tiempo(s)]), "Sin datos de uso en este periodo."));
-    $("partidas").replaceChildren(tabla(["Inicio", "Pantalla", "Modalidad", "Resultado", "#Movimientos", "Ritmo", "Estrellas"], d.ultimas.map(p => [fecha(p.inicio), p.pantalla,
+    $("partidas").replaceChildren(tabla(["Inicio", ...(elegido ? [] : ["Centro"]), "Pantalla", "Modalidad", "Resultado", "#Movimientos", "Ritmo", "Estrellas"], d.ultimas.map(p => [fecha(p.inicio), ...(elegido ? [] : [p.centro]), p.pantalla,
       p.posicion960 !== null ? "Ajedrez 960" : "Clásico",
       p.estado === "terminada" ? `${(p.resultado || "").replace("1/2-1/2", "½-½")} · ${CAUSAS[p.causa] || ""}` : p.breve ? "sin terminar (muy breve)" : ESTADOS[p.estado],
       Math.ceil(p.num_jugadas / 2), p.minutos ? `${p.minutos}+${p.incremento || 0}` : "sin reloj", [p.estrellas_b, p.estrellas_n].filter(Boolean).map(n => n + "★").join(" ") || "—"]), "No hay partidas en este periodo."));
@@ -54,12 +65,26 @@ function mostrarCodigo(r) {
   cargar();
 }
 const intentar = f => async () => { try { await f(); } catch (e) { alert(e.message); } };
-$("nueva").onclick = () => {
-  const campo = el("input", { maxlength: 40, placeholder: "Por ejemplo: Aula 5" });
-  const crear = intentar(async () => mostrarCodigo(await pedir("/api/pantallas", { nombre: campo.value })));
-  campo.addEventListener("keydown", e => { if (e.key === "Enter") crear(); });
-  dialogo("Añadir pantalla", [el("label", {}, "¿Dónde está?", campo)], [["Cancelar"], ["Crear código", crear, "prim"]]);
-  campo.focus();
+/* Ventana con uno o varios campos. «enviar» recibe sus valores */
+function formulario(titulo, campos, boton, enviar) {
+  const es = campos.map(([t, valor, max, ejemplo]) => el("input", { maxlength: max, value: valor || "", placeholder: ejemplo, autocomplete: "off", "aria-label": t }));
+  const hacer = intentar(() => enviar(...es.map(e => e.value)));
+  es.forEach(e => e.addEventListener("keydown", ev => { if (ev.key === "Enter") hacer(); }));
+  dialogo(titulo, campos.map(([t], i) => el("label", {}, t, es[i])), [["Cancelar"], [boton, hacer, "prim"]]);
+  es[0].focus();
+}
+const hecho = () => { $("dialogo").close(); return cargar(); };
+const editarCentro = c => formulario(c ? "Editar centro" : "Añadir centro", [["Código de centro", c && c.codigo, 12, "Por ejemplo: 35012345"], ["Nombre", c && c.nombre, 80, "Por ejemplo: IES Ana Luisa Benítez"]], c ? "Guardar" : "Añadir",
+  async (codigo, nombre) => { await pedir("/api/centros" + (c ? "/" + c.id : ""), { codigo, nombre }); await hecho(); });
+$("nuevo").onclick = () => editarCentro(null);
+$("centro").onchange = e => { elegido = e.target.value; cargar(); };
+const nuevaPantalla = c => formulario(`Añadir pantalla en ${c.nombre}`, [["¿Dónde está?", "", 40, "Por ejemplo: Aula 5"]], "Crear código", async nombre => mostrarCodigo(await pedir("/api/pantallas", { centro: c.id, nombre })));
+const editarPantalla = p => formulario("Editar pantalla", [["¿Dónde está?", p.nombre, 40, "Por ejemplo: Aula 5"]], "Guardar", async nombre => { await pedir("/api/pantallas/" + p.id, { nombre }); await hecho(); });
+const pausar = (tipo, x, pausada) => {
+  const hacer = async () => { await pedir(`/api/${tipo}/${x.id}/pausa`, { pausa: !pausada }); await hecho(); };
+  if (pausada) return intentar(hacer)();
+  dialogo(`Pausar «${x.nombre}»`, [el("p", {}, (tipo === "centros" ? "Ninguna pantalla de este centro podrá" : "Esta pantalla no podrá") + " registrar datos hasta que se reanude. Se puede seguir jugando: lo que se juegue queda en la pantalla y se enviará al reanudar.")],
+    [["Cancelar"], ["⏸ Pausar", intentar(hacer), "prim"]]);
 };
 const codigoPara = p => dialogo(`Código nuevo para «${p.nombre}»`, [el("p", {}, p.activa ? "Úsalo si la pantalla se ha reiniciado o se ha cambiado por otra. Al escribirlo, la conexión anterior dejará de servir." : "Con él podrás vincular la pantalla.")],
   [["Cancelar"], ["Crear código", intentar(async () => mostrarCodigo(await pedir(`/api/pantallas/${p.id}/codigo`, {}))), "prim"]]);

@@ -11,10 +11,6 @@
         el("b", {}, "⚠ Hay que cambiar la contraseña por defecto. "),
         "Sigue puesta la contraseña de fábrica, que viene en la documentación: cualquier persona que la conozca puede entrar en el modo docente. ",
         el("button", { class: "btn prim peq", onclick: cambiarPIN }, "Cambiar la contraseña ahora")));
-      if (nombresGuardados()) cuerpo.append(el("div", { class: "seccion aviso-fabrica" },
-        el("b", {}, "👤 Esta pantalla todavía guarda nombres. "),
-        "Son de una versión anterior: ya no se ven ni se usan, pero siguen guardados aquí. ",
-        el("button", { class: "btn prim peq", onclick: borrarNombres }, "Borrar los nombres…")));
       const tabs = el("div", { class: "chips pestanas-profesor", style: "margin-bottom:16px" });
       const cont = el("div");
       cuerpo.append(tabs, cont);
@@ -192,26 +188,6 @@
       el("div", { class: "seccion" }, el("h2", {}, "Contraseña docente"),
         el("p", { class: "nota" }, "La sesión docente se cierra sola tras 60 segundos sin tocar la pantalla, o con «Salir» junto al nombre del instituto."),
         el("button", { class: "btn", onclick: cambiarPIN }, "Cambiar contraseña")));
-  }
-
-  /* ---------- Borrar los nombres guardados ---------- */
-  const conNombre = col => Store.todos(col).filter(o => Store.quitarNombres(col, Object.assign({}, o)));
-  const nombresGuardados = () => Store.todos("jugadores").length + ["partidas", "valoraciones", "explicaciones"].reduce((s, c) => s + conNombre(c).length, 0);
-  async function borrarNombres() {
-    const n = (k, uno, varios) => `<b>${k}</b> ${k === 1 ? uno : varios}`;
-    const r = await UI.modal({ titulo: "Borrar los nombres guardados", contenido: el("div", { html: `
-      <p>Se borrarán de esta pantalla los nombres y grupos de ${n(Store.todos("jugadores").length, "ficha", "fichas")}, ${n(conNombre("partidas").length, "partida", "partidas")} y ${n(conNombre("valoraciones").length, "valoración", "valoraciones")}, y la autoría de ${n(conNombre("explicaciones").length, "explicación", "explicaciones")}.</p>
-      <p>Las partidas y las estrellas se conservan, entre «Blancas» y «Negras». <b>No se puede deshacer.</b></p>
-      <p class="nota">La copia incluye los nombres: guárdala en un sitio seguro y no la dejes en esta pantalla. No se revisan los textos libres (comentarios y títulos) ni las partidas importadas de un PGN.</p>` }),
-      botones: [{ texto: "Cancelar", valor: null }, { texto: "Borrar sin copia", valor: "sin", clase: "borde-peligro" }, { texto: "⬇ Descargar copia y borrar", valor: "con", clase: "prim" }] });
-    if (!r) return;
-    if (r === "con") { const { blob, nombre } = paqueteCompleto(); UI.descargarBlob(nombre, blob); }
-    else if (!(await UI.confirmar("Borrar sin copia", "Los nombres no se podrán recuperar. ¿Seguro?", "Borrar", "Cancelar"))) return;
-    for (const col of ["partidas", "valoraciones", "explicaciones"])
-      for (const o of conNombre(col)) { Store.quitarNombres(col, o); await Store.guardar(col, o); }
-    for (const j of Store.todos("jugadores")) await Store.borrar("jugadores", j.id);
-    UI.aviso("✓ Nombres borrados", 3500);
-    App.ir("profesor");
   }
 
   async function cambiarPIN() {
