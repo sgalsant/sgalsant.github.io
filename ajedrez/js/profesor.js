@@ -228,7 +228,8 @@
     datos.pantalla = pantalla;
     const archivos = [
       { nombre: "LEEME.txt", texto: [
-        `Datos de la aplicación de ajedrez del IES Ana Luisa Benítez`,
+        `Datos de la aplicación de ajedrez`,
+        `Centro: ${Servidor.centro()}`,
         `Pantalla: ${pantalla || "(sin nombre)"}`,
         `Descargado: ${UI.fecha(new Date().toISOString())}`,
         ``,

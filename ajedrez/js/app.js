@@ -426,7 +426,7 @@
     let prueba = "correcta";
     try {   // reproduce en memoria una partida histórica corta, como hace la bienvenida
       const g = new Reglas.Chess();
-      (window.HISTORICAS || []).slice(0, 3).forEach(h => h.jugadas.split(" ").forEach(san => g.move(san)));
+      (window.HISTORICAS || []).slice(0, 3).forEach(h => Reglas.soloJugadas(h.jugadas).forEach(san => g.move(san)));
       if (!window.HISTORICAS) prueba = "no se han cargado las partidas históricas";
       else prueba += ` (${HISTORICAS.length} partidas cargadas)`;
     } catch (e) { prueba = "falla: " + (e && e.message || e); }

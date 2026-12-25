@@ -866,3 +866,17 @@ body.gran .diagnostico pre { background: rgba(255,255,255,.06); color: #fff; fon
 .mensaje-jugada.visible { opacity: 1; visibility: visible; }
 @media (max-width: 700px) { .mensaje-jugada { font-size: 15px; padding: 3px 8px; } }
 .jugador .nombre { justify-self: stretch; }
+
+/* Nombre del centro: lo pone el servidor y puede ser largo */
+.marca-nombre { overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 761px) { .marca-nombre { max-width: 20em; } }
+#marca img[hidden] { display: none; }
+@media (max-width: 760px) { .marca-nombre { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } }
+
+/* Comentarios de un problema (vienen en su PGN; solo de lectura) */
+.comentario-problema { min-height: 0; max-height: 40vh; overflow-y: auto; }
+.comentario-problema[hidden] { display: none; }
+.comentario-problema p { margin: 0 0 .4em; } .comentario-problema p:last-child { margin: 0; }
+
+/* En móvil y tableta, los botones de la cabecera se encogen (y se desplazan) en vez de ensanchar la página */
+@media (max-width: 900px) { .barra .acciones { flex: 0 1 auto; min-width: 0; max-width: none; } .barra .acciones .btn { flex: none; } }

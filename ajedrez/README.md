@@ -21,7 +21,8 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
 - **Contraseña al parar:** al parar los relojes se puede poner una contraseña de 5 cifras, que hará falta para continuar. El profesorado la quita con la contraseña docente («La ha olvidado») o desde Profesorado → Partidas.
 - **Partidas guardadas y visor:**
   - Botones de avanzar, retroceder y reproducción automática.
-  - Muestra los comentarios de los PGN importados. En las partidas no se escriben comentarios; en el modo explicación, sí.
+  - Muestra los comentarios del PGN, incluidas las flechas y casillas de Lichess, en las partidas históricas y en las importadas. Solo se leen: no se pueden añadir ni cambiar. En el modo explicación sí se escriben.
+  - Para comentar una partida histórica, se pega su PGN con comentarios { entre llaves } en `jugadas` (`js/historicas.js`). Los de los problemas van en `js/problemas-comentarios.js` y aparecen a medida que se resuelven. Ojo: los comentarios de libros, revistas o webs tienen derechos de autor.
   - Exporta en PGN e importa archivos PGN.
 - **Modo explicación:**
   - Paleta para colocar y quitar piezas.
@@ -236,12 +237,12 @@ Al tocar una pieza que no puede mover o intentar una jugada no permitida, el pan
 
 ## Enviar datos a un servidor (opcional)
 
-Apagado de fábrica. Se activa en **Modo docente › Servidor** con la dirección del servidor y un código de un solo uso creado en el panel, dentro del centro al que pertenece la pantalla; antes hay que cambiar la contraseña docente de fábrica. Código en `js/servidor.js` (pantalla) y en la carpeta `servidor/` del repositorio (dos Workers de Cloudflare que comparten una base de datos D1 en la Unión Europea):
+Apagado de fábrica. Se activa en **Modo docente › Servidor** con un código de un solo uso creado en el panel, dentro del centro al que pertenece la pantalla; antes hay que cambiar la contraseña docente de fábrica. Código en `js/servidor.js` (pantalla) y en la carpeta `servidor/` del repositorio (dos Workers de Cloudflare que comparten una base de datos D1 en la Unión Europea):
 
 - `servidor/datos` (`ajedrez-datos`): recibe los datos. Cada pantalla tiene su propia clave, de la que el servidor solo guarda la huella (SHA-256), y solo puede tocar sus partidas.
 - `servidor/panel` (`ajedrez-panel`): panel de administración, protegido con Cloudflare Access. Sin Access responde 403 a todo.
 
-**Centros y pantallas.** En el panel se da de alta cada centro (código de centro, que no se puede repetir, y nombre) y, dentro, sus pantallas. Un centro o una pantalla se pueden **pausar**: el servidor responde 423 y no registra nada. La pantalla sigue funcionando, guarda lo pendiente y lo envía al reanudar (prueba cada hora). «Anular» es distinto: corta la conexión y hace falta un código nuevo.
+**Centros y pantallas.** El servidor es único (`POR_DEFECTO`, en `js/servidor.js`) y admite varios centros. Cada pantalla vinculada muestra el nombre de su centro en la esquina, en los PGN exportados y en las descargas; sin vincular, «IES Ana Luisa Benítez». En el panel se da de alta cada centro (código de centro, que no se puede repetir, y nombre) y, dentro, sus pantallas. Un centro o una pantalla se pueden **pausar**: el servidor responde 423 y no registra nada. La pantalla sigue funcionando, guarda lo pendiente y lo envía al reanudar (prueba cada hora). «Anular» es distinto: corta la conexión y hace falta un código nuevo.
 
 La pantalla guarda siempre primero en local, apunta lo que cambia y lo envía cada hora si hay algo pendiente (también poco después de abrir y al recuperar la conexión). Una anotación solo se quita cuando el servidor confirma, y repetir un envío no duplica nada.
 

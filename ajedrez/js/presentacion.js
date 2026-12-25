@@ -23,7 +23,7 @@
           el("div", { class: "pres-texto" },
             el("div", { class: "pres-centro" }, "♞ Ajedrez en el aula"),
             el("h1", {}, "¿Echamos una partida?"),
-            el("p", { class: "pres-sub" }, "Juega y aprende en las pantallas del IES Ana Luisa Benítez."),
+            el("p", { class: "pres-sub" }, `Juega y aprende en las pantallas ${/^(IES|C|Instituto|Inst)/i.test(Servidor.centro()) ? "del" : "de"} ${Servidor.centro()}.`),
             el("ul", { class: "pres-puntos" },
               el("li", {}, el("span", {}, "♞"), el("div", {}, el("b", {}, "Reta a tu rival"), " en esta pantalla o juega ", el("b", {}, "contra la máquina"), ".")),
               el("li", {}, el("span", {}, "🧩"), el("div", {}, el("b", {}, "Resuelve problemas"), " en solitario o en un duelo.")),
@@ -114,7 +114,7 @@
       P.nombre.classList.remove("visible");
       const juego = new Reglas.Chess();
       // Se reproducen, como mucho, los 20 últimos movimientos (contando blancas y negras): se empieza en la posición anterior
-      const todas = h.jugadas.split(" ");
+      const todas = Reglas.soloJugadas(h.jugadas);
       const desde = Math.max(0, todas.length - MAX_MOVIMIENTOS);
       todas.slice(0, desde).forEach(san => juego.move(san));
       P.tablero.limpiarEfectos();

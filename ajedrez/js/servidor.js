@@ -10,6 +10,15 @@
   const estado = () => leer(CLAVE, {});
   const cambiar = c => escribir(CLAVE, Object.assign(estado(), c));
   const vinculado = () => !!estado().clave;
+  /* Nombre del centro: el que dé el servidor a la pantalla vinculada; si no, el de siempre */
+  const CENTRO = "IES Ana Luisa Benítez";
+  const centro = () => estado().centro || CENTRO;
+  function pintarCentro() {
+    const n = document.querySelector(".marca-nombre"), logo = document.getElementById("marca-logo");
+    if (n) { n.textContent = centro(); n.title = centro(); }
+    if (logo) logo.hidden = centro() !== CENTRO;
+    document.title = "Ajedrez · " + centro();
+  }
 
   /* ---------- Lo que se envía de una partida ---------- */
   function ficha(p, breve = false) {
@@ -117,6 +126,7 @@
         for (const x of lote) { omitir.add(x.k); if (leer(x.k, {}).m === x.v.m) localStorage.removeItem(x.k); }
         if (uso.length) usoEnviado(uso);
         cambiar({ nombre: r.nombre, centro: r.centro, ultimo: Date.now(), ...(nuevos ? { problemas: sello } : {}) });
+        pintarCentro();
         primera = false;
       }
       if (rechazadas) console.warn("El servidor no ha admitido", rechazadas, "partidas");
@@ -151,17 +161,20 @@
     let r;
     try { r = await llamar(url, "/vincular", { codigo }); } catch (e) {
       throw new Error(e.codigo === 403 ? "El código no es correcto, ya se ha usado o ha caducado. Pide otro en el panel." : e.codigo === 429 ? "Demasiados intentos. Espera un minuto."
-        : e.codigo ? "El servidor no ha podido responder. Inténtalo otra vez." : "No se puede conectar con el servidor. Comprueba la dirección y la conexión.");
+        : e.codigo ? "El servidor no ha podido responder. Inténtalo otra vez." : "No se puede conectar con el servidor. Comprueba la conexión a internet.");
     }
     olvidar();
     if (!escribir(CLAVE, { url, clave: r.clave, nombre: r.nombre, centro: r.centro })) throw new Error("Este navegador no permite guardar la conexión.");
+    pintarCentro();
     if (!Store.ajustes().nombrePantalla) await Store.guardarAjustes({ nombrePantalla: r.nombre });
     apuntarTodo();
     return sincronizar();
   }
-  function olvidar() { try { pendientes().concat(CLAVE, USO).forEach(k => localStorage.removeItem(k)); } catch (e) {} }
+  function olvidar() { try { pendientes().concat(CLAVE, USO).forEach(k => localStorage.removeItem(k)); } catch (e) {} pintarCentro(); }
 
   function iniciar() {
+    pintarCentro();
+    window.addEventListener("storage", e => { if (e.key === CLAVE) pintarCentro(); });   // cambiado desde el otro tablero
     ["pointerdown", "keydown"].forEach(ev => window.addEventListener(ev, alTocar, true));
     // No todas las pantallas a la vez al encender el aula
     setTimeout(() => { if (vinculado() && !estado().anulada && hayAlgo() && navigator.onLine !== false && Date.now() - (estado().intento || 0) > 5 * 60000) sincronizar(); }, 10000 + Math.random() * 50000);
@@ -199,20 +212,18 @@
         el("p", {}, "Antes de conectar la pantalla hay que cambiar la contraseña docente de fábrica (botón «Cambiar la contraseña ahora», arriba).")), queSeEnvia);
       return;
     }
-    const dir = el("input", { type: "text", inputmode: "url", class: "servidor-direccion", maxlength: 200, value: e.url || POR_DEFECTO, autocomplete: "off" });
     const cod = el("input", { type: "text", maxlength: 14, placeholder: "XXXXX-XXXXX", autocomplete: "off", autocapitalize: "characters", spellcheck: "false" });
     const error = el("p", { class: "error-servidor", role: "alert" });
     const boton = el("button", { class: "btn prim", onclick: async () => {
       error.textContent = ""; boton.disabled = true; boton.textContent = "Conectando…";
-      try { await vincular(dir.value, cod.value); UI.aviso("✓ Pantalla vinculada"); repintar(); }
+      try { await vincular(POR_DEFECTO, cod.value); UI.aviso("✓ Pantalla vinculada"); repintar(); }
       catch (x) { error.textContent = x.message; boton.disabled = false; boton.textContent = "Vincular esta pantalla"; }
     } }, "Vincular esta pantalla");
     cont.append(el("div", { class: "seccion" }, el("h2", {}, "☁ Enviar datos a un servidor"),
-      el("p", { class: "nota" }, "Es opcional: sirve para seguir desde un panel las partidas de todas las pantallas. El código se crea en el panel de administración, dentro del centro, con «Añadir pantalla», y solo sirve una vez."),
-      el("label", { class: "campo", style: "max-width:620px" }, el("span", {}, "Dirección del servidor"), dir),
+      el("p", { class: "nota" }, "Es opcional: sirve para seguir desde un panel las partidas de todas las pantallas de cada centro. El código se crea en el panel de administración, dentro del centro, con «Añadir pantalla», y solo sirve una vez."),
       el("label", { class: "campo", style: "max-width:620px" }, el("span", {}, "Código de la pantalla"), cod), error, boton), queSeEnvia);
   }
 
-  window.Servidor = { iniciar, seccion, sincronizar, vincular, olvidar, apuntarTodo, alGuardar, alBorrar, estado, pendientes, ficha,
+  window.Servidor = { centro, iniciar, seccion, sincronizar, vincular, olvidar, apuntarTodo, alGuardar, alBorrar, estado, pendientes, ficha,
     alAbandonarBreve: p => { if (p.jugadas.length) apuntar(p.id, { breve: ficha(p, true) }); } };
 })();

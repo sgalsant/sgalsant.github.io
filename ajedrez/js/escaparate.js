@@ -35,11 +35,12 @@
   // Registro de partida para el visor (no se guarda): el ganador de una partida sin mate es quien hizo la última jugada
   function registroHistorico(h) {
     const g = new Reglas.Chess();
-    const jugadas = h.jugadas.split(" ").map(san => { const m = g.move(san); return { san: m.san, de: m.from, a: m.to, promocion: m.promotion || null }; });
+    const { inicio, jugadas } = Reglas.leerPGN(g, h.jugadas), final = (h.jugadas.match(/(1-0|0-1|1\/2-1\/2)\s*$/) || [])[1];
     const ultimo = jugadas.length % 2 ? "w" : "b";
     return { id: "historica-" + h.titulo, tipo: "partida", estado: "terminada", historica: h, importada: true, oficial: false,
       blancas: { id: null, nombre: h.blancas }, negras: { id: null, nombre: h.negras || "" }, jugadas,
-      resultado: ultimo === "w" ? "1-0" : "0-1", causa: g.isCheckmate() ? "mate" : "rendicion", config: CONFIG_INICIAL };
+      comentarioInicial: inicio.comentario, flechasIniciales: inicio.flechas, marcasIniciales: inicio.marcas,
+      resultado: final || (ultimo === "w" ? "1-0" : "0-1"), causa: g.isCheckmate() ? "mate" : final === "1/2-1/2" ? "acuerdo" : "rendicion", config: CONFIG_INICIAL };
   }
 
   const FILTROS = [["todas", "Todas", () => true], ["antiguas", "Hasta 1949", h => h.anio && h.anio < 1950], ["s20", "1950-1999", h => h.anio >= 1950 && h.anio < 2000],
@@ -65,12 +66,12 @@
           .sort((a, b) => (a[0].anio || 9999) - (b[0].anio || 9999));
         contador.textContent = `${elegidas.length} ${elegidas.length === 1 ? "partida" : "partidas"}`;
         lista.replaceChildren(...elegidas.map(([h]) => {
-          const mov = h.jugadas.split(" ").length;
+          const mov = Reglas.soloJugadas(h.jugadas).length;
           return el("div", { class: "historica" },
             el("div", { class: "datos" },
               el("b", {}, h.titulo),
               el("span", { class: "quien" }, [h.blancas, h.negras].filter(Boolean).join(" – ") + ([h.lugar, h.anio].filter(Boolean).length ? " · " + [h.lugar, h.anio].filter(Boolean).join(", ") : "")),
-              el("span", { class: "nota" }, `${Math.ceil(mov / 2)} jugadas · ${h.texto}`)),
+              el("span", { class: "nota" }, `${/[{;]/.test(h.jugadas) ? "💬 Comentada · " : ""}${Math.ceil(mov / 2)} jugadas · ${h.texto}`)),
             el("div", { class: "botones" },
               el("button", { class: "btn prim", onclick: () => ver(h) }, "▶ Ver")));
         }));
@@ -120,7 +121,7 @@
     X.tablero.marcarUltima(null, null);
     X.tablero.marcarJaque(null);
     await esperar(2200);
-    const jugadas = h.jugadas.split(" ");
+    const jugadas = Reglas.soloJugadas(h.jugadas);
     for (let i = 0; i < jugadas.length; i++) {
       if (!X || !X.vivo) return;
       const num = juego.moveNumber(), color = juego.turn();

@@ -15,6 +15,8 @@
     background: linear-gradient(90deg, #102641, #0b1a2e); border-bottom: 1px solid rgba(255, 255, 255, .12); }
   #marca { height: 100%; display: flex; align-items: center; gap: calc(14 * var(--u)); padding: 0 calc(30 * var(--u)) 0 calc(20 * var(--u));
     background: linear-gradient(135deg, #1d4f8c, #2f7de1); border-bottom-right-radius: calc(22 * var(--u)); font-weight: 800; font-size: calc(28 * var(--u)); }
+  #centro { max-width: 20em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #marca img[hidden] { display: none; }
   #marca img { height: calc(48 * var(--u)); border-radius: calc(8 * var(--u)); background: #fff; padding: calc(2 * var(--u)); }
   #franja .titulo { flex: 1; font-size: calc(24 * var(--u)); color: rgba(255, 255, 255, .7); }
   #franja button { font: inherit; font-size: calc(22 * var(--u)); min-height: calc(48 * var(--u)); padding: 0 calc(20 * var(--u)); border-radius: calc(14 * var(--u));
@@ -25,7 +27,7 @@
 </head>
 <body>
   <div id="franja">
-    <div id="marca" role="button" tabindex="0" title="Volver a un tablero y a la portada" style="cursor:pointer"><img src="img/logo.png" alt="" onerror="this.remove()"><span>IES Ana Luisa Benítez</span></div>
+    <div id="marca" role="button" tabindex="0" title="Volver a un tablero y a la portada" style="cursor:pointer"><img src="img/logo.png" alt="" onerror="this.remove()"><span id="centro">IES Ana Luisa Benítez</span></div>
     <div class="titulo">Dos tableros · cada mitad es una partida independiente</div>
     <button id="completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button id="uno">▣ Volver a un tablero</button>
@@ -35,6 +37,13 @@
     <iframe src="index.html?mesa=2" title="Tablero 2" allow="fullscreen; autoplay"></iframe>
   </div>
 <script>
+  /* El nombre del centro es el de la pantalla vinculada (js/servidor.js) */
+  function pintarCentro() {
+    let c; try { c = JSON.parse(localStorage.getItem("ajedrez-servidor") || "{}").centro; } catch (e) {}
+    document.getElementById("centro").textContent = c || "IES Ana Luisa Benítez";
+    const logo = document.querySelector("#marca img"); if (logo) logo.hidden = !!c && c !== "IES Ana Luisa Benítez";
+  }
+  pintarCentro(); window.addEventListener("storage", pintarCentro);
   /* Pantalla de dos tableros: dos copias de la aplicación, una en cada mitad. Comparten los datos del navegador. */
   const d = document.documentElement;
   const enCompleta = () => !!(document.fullscreenElement || document.webkitFullscreenElement);

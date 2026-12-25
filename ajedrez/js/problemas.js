@@ -4,6 +4,7 @@
  *
  * Formato de cada problema en PROBLEMAS (js/problemas-datos.js):
  *   [id de Lichess, FEN, jugadas UCI separadas por espacios, puntuación de dificultad, temas]
+ * Comentarios (opcionales, solo de lectura): PROBLEMAS_PGN, en js/problemas-comentarios.js.
  * Como en Lichess, la FEN es la posición ANTES de la jugada del rival: la primera jugada la hace
  * la aplicación y a partir de ahí resuelve el alumno, con el color que queda con el turno.
  */
@@ -84,6 +85,24 @@
     pintarDatosProblema();
   }
 
+  /* Comentarios del PGN de un problema, uno por jugada (el 0 es el de la posición inicial). Si sus jugadas no son las de la solución, no se usa. */
+  function comentariosDe(p) {
+    const pgn = (window.PROBLEMAS_PGN || {})[p[0]];
+    if (!pgn) return [];
+    try {
+      const { inicio, jugadas } = Reglas.leerPGN(new Reglas.Chess(), `[SetUp "1"]\n[FEN "${p[1]}"]\n\n${pgn}`);
+      if (jugadas.map(j => j.de + j.a + (j.promocion || "")).join(" ") !== p[2]) throw new Error("las jugadas no coinciden con la solución");
+      return [inicio.comentario, ...jugadas.map(j => j.comentario && `${Reglas.sanES(j.san)}: ${j.comentario}`)];
+    } catch (e) { console.warn("Comentarios del problema", p[0], e.message); return []; }
+  }
+  /* Solo se ve lo que corresponde a las jugadas ya hechas, para no dar pistas */
+  function pintarComentarios() {
+    const t = P.comentarios.slice(0, P.k + 1).filter(Boolean);
+    P.cajaComentario.hidden = !t.length;
+    P.cajaComentario.replaceChildren(...t.map(x => el("p", {}, x)));
+    P.cajaComentario.scrollTop = P.cajaComentario.scrollHeight;
+  }
+
   let P = null;
 
   /* ---------- Elección de nivel ---------- */
@@ -134,9 +153,10 @@
       P.bRepetir = el("button", { class: "btn", onclick: () => cargar(P.p) }, "↺ Repetir");
       P.bSiguiente = el("button", { class: "btn prim", onclick: () => cargar(elegir()) }, "Siguiente ⏭");
       P.datos = el("div", { class: "nota datos-problema" });
+      P.cajaComentario = el("div", { class: "comentario-paso comentario-problema", "aria-live": "polite", hidden: true });
       lateral.append(
         el("div", { class: "navegacion botones-problema" }, P.bPista, P.bSolucion, P.bRepetir, P.bSiguiente),
-        P.estado, P.info, P.datos);
+        P.estado, P.cajaComentario, P.info, P.datos);
       cargar(params.id ? lista().find(p => p[0] === params.id) || elegir() : elegir());
     },
     desmontar() {
@@ -177,7 +197,7 @@
   async function cargar(p) {
     if (!P || !p) return;
     P.tiempo.cancelar();
-    P.p = p; P.vistos.add(p[0]);
+    P.p = p; P.vistos.add(p[0]); P.comentarios = comentariosDe(p);
     P.sol = p[2].split(" ");
     // Si ya se vio la solución de este problema, repetirlo es solo práctica: no cuenta como intento ni como resuelto
     const visto = P.conSolucion.has(p[0]);
@@ -195,6 +215,7 @@
       <div class="nota">${esc(etiquetaTemas(p[4]))} · dificultad ${p[3]}</div>
       <div class="nota">Problema de Lichess ${esc(p[0])}</div>`;
     pintarDatosProblema();
+    pintarComentarios();
     botones();
     ponerEstado("Mira la jugada del rival…");
     await esperar(700);
@@ -202,6 +223,7 @@
     const m = moverUci(P.juego, P.sol[0]);
     P.k = 1;
     await mostrar(m);
+    if (P && P.p === p) pintarComentarios();
     if (!P || P.p !== p) return;
     P.ocupado = false;
     ponerEstado(P.vioSolucion ? `Juegan las ${quien}. Ya viste la solución: es para practicar, no cuenta como resuelto.` : `Juegan las ${quien}: encuentra la mejor jugada.`, "turno");
@@ -243,7 +265,8 @@
     contarIntento();
     const p = P.p;
     // Es correcta si coincide con la solución o si da mate (en Lichess cualquier mate vale)
-    const buena = uciDe(m) === P.sol[P.k] || P.juego.isCheckmate();
+    const exacta = uciDe(m) === P.sol[P.k];
+    const buena = exacta || P.juego.isCheckmate();
     await mostrar(m);
     if (!P || P.p !== p) return;
     if (!buena) {
@@ -260,6 +283,7 @@
       return;
     }
     P.k++;
+    if (exacta) pintarComentarios();
     if (P.k >= P.sol.length || P.juego.isCheckmate()) return resuelto();
     ponerEstado("✓ ¡Bien! Sigue…", "bien");
     await esperar(600);
@@ -268,6 +292,7 @@
     P.k++;
     await mostrar(r);
     if (!P || P.p !== p) return;
+    pintarComentarios();
     P.nPista = 0;
     P.ocupado = false;
     ponerEstado("✓ ¡Bien! Ahora te toca otra vez: ¿cuál es la mejor jugada?", "turno");
@@ -316,7 +341,9 @@
       const m = moverUci(P.juego, P.sol[P.k]);
       P.k++;
       await mostrar(m);
-      await esperar(900);
+      if (!P || P.p !== p) return;
+      pintarComentarios();
+      await esperar(P.comentarios[P.k] ? 900 + P.comentarios[P.k].length * 55 : 900);
     }
     if (!P || P.p !== p) return;
     P.fin = true; P.ocupado = false;
@@ -324,5 +351,5 @@
     ponerEstado("Ya has visto la solución. Pulsa «Repetir» para hacerlo tú o «Siguiente» para otro problema.", "");
   }
 
-  window.Problemas = { NIVELES, nivelDe, lista, deNivel, estadisticas, etiquetaTemas, NOMBRE_TEMA, moverUci, uciDe };
+  window.Problemas = { comentariosDe, NIVELES, nivelDe, lista, deNivel, estadisticas, etiquetaTemas, NOMBRE_TEMA, moverUci, uciDe };
 })();

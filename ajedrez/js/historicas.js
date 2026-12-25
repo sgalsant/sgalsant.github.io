@@ -1,35 +1,37 @@
 /* Partidas históricas para el escaparate, la bienvenida y la lista «Partidas históricas».
-   Las jugadas de una partida son hechos, no obra protegida; los textos son propios. */
+   Las jugadas de una partida son hechos, no obra protegida; los textos y comentarios son propios.
+   «jugadas» admite PGN: se puede pegar tal cual, con números, resultado y comentarios { entre llaves }, que el visor muestra
+   jugada a jugada. Solo se leen: en la aplicación no se pueden añadir ni cambiar. */
 window.HISTORICAS = [
   {
     titulo: "La partida de la Ópera",
     blancas: "Paul Morphy", negras: "Duque de Brunswick y conde Isouard", lugar: "París", anio: 1858,
     texto: "Morphy la jugó en un palco de la Ópera de París, durante una representación de «El barbero de Sevilla». Es el ejemplo perfecto de desarrollar las piezas rápido y atacar al rey.",
-    jugadas: "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#"
+    jugadas: "1. e4 e5 2. Nf3 d6 {Las negras juegan la defensa Philidor.} 3. d4 Bg4 {El alfil clava al caballo de f3: si se mueve, cae la dama.} 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 {Amenaza mate: la dama entra en f7 apoyada por el alfil.} 6... Nf6 7. Qb3 {Doble amenaza: la dama apunta a la vez a f7 y a b7.} 7... Qe7 8. Nc3 {Morphy renuncia a ganar el peón de b7 y prefiere seguir sacando piezas.} 8... c6 9. Bg5 b5 10. Nxb5 {Entrega el caballo por dos peones para abrir líneas hacia el rey negro, que sigue en el centro.} 10... cxb5 11. Bxb5+ Nbd7 12. O-O-O {Con una sola jugada pone a salvo al rey y lleva la torre a la columna d, contra el caballo clavado en d7.} 12... Rd8 13. Rxd7 Rxd7 14. Rd1 {Entra en juego la última torre. La torre negra de d7 está clavada por el alfil de b5: no puede apartarse.} 14... Qe6 15. Bxd7+ Nxd7 16. Qb8+ {¡Sacrificio de dama! El caballo está obligado a capturarla y deja sin defensa la casilla d8.} 16... Nxb8 17. Rd8# {Mate con una torre y un alfil, las dos únicas piezas que le quedaban en juego.}"
   },
   {
     titulo: "La Inmortal",
     blancas: "Adolf Anderssen", negras: "Lionel Kieseritzky", lugar: "Londres", anio: 1851,
     texto: "Anderssen entregó un alfil, las dos torres y la dama… ¡y dio mate con sus tres piezas menores! Es una de las partidas más famosas de la historia.",
-    jugadas: "e4 e5 f4 exf4 Bc4 Qh4+ Kf1 b5 Bxb5 Nf6 Nf3 Qh6 d3 Nh5 Nh4 Qg5 Nf5 c6 g4 Nf6 Rg1 cxb5 h4 Qg6 h5 Qg5 Qf3 Ng8 Bxf4 Qf6 Nc3 Bc5 Nd5 Qxb2 Bd6 Bxg1 e5 Qxa1+ Ke2 Na6 Nxg7+ Kd8 Qf6+ Nxf6 Be7#"
+    jugadas: "1. e4 e5 2. f4 {Gambito de rey: las blancas ofrecen un peón para dominar el centro y abrir la columna f.} 2... exf4 3. Bc4 Qh4+ 4. Kf1 b5 5. Bxb5 Nf6 6. Nf3 Qh6 7. d3 Nh5 8. Nh4 Qg5 9. Nf5 c6 10. g4 Nf6 11. Rg1 {Anderssen no salva el alfil de b5: prefiere preparar la persecución de la dama negra.} 11... cxb5 12. h4 Qg6 13. h5 Qg5 14. Qf3 Ng8 15. Bxf4 Qf6 16. Nc3 Bc5 17. Nd5 Qxb2 18. Bd6 {En vez de defender las torres, coloca el alfil cerca del rey. Las negras se las comerán.} 18... Bxg1 19. e5 {Corta la diagonal: la dama negra ya no defiende la casilla g7.} 19... Qxa1+ 20. Ke2 Na6 21. Nxg7+ Kd8 22. Qf6+ {También entrega la dama, para apartar al caballo que defendía e7.} 22... Nxf6 23. Be7# {Mate con dos caballos y un alfil. Las negras conservan casi todas sus piezas, pero están lejos del rey.}"
   },
   {
     titulo: "La Siempreviva",
     blancas: "Adolf Anderssen", negras: "Jean Dufresne", lugar: "Berlín", anio: 1852,
     texto: "Se llama así porque su combinación final nunca pierde su belleza. Las blancas sacrifican la dama para cazar al rey negro en el centro del tablero.",
-    jugadas: "e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4 O-O d3 Qb3 Qf6 e5 Qg6 Re1 Nge7 Ba3 b5 Qxb5 Rb8 Qa4 Bb6 Nbd2 Bb7 Ne4 Qf5 Bxd3 Qh5 Nf6+ gxf6 exf6 Rg8 Rad1 Qxf3 Rxe7+ Nxe7 Qxd7+ Kxd7 Bf5+ Ke8 Bd7+ Kf8 Bxe7#"
+    jugadas: "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 {Gambito Evans: se ofrece un peón para ganar tiempo y avanzar en el centro.} 4... Bxb4 5. c3 Ba5 6. d4 exd4 7. O-O d3 8. Qb3 Qf6 9. e5 Qg6 10. Re1 Nge7 11. Ba3 b5 12. Qxb5 Rb8 13. Qa4 Bb6 14. Nbd2 Bb7 15. Ne4 Qf5 16. Bxd3 Qh5 17. Nf6+ gxf6 18. exf6 Rg8 19. Rad1 {Una jugada tranquila en pleno ataque: la torre se coloca frente al rey, en la columna d.} 19... Qxf3 20. Rxe7+ {Empieza la combinación con el sacrificio de una torre.} 20... Nxe7 21. Qxd7+ {Y ahora, el de la dama: el rey tiene que salir a d7.} 21... Kxd7 22. Bf5+ {Jaque doble, del alfil y de la torre de d1. Frente a un jaque doble solo se puede mover el rey.} 22... Ke8 23. Bd7+ Kf8 24. Bxe7# {Mate con los dos alfiles y el peón de f6, que defiende al alfil de e7.}"
   },
   {
     titulo: "El mate de Légal",
     blancas: "Kermur de Légal", negras: "Saint Brie", lugar: "París", anio: 1750,
     texto: "Légal deja que le capturen la dama… porque a cambio da mate con tres piezas menores. Enseña que clavar una pieza no siempre funciona si el rival tiene una respuesta mejor.",
-    jugadas: "e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#"
+    jugadas: "1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 {Clava al caballo de f3 contra la dama.} 4. Nc3 g6 5. Nxe5 {¡Rompe la clavada y deja la dama a tiro!} 5... Bxd1 {Capturar la dama pierde la partida. Era mejor tomar el caballo con el peón.} 6. Bxf7+ Ke7 7. Nd5# {Mate con tres piezas menores: los dos caballos y el alfil.}"
   },
   {
     titulo: "La miniatura de Réti",
     blancas: "Richard Réti", negras: "Savielly Tartakower", lugar: "Viena", anio: 1910,
     texto: "Una de las miniaturas más famosas: Réti sacrifica la dama en d8 y remata con dos alfiles. El rey negro queda atrapado porque las negras se olvidaron del enroque.",
-    jugadas: "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 e5 dxe5 Qa5+ Bd2 Qxe5 O-O-O Nxe4 Qd8+ Kxd8 Bg5+ Kc7 Bd8#"
+    jugadas: "1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nf6 5. Qd3 e5 6. dxe5 Qa5+ 7. Bd2 Qxe5 8. O-O-O {El enroque largo deja la torre en la columna d, detrás de la dama.} 8... Nxe4 {Las negras se llevan el caballo sin ver lo que viene.} 9. Qd8+ {¡Sacrificio de dama! El rey está obligado a capturarla.} 9... Kxd8 10. Bg5+ {Jaque doble, del alfil y de la torre de d1: el rey solo puede huir.} 10... Kc7 {Si el rey va a e8, la torre da mate en d8.} 11. Bd8# {Mate: el alfil está defendido por la torre.}"
   },
   {
     titulo: "La partida del siglo",

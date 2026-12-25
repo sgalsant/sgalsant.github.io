@@ -82,7 +82,7 @@
   /* Reproduce las jugadas de una partida y devuelve los pasos para el visor. */
   function pasosDePartida(partida) {
     const juego = juegoDePartida(partida);
-    const pasos = [{ fen: juego.fen(), etiqueta: "Inicio", comentario: partida.comentarioInicial || "" }];
+    const pasos = [{ fen: juego.fen(), etiqueta: "Inicio", comentario: partida.comentarioInicial || "", flechas: partida.flechasIniciales || [], marcas: partida.marcasIniciales || [] }];
     (partida.jugadas || []).forEach((j, i) => {
       const color = juego.turn();
       const num = juego.moveNumber();
@@ -108,7 +108,7 @@
     const juego = juegoDePartida(partida);
     const cab = {
       Event: partida.torneoNombre || "Partida en el aula",
-      Site: "IES Ana Luisa Benítez" + (partida.pantalla ? " · " + partida.pantalla : ""),
+      Site: Servidor.centro() + (partida.pantalla ? " · " + partida.pantalla : ""),
       Date: fechaPGN(partida.inicio),
       Round: partida.ronda ? String(partida.ronda) : "-",
       White: partida.blancas ? App.nombre(partida, "blancas") : "?",
@@ -138,21 +138,62 @@
     return pgn + "\n";
   }
 
+  /* ---------- Comentarios de un PGN: { … } o desde «;» hasta el final de la línea ----------
+     Deja solo la línea principal y sus comentarios: quita variantes, valoraciones ($1, !?) y une los comentarios seguidos,
+     que la librería no admite. Las cabeceras quedan igual. */
+  function limpiarPGN(texto) {
+    const cab = texto.match(/^\s*(?:\[\s*\w+\s+"(?:[^"\\]|\\.)*"\s*\]\s*)*/)[0], t = texto.slice(cab.length).replace(/\r/g, "");
+    let sale = "", com = [], nivel = 0;
+    const soltar = () => { const c = com.map(x => x.replace(/[{}]/g, "").replace(/\s+/g, " ").trim()).filter(Boolean).join(" "); if (c) sale += ` {${c}} `; com = []; };
+    for (let i = 0; i < t.length; i++) {
+      const ch = t[i];
+      if (ch === "{" || ch === ";" || (ch === "%" && (!i || t[i - 1] === "\n"))) {
+        let f = t.indexOf(ch === "{" ? "}" : "\n", i); if (f < 0) f = t.length;
+        if (!nivel && ch !== "%") com.push(t.slice(i + 1, f));
+        i = f; if (!nivel) sale += com.length ? "" : " ";
+      } else if (ch === "(") nivel++;
+      else if (ch === ")") nivel = Math.max(0, nivel - 1);
+      else if (!nivel) { if (com.length && !/\s/.test(ch)) soltar(); sale += ch; }
+    }
+    soltar();
+    return cab + sale.split(/(\{[^}]*\})/).map((x, i) => (i % 2 ? x : x.replace(/\$\d+/g, " ").replace(/[!?]+/g, ""))).join("");
+  }
+  /* Jugadas sueltas (SAN) de un texto en PGN, sin números, comentarios ni resultado */
+  const soloJugadas = texto => (/[{(;.$]|-[01]|\*/.test(texto) ? limpiarPGN(texto).replace(/\{[^}]*\}/g, " ").replace(/\d+\.+/g, " ") : texto)
+    .split(/\s+/).filter(x => x && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(x));
+  /* Separa el texto de un comentario de las órdenes de Lichess: flechas [%cal], casillas [%csl], reloj [%clk]… */
+  const COLOR_PGN = { G: "verde", R: "rojo", B: "azul", Y: "amarillo" };
+  function comentarioPGN(c) {
+    const r = { comentario: "", flechas: [], marcas: [] };
+    r.comentario = String(c || "").replace(/\[%(\w+)\s*([^\]]*)\]/g, (_, orden, valor) => {
+      for (const x of valor.split(",").map(v => v.trim())) {
+        const m = x.match(/^([GRBY])([a-h][1-8])([a-h][1-8])?$/);
+        if (m && orden === "cal" && m[3]) r.flechas.push({ de: m[2], a: m[3], color: COLOR_PGN[m[1]] });
+        if (m && orden === "csl" && !m[3]) r.marcas.push({ sq: m[2], color: COLOR_PGN[m[1]] });
+      }
+      return " ";
+    }).replace(/\s+/g, " ").trim();
+    return r;
+  }
+  /* Lee jugadas y comentarios en un juego ya creado. Devuelve { inicio, jugadas }, cada una con su comentario */
+  function leerPGN(juego, texto) {
+    juego.loadPgn(limpiarPGN(texto));
+    const com = new Map(juego.getComments().map(c => [c.fen, c.comment])), h = juego.history({ verbose: true });
+    return { fen: h.length ? h[0].before : juego.fen(), inicio: comentarioPGN(com.get(h.length ? h[0].before : juego.fen())),
+      jugadas: h.map(m => ({ san: m.san, de: m.from, a: m.to, promocion: m.promotion || null, ...comentarioPGN(com.get(m.after)) })) };
+  }
+
   /* Lee un PGN y lo convierte en una partida para el visor. */
   function partidaDePGN(texto) {
     const v960 = /\[\s*Variant\s+"(chess\s*960|fischer\s*random|fischerandom)[^"]*"/i.test(texto) || Ajedrez960.esFen960((texto.match(/\[\s*FEN\s+"([^"]+)"/i) || [])[1]);
     const juego = v960 ? new Ajedrez960.Chess960() : new Chess();
-    juego.loadPgn(texto);
+    const { fen: inicial, inicio, jugadas } = leerPGN(juego, texto);
     const cab = juego.getHeaders ? juego.getHeaders() : juego.header();
-    const comentarios = new Map(juego.getComments().map(c => [c.fen, c.comment]));
-    const historia = juego.history({ verbose: true });
-    const inicial = historia.length ? historia[0].before : juego.fen();
-    const jugadas = historia.map(m => ({ san: m.san, de: m.from, a: m.to, promocion: m.promotion || null, comentario: comentarios.get(m.after) || "" }));
     return {
       tipo: "partida", estado: "terminada", importada: true,
       blancas: { id: null, nombre: cab.White || "?" }, negras: { id: null, nombre: cab.Black || "?" },
       inicio: new Date().toISOString(), resultado: cab.Result || "*", fenInicial: v960 || inicial !== DEFAULT_POSITION ? inicial : null,
-      variante: v960 ? "960" : undefined, jugadas, puntua: false,
+      variante: v960 ? "960" : undefined, comentarioInicial: inicio.comentario, flechasIniciales: inicio.flechas, marcasIniciales: inicio.marcas, jugadas, puntua: false,
       config: cab.PieceSet ? { piezas: cab.PieceSet, tablero: cab.BoardTheme || "madera", animacion: cab.Animations || "sutil", velocidad: 1, sonido: true } : null
     };
   }
@@ -211,7 +252,7 @@
   /* Notación algebraica en español: R rey, D dama, T torre, A alfil, C caballo. */
   const sanES = san => String(san || "").replace(/[KQRBN]/g, c => ({ K: "R", Q: "D", R: "T", B: "A", N: "C" }[c]));
 
-  window.Reglas = {
+  window.Reglas = { leerPGN, soloJugadas,
     sanES, crearJuego, juegoDePartida, es960,
     Chess, DEFAULT_POSITION, CAUSAS,
     destinos, casillaRey, motivoNoPermitida, reyEnJaque, puedeGanar, finalAutomatico,

@@ -85,7 +85,7 @@
     },
     desmontar() {
       if (!V) return;
-      clearInterval(V.auto);
+      clearTimeout(V.auto);
       document.removeEventListener("keydown", V.teclas);
       if (V.eval) V.eval.destruir();
       V.tablero.destruir();
@@ -133,10 +133,12 @@
   }
 
   function alternarAuto() {
-    if (V.auto) { clearInterval(V.auto); V.auto = null; V.bAuto.textContent = "⏵ Auto"; V.bAuto.classList.remove("activo"); return; }
+    if (V.auto) { clearTimeout(V.auto); V.auto = null; V.bAuto.textContent = "⏵ Auto"; V.bAuto.classList.remove("activo"); return; }
     if (V.i >= V.pasos.length - 1) ir(0, false);
     V.bAuto.textContent = "⏸ Parar"; V.bAuto.classList.add("activo");
-    V.auto = setInterval(() => ir(V.i + 1), 1600 / (V.tablero.config.velocidad || 1));
+    // Con comentario, se espera lo necesario para leerlo
+    const programar = () => { V.auto = setTimeout(() => { if (!V || !V.auto) return; ir(V.i + 1); if (V.auto) programar(); }, 1600 / (V.tablero.config.velocidad || 1) + (V.pasos[V.i].comentario || "").length * 55); };
+    programar();
   }
 
   function alternarAspecto() {
