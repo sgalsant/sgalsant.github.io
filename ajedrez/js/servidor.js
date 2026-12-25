@@ -1,6 +1,6 @@
 /* Envío de datos al servidor (opcional y apagado de fábrica: se activa en Modo docente › Servidor).
    La pantalla guarda siempre primero en local. Aquí se apunta lo que ha cambiado y, cada hora, se envía solo eso.
-   Nunca salen de la pantalla nombres, grupos, comentarios ni contraseñas: «ficha» es la lista cerrada de lo que se envía. */
+   Nunca salen de la pantalla nombres, comentarios ni contraseñas: «ficha» es la lista cerrada de lo que se envía. */
 (function () {
   const CLAVE = "ajedrez-servidor", PEND = "ajedrez-pend:", USO = "ajedrez-uso";
   const CADA = 60 * 60000, LOTE = 40, PAUSA_MAXIMA = 5 * 60000;
@@ -171,9 +171,9 @@
   function seccion(cont, repintar) {
     const { el } = UI, e = estado();
     const queSeEnvia = el("div", { class: "seccion" }, el("h2", {}, "Qué se envía"),
-      el("p", {}, el("b", {}, "Sí: "), "las partidas (jugadas, resultado, fecha y hora, tipo y ritmo), también las que no se terminan; las estrellas de las valoraciones, el tiempo de uso y los totales de problemas."),
-      el("p", {}, el("b", {}, "No: "), "nombres, grupos, comentarios, explicaciones ni contraseñas. Se quedan en esta pantalla."),
-      el("p", { class: "nota" }, "Se envía cada hora, y solo lo que ha cambiado. Sin conexión se puede seguir jugando: lo pendiente se envía cuando vuelve. Los nombres solo se conservan con la copia de «Copias de seguridad»."));
+      el("p", {}, el("b", {}, "Sí: "), "las partidas (jugadas, resultado, fecha y hora, modalidad y ritmo), también las que no se terminan; las estrellas de las valoraciones, el tiempo de uso y los totales de problemas."),
+      el("p", {}, el("b", {}, "No: "), "nombres (la aplicación no los pide), comentarios, explicaciones ni contraseñas."),
+      el("p", { class: "nota" }, "Se envía cada hora, y solo lo que ha cambiado. Sin conexión se puede seguir jugando: lo pendiente se envía cuando vuelve."));
     if (e.clave) {
       const n = pendientes().length;
       const como = e.anulada ? "⛔ Esta pantalla se ha anulado en el panel. Para volver a conectarla hace falta un código nuevo."

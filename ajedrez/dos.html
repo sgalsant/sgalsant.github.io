@@ -69,18 +69,21 @@
   /* Volver a un tablero: con dos partidas en marcha no se permite; con una, esa partida sigue en el tablero único. */
   async function volverAUno() {
     const m = enMarcha();
+    // Las partidas contra la máquina no se guardan: se avisa de que se pierden
+    const maquina = [...document.querySelectorAll("iframe")].some(f => { try { const e = f.contentWindow.Maquina.estado; return e && !e.fin && e.juego.history().length > 0; } catch (e) { return false; } })
+      ? "La partida contra la máquina que está en marcha se perderá.\n\n" : "";
     if (m.length === 2) {
       alert("Hay una partida en marcha en cada tablero: no se puede volver a un solo tablero. Cuando una de las dos termine (o se salga de ella con «← Volver»), la otra podrá seguir en un solo tablero.");
       return;
     }
     if (m.length === 1) {
-      if (!confirm(`Se pasará a un solo tablero con la partida en marcha del tablero de la ${m[0].lado}, que sigue tal como está. ¿Continuar?`)) return;
+      if (!confirm(maquina + `Se pasará a un solo tablero con la partida en marcha del tablero de la ${m[0].lado}, que sigue tal como está. ¿Continuar?`)) return;
       try {
         const r = await m[0].w.App.pantallas.partida.guardarAhora();
         if (r && r.breve) sessionStorage.setItem("ajedrez-seguir-breve", JSON.stringify(r.breve));   // no se guarda: pasa directamente
       } catch (e) {}
       sessionStorage.setItem("ajedrez-seguir", m[0].id);
-    } else if (!confirm("¿Volver a un solo tablero?")) return;
+    } else if (!confirm(maquina + "¿Volver a un solo tablero?")) return;
     await guardarModoUno();
     location.href = "index.html";
   }

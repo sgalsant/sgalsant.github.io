@@ -84,11 +84,6 @@ input.pin { font-size: 32px; letter-spacing: 10px; text-align: center; }
 .jugador-sel.lleno { border-style: solid; border-color: var(--acento); }
 .jugador-sel .ficha { width: 54px; height: 54px; flex: none; }
 .jugador-sel b { font-size: 24px; display: block; }
-.lista-jugadores { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; max-height: 50vh; overflow: auto; margin-top: 12px; }
-.lista-jugadores button { min-height: 70px; border-radius: 12px; border: 1px solid var(--linea); background: #faf8f3; cursor: pointer; text-align: left; padding: 8px 14px; }
-.lista-jugadores button b { display: block; font-size: 19px; }
-.lista-jugadores button small { color: var(--suave); }
-.lista-jugadores button[disabled] { opacity: .35; }
 
 /* ---------- Selector de aspecto ---------- */
 .sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; max-height: 40vh; overflow: auto; padding: 2px; }
@@ -433,7 +428,6 @@ body.barra-oculta .juego.extremos .extremo:first-child, body.barra-oculta .juego
   .estrella { width: 46px; height: 46px; font-size: 38px; }
 }
 .jugador-sel.anonimo { cursor: default; border-style: solid; border-color: var(--linea); }
-.sello-oficial { border-color: #1f7a3d; box-shadow: 0 0 0 3px rgba(31, 122, 61, .15); }
 .casilla-aviso { display: flex; align-items: center; gap: 10px; font-size: .95em; color: var(--suave); cursor: pointer; margin-top: 6px; }
 .casilla-aviso input { width: 26px; height: 26px; }
 

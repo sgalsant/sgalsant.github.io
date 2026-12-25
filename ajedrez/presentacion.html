@@ -68,10 +68,6 @@
   .qr { background: #fff; border-radius: 24px; padding: 18px; width: 330px; }
   .qr img { display: block; width: 100%; }
   .url { font-size: 46px; font-weight: 800; color: var(--oro); }
-  .puntos-tabla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-  .puntos-tabla div { text-align: center; background: rgba(255, 255, 255, .06); border: 1px solid var(--borde); border-radius: 22px; padding: 22px 10px; }
-  .puntos-tabla b { display: block; font-size: 72px; color: var(--oro); line-height: 1; }
-  .puntos-tabla span { font-size: 24px; color: var(--suave); }
   /* Controles */
   #barra { position: fixed; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(255, 255, 255, .08); z-index: 10; }
   #barra div { height: 100%; width: 0; background: linear-gradient(90deg, var(--azul), var(--oro)); transition: width .3s; }
@@ -153,6 +149,7 @@
         <h2><span class="pre">El menú</span>Todo a un toque</h2>
         <ul class="lista">
           <li><span class="i">♞</span><div><b>Jugar</b> una partida entre dos.</div></li>
+          <li><span class="i">🤖</span><div><b>Contra la máquina</b>: en solitario, con cinco niveles.</div></li>
           <li><span class="i">✎</span><div><b>Explicación</b>: el tablero como pizarra.</div></li>
           <li><span class="i">📂</span><div><b>Partidas guardadas</b> para repasarlas.</div></li>
           <li><span class="i">⏯</span><div><b>Continuar partida</b>: las partidas en pausa esperan a quienes las juegan.</div></li>
@@ -270,6 +267,22 @@
     </div>
   </section>
 
+  <!-- Contra la máquina -->
+  <section class="diapo">
+    <div class="marca">IES Ana Luisa Benítez</div>
+    <h2><span class="pre">En solitario</span>Jugar contra la máquina</h2>
+    <div class="pareja">
+      <div class="pantalla"><img src="img/presentacion/26-maquina-niveles.webp" alt="Elegir color y nivel"><div class="pie">Se elige el color y uno de los cinco niveles</div></div>
+      <div class="pantalla"><img src="img/presentacion/27-maquina-partida.webp" alt="Partida contra la máquina"><div class="pie">Sin reloj, y se puede deshacer</div></div>
+    </div>
+    <ul class="lista" style="margin-top:70px;display:grid;grid-template-columns:1fr 1fr;gap:16px 60px">
+      <li><span class="i">🌱</span><div>De <b>«Iniciación»</b> a <b>«Experto»</b>, para quien empieza y para quien ya sabe.</div></li>
+      <li><span class="i">👍</span><div>En los niveles bajos juega <b>jugadas razonables</b>, aunque no sean las mejores.</div></li>
+      <li><span class="i">📴</span><div>Funciona <b>sin internet</b>, en la propia pantalla.</div></li>
+      <li><span class="i">🔍</span><div>Al terminar, la partida <b>se puede repasar</b> jugada a jugada.</div></li>
+    </ul>
+  </section>
+
   <!-- Problemas -->
   <section class="diapo">
     <div class="marca">IES Ana Luisa Benítez</div>
@@ -293,7 +306,7 @@
     <h2><span class="pre">Partidas guardadas</span>Repasar y aprender de cada partida</h2>
     <div class="pareja" style="flex:1;align-items:center">
       <div class="pantalla"><img src="img/presentacion/13-guardadas.webp" alt="Lista de partidas guardadas"><div class="pie">Todas las partidas, con inicio, fin y resultado</div></div>
-      <div class="pantalla"><img src="img/presentacion/12-visor.webp" alt="Visor de partidas"><div class="pie">Visor: jugada a jugada, con comentarios</div></div>
+      <div class="pantalla"><img src="img/presentacion/12-visor.webp" alt="Visor de partidas"><div class="pie">Visor: jugada a jugada, con barra de evaluación</div></div>
     </div>
     <p style="color:var(--suave);margin:70px 0 0;text-align:center">Desde cualquier jugada se puede pasar al modo explicación, o exportar la partida en PGN para cualquier programa de ajedrez.</p>
   </section>

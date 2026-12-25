@@ -2,7 +2,7 @@
   "id": "./index.html",
   "name": "Ajedrez · IES Ana Luisa Benítez",
   "short_name": "Ajedrez",
-  "description": "Ajedrez para las pantallas del aula: partidas, explicaciones, problemas y ranking.",
+  "description": "Ajedrez para las pantallas del aula: partidas entre dos o contra la máquina, explicaciones y problemas.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",

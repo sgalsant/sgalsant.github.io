@@ -1,61 +1,8 @@
-/* Componentes comunes: elegir jugador, elegir aspecto, elegir promoción y lista de jugadas. */
+/* Componentes comunes: elegir aspecto, elegir promoción y lista de jugadas. */
 (function () {
   const { el, esc, modal } = UI;
 
-  const jugadoresActivos = () => Store.todos("jugadores").filter(j => j.activo !== false)
-    .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
-  const nombreCompleto = j => j.grupo ? `${j.nombre} – ${j.grupo}` : j.nombre;
   const normalizar = s => s.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-  async function crearJugador(nombre, grupo) {
-    nombre = nombre.trim().replace(/\s+/g, " ");
-    grupo = (grupo || "").trim().toUpperCase();
-    if (!nombre) { UI.aviso("Escribe un nombre"); return null; }
-    const repetido = Store.todos("jugadores").find(j => normalizar(j.nombre) === normalizar(nombre) && normalizar(j.grupo || "") === normalizar(grupo));
-    if (repetido) {
-      if (repetido.activo === false) { repetido.activo = true; await Store.guardar("jugadores", repetido); }
-      UI.aviso("Esa ficha ya existía: se ha seleccionado");
-      return repetido;
-    }
-    return Store.guardar("jugadores", { nombre, grupo, creado: new Date().toISOString(), activo: true });
-  }
-
-  /* Ventana para elegir un jugador del registro o crear uno nuevo. */
-  function elegirJugador({ titulo = "Elige participante", excluir = [] } = {}) {
-    const buscar = el("input", { type: "search", placeholder: "Buscar por nombre o grupo…" });
-    const lista = el("div", { class: "lista-jugadores" });
-    const nuevoNombre = el("input", { type: "text", placeholder: "Nombre (sin apellidos)", maxlength: 30 });
-    const nuevoGrupo = el("input", { type: "text", placeholder: "Grupo (p. ej. 2ºB)", maxlength: 10 });
-    let resolverExterno;
-    const pintar = () => {
-      const q = normalizar(buscar.value);
-      lista.innerHTML = "";
-      const js = jugadoresActivos().filter(j => !q || normalizar(nombreCompleto(j)).includes(q));
-      if (!js.length) lista.append(el("p", { class: "nota" }, Store.todos("jugadores").length ? "Nadie coincide con la búsqueda." : "Todavía no hay participantes. Crea la primera ficha abajo."));
-      js.forEach(j => lista.append(el("button", {
-        disabled: excluir.includes(j.id),
-        onclick: () => { UI.modal.cerrarActual(); resolverExterno(j); }
-      }, el("b", {}, j.nombre), el("small", {}, j.grupo || "—"))));
-    };
-    buscar.addEventListener("input", pintar);
-    const cont = el("div", {},
-      buscar, lista,
-      el("div", { class: "seccion", style: "margin:16px 0 0" },
-        el("h2", {}, "¿No estás en la lista?"),
-        el("div", { class: "rejilla-2" }, nuevoNombre, nuevoGrupo),
-        el("p", { class: "nota" }, "Escribe solo el nombre de pila y el grupo. No pongas apellidos.")));
-    pintar();
-    return new Promise(resolver => {
-      resolverExterno = resolver;
-      modal({ titulo, contenido: cont, clase: "ancho", botones: [
-        { texto: "Cancelar", valor: null },
-        { texto: "Crear y elegir", clase: "prim", valor: null, antes: () => {
-          crearJugador(nuevoNombre.value, nuevoGrupo.value).then(j => { if (j) { UI.modal.cerrarActual(); resolver(j); } });
-          return false;
-        } }
-      ] }).then(v => resolver(v));
-    });
-  }
 
   /* Resumen visual de una configuración (para mostrar en botones). */
   function resumenAspecto(config) {
@@ -170,5 +117,5 @@
     return (await elegirPromocion(pieza.color, set, typeof rotar === "function" ? rotar(pieza.color) : rotar)) || null;
   }
 
-  window.Comp = { jugadoresActivos, nombreCompleto, crearJugador, elegirJugador, resumenAspecto, editarAspecto, elegirPromocion, promocionDe, listaJugadas, normalizar };
+  window.Comp = { resumenAspecto, editarAspecto, elegirPromocion, promocionDe, listaJugadas, normalizar };
 })();

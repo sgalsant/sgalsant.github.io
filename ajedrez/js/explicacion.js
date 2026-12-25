@@ -11,7 +11,7 @@
   const mapaDe = fen => Tablero.fenAMapa(fen);
 
   function nuevaExplicacion(fen = Reglas.DEFAULT_POSITION, titulo = "") {
-    return { tipo: "explicacion", titulo, autor: "", fecha: null, config: null,
+    return { tipo: "explicacion", titulo, fecha: null, config: null,
       pasos: [{ fen, etiqueta: "Posición inicial", tipo: "inicio", comentario: "", flechas: [], marcas: [] }] };
   }
 
@@ -408,17 +408,14 @@
 
   async function guardar() {
     const titulo = el("input", { type: "text", maxlength: 80, value: E.rec.titulo || "" });
-    const autor = el("input", { type: "text", maxlength: 40, value: E.rec.autor || "" });
     const cont = el("div", {},
-      el("label", { class: "campo" }, el("span", {}, "Título"), titulo),
-      App.conNombres() ? el("label", { class: "campo" }, el("span", {}, "Autoría (nombre o «Docente»)"), autor) : null);
+      el("label", { class: "campo" }, el("span", {}, "Título"), titulo));
     const ok = await UI.modal({ titulo: "Guardar explicación", contenido: cont, botones: [
       { texto: "Cancelar", valor: false },
       { texto: "Guardar", valor: true, clase: "prim", antes: () => { if (!titulo.value.trim()) { UI.aviso("Pon un título"); return false; } } }
     ] });
     if (!ok) return false;
     E.rec.titulo = titulo.value.trim();
-    E.rec.autor = autor.value.trim();
     E.rec.fecha = E.rec.fecha || new Date().toISOString();
     E.rec.config = Object.assign({}, E.config);
     await Store.guardar("explicaciones", E.rec);
@@ -440,7 +437,7 @@
     const cont = el("div", { class: "lista-jugadores" });
     let elegir;
     lista.forEach(x => cont.append(el("button", { onclick: () => { UI.modal.cerrarActual(); elegir(x.id); } },
-      el("b", {}, x.titulo), el("small", {}, `${App.conNombres() ? (x.autor || "—") + " · " : ""}${UI.fecha(x.fecha)} · ${x.pasos.length - 1} pasos`))));
+      el("b", {}, x.titulo), el("small", {}, `${UI.fecha(x.fecha)} · ${x.pasos.length - 1} pasos`))));
     const id = await new Promise(res => { elegir = res; UI.modal({ titulo: "Abrir explicación", contenido: cont, clase: "ancho", botones: [{ texto: "Cancelar", valor: null }] }).then(res); });
     if (!id) return;
     if (E.sucio && !(await UI.confirmar("Abrir explicación", "Hay cambios sin guardar que se perderán. ¿Continuar?", "Sí", "Cancelar"))) return;

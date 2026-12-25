@@ -110,10 +110,8 @@
         id: "general",
         pin: "02468",
         pinCambiado: false,
-        comentarios: false,
         inactividadMin: 5,
         caducidadDias: 10,      // las partidas en pausa se dan por terminadas si no se continúan en este plazo (0 = nunca)
-        corteRanking: null,
         ultimaConfig: Object.assign({}, window.CONFIG_INICIAL)
       }, cache.ajustes.get("general") || {});
       if (!a.pinCambiado) a.pin = "02468";   // contraseña de fábrica (también para instalaciones anteriores)
@@ -126,6 +124,20 @@
       return d;
     },
     guardarAjustes(a) { return this.guardar("ajustes", Object.assign(this.ajustes(), a, { id: "general" })); },
+
+    /* La aplicación ya no guarda nombres ni grupos. Quita los que tenga un registro antiguo y dice si había alguno.
+       Las partidas de un PGN o contra la máquina no tienen ficha (id) y conservan los suyos. */
+    quitarNombres(col, o) {
+      if (col === "partidas" && o.tipo === "partida" && ((o.blancas || {}).id || (o.negras || {}).id)) {
+        o.blancas = { id: null, nombre: "Blancas", grupo: "" }; o.negras = { id: null, nombre: "Negras", grupo: "" };
+        o.oficial = false; o.puntua = false;
+        return true;
+      }
+      const bando = { w: "Blancas", b: "Negras" }[o.color] || "—";
+      if (col === "valoraciones" && (o.jugadorId || o.grupo || (o.nombre || "—") !== bando)) { delete o.jugadorId; delete o.grupo; o.nombre = bando; return true; }
+      if (col === "explicaciones" && o.autor) { delete o.autor; return true; }
+      return false;
+    },
 
     exportar() {
       const datos = { app: "ajedrez-ies", version: 1, exportado: new Date().toISOString() };
@@ -142,7 +154,9 @@
       let n = 0;
       for (const c of COLECCIONES) {
         if (c === "ajustes" && modo !== "reemplazar") continue;   // al fusionar, cada pantalla conserva sus ajustes y su PIN
+        if (c === "jugadores") continue;   // fichas de participantes de copias antiguas
         for (const o of datos[c] || []) {
+          this.quitarNombres(c, o);
           const actual = cache[c].get(o.id);
           if (!actual || (o.modificado || "") >= (actual.modificado || "")) {
             cache[c].set(o.id, o);

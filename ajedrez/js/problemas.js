@@ -1,6 +1,6 @@
 /* Problemas de ajedrez (selección de la base de datos de Lichess, dominio público CC0).
  * El alumno elige un nivel y resuelve: encontrar la mejor jugada (o la serie de jugadas).
- * No hay ranking: solo se cuenta, para cada problema, cuántas veces se ha intentado y cuántas se ha resuelto.
+ * Solo se cuenta, para cada problema, cuántas veces se ha intentado y cuántas se ha resuelto.
  *
  * Formato de cada problema en PROBLEMAS (js/problemas-datos.js):
  *   [id de Lichess, FEN, jugadas UCI separadas por espacios, puntuación de dificultad, temas]

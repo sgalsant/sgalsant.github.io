@@ -1,3 +1,5 @@
+> **Nota (dic. 2026):** documento inicial. Los nombres, los grupos, el ranking y los comentarios en las partidas se eliminaron después; el README describe la aplicación actual.
+
 # Ajedrez en el aula: documento de diseño
 
 Aplicación de ajedrez para las pantallas táctiles de las aulas del **IES Ana Luisa Benítez**.

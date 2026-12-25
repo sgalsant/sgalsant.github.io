@@ -9,7 +9,7 @@
     if (!pasos.slice(1).every(p => p.tipo === "jugada" && p.legal)) return null;
     return {
       fenInicial: pasos[0].fen, comentarioInicial: pasos[0].comentario || "",
-      blancas: { nombre: ex.autor || "?" }, negras: { nombre: ex.autor || "?" },
+      blancas: { nombre: "?" }, negras: { nombre: "?" },
       torneoNombre: ex.titulo, inicio: ex.fecha, resultado: "*", config: ex.config,
       jugadas: pasos.slice(1).map(p => ({ de: p.pista.de, a: p.pista.a, promocion: p.pista.promocion || null, comentario: p.comentario || "" }))
     };
@@ -51,14 +51,12 @@
           <div class="nota">♔ ${esc(h.blancas)}${h.negras ? ` · ♚ ${esc(h.negras)}` : ""}${h.lugar ? ` · ${esc(h.lugar)}, ${h.anio}` : ""}</div>
           <div class="nota">${esc(h.texto)}</div>`;
       } else if (esExp) {
-        info.innerHTML = `<b>${esc(rec.titulo)}</b><div class="nota">${App.conNombres() && rec.autor ? esc(rec.autor) + " · " : ""}${UI.fecha(rec.fecha)} · ${pasos.length - 1} pasos</div>`;
+        info.innerHTML = `<b>${esc(rec.titulo)}</b><div class="nota">${UI.fecha(rec.fecha)} · ${pasos.length - 1} pasos</div>`;
       } else {
-        const pts = Reglas.puntosPartida(rec);
         info.innerHTML = `<b>♔ ${esc(App.nombre(rec, "blancas"))} &nbsp;${Reglas.resultadoCorto(rec.resultado)}&nbsp; ♚ ${esc(App.nombre(rec, "negras"))}</b>
           <div class="nota">Inicio: ${UI.fecha(rec.inicio)}${rec.fin ? ` · fin: ${UI.fecha(rec.fin)} · duración: ${UI.duracion(rec.inicio, rec.fin)}` : ""}</div>
-          <div class="nota">${Reglas.es960(rec) ? "Ajedrez 960 · " : ""}${rec.oficial === false && App.conNombres() ? "Partida libre · " : ""}${rec.ritmo ? rec.ritmo.min + "+" + rec.ritmo.inc : "sin reloj"}${rec.causa ? " · " + esc(Reglas.CAUSAS[rec.causa] || rec.causa) : ""}
+          <div class="nota">${Reglas.es960(rec) ? "Ajedrez 960 · " : ""}${rec.ritmo ? rec.ritmo.min + "+" + rec.ritmo.inc : "sin reloj"}${rec.causa ? " · " + esc(Reglas.CAUSAS[rec.causa] || rec.causa) : ""}
           ${rec.torneoNombre ? " · " + esc(rec.torneoNombre) + (rec.ronda ? ", ronda " + rec.ronda : "") : ""}</div>
-          ${rec.estado === "terminada" && !pts && !rec.importada && App.conNombres() ? `<span class="etiqueta aviso" style="margin:6px 0 0">${rec.oficial === false ? "Libre: no cuenta para el ranking" : "No puntúa"}</span>` : ""}
           ${(rec.deshechas || []).length ? `<div class="nota">Jugadas deshechas con permiso: ${rec.deshechas.length}</div>` : ""}`;
       }
       // Navegación
@@ -70,12 +68,11 @@
         el("button", { class: "btn", title: "Final", onclick: () => ir(V.pasos.length - 1) }, "⏭"));
       V.lista = el("div", { class: "jugadas" });
       V.comentario = el("div", { class: "comentario-paso" });
-      const ajustes = Store.ajustes();
       const acciones = el("div", { class: "fila" },
         el("button", { class: "btn peq", onclick: explicarDesdeAqui }, "✎ Explicar desde aquí"),
         el("button", { class: "btn peq", onclick: exportar }, "⬇ Exportar"),
-        (ajustes.comentarios || esExp) && !rec.importada ? el("button", { class: "btn peq", onclick: comentarProfesor }, "💬 Comentar (docente)") : null);
-      lateral.append(info, nav, V.lista, V.comentario, acciones);
+        esExp ? el("button", { class: "btn peq", onclick: comentarProfesor }, "💬 Comentar (docente)") : null);
+      lateral.append(...[info, nav, V.lista, esExp || pasos.some(p => p.comentario) ? V.comentario : null, acciones].filter(Boolean));
 
       await V.tablero.ponerPosicion(pasos[0].fen, { animar: false });
       ir(params.paso != null ? params.paso : 0, false);
@@ -172,9 +169,7 @@
     const t = await UI.pedirTexto(V.i === 0 ? "Comentario de la posición inicial" : `Comentario para ${p.etiqueta}`, { valor: p.comentario || "", multilinea: true });
     if (t === null) return;
     p.comentario = t;
-    if (V.esExp) V.rec.pasos[V.i].comentario = t;
-    else if (V.i === 0) V.rec.comentarioInicial = t;
-    else V.rec.jugadas[V.i - 1].comentario = t;
+    V.rec.pasos[V.i].comentario = t;
     await Store.guardar(V.col, V.rec);
     V.comentario.textContent = t;
     pintarLista();

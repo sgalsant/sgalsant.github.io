@@ -5,7 +5,7 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
 ## Qué incluye (fase 1)
 
 - **Presentación al abrir:** una pantalla de bienvenida invita a jugar («¿Echamos una partida?»), explica en tres frases qué se puede hacer y muestra un tablero animado. Se quita al tocar la pantalla y se puede desactivar en Profesorado → Ajustes.
-- **Jugar en un toque:** al pulsar «Jugar» se elige el tiempo (3+2, 5, 5+3, 10, 10+5, 15+10, 30, sin reloj u otro) y la partida empieza con la configuración de siempre. «⚙ Configurar la partida» abre todos los parámetros y «🔒 Partida para el ranking» pide la contraseña docente para elegir participantes.
+- **Jugar en un toque:** al pulsar «Jugar» se elige el tiempo (3+2, 5, 5+3, 10, 10+5, 15+10, 30, sin reloj u otro) y la partida empieza con la configuración de siempre. «⚙ Configurar la partida» abre todos los parámetros.
 - **Partidas entre dos personas:**
   - No permite movimientos ilegales.
   - Reloj configurable con incremento por jugada.
@@ -13,20 +13,15 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
   - Ofrecer tablas y rendirse.
   - Todos los finales: mate, ahogado, triple repetición, regla de los 50 movimientos, material insuficiente y tiempo.
   - Guardado automático tras cada jugada, y reanudación desde el inicio.
-- **Nombres, grupos y ranking: ocultos de fábrica.** Todas las partidas se juegan entre «Blancas» y «Negras». Se activan en Modo docente › Ajustes › «Nombres, grupos y ranking»; lo marcado con (N) solo existe entonces. Si la pantalla guarda nombres de antes, el modo docente avisa y ofrece borrarlos, con una copia previa: las partidas se conservan sin nombre.
-- **Registro de participantes** con nombre de pila y grupo (N).
-- **Partida libre o partida para el ranking (N):**
-  - Sin el profesorado, el alumnado no escribe nombres: juega como «Blancas» y «Negras» (con sorteo opcional de quién lleva cada color). La partida se guarda, pero no cuenta para el ranking.
-  - Con la contraseña docente, se eligen o crean las fichas de participantes y la partida queda validada para el ranking.
+- **Sin nombres, grupos ni ranking:** todas las partidas se juegan entre «Blancas» y «Negras» (con sorteo opcional). Las versiones anteriores sí permitían registrar participantes: si una pantalla todavía guarda nombres, el modo docente avisa y ofrece borrarlos, con una copia previa. Al importar una copia antigua, los nombres se quitan.
 - **Inicio y fin de cada partida** con fecha y hora, visibles en el visor, la lista, el PGN (etiquetas Time, EndDate y EndTime) y las hojas de cálculo.
 - **Continuar partida:** las partidas en pausa ya no aparecen en el menú principal; están en «⏯ Continuar partida», que indica cuántas hay. Una partida protegida solo se puede dar por terminada con su contraseña o con la contraseña docente.
 - **Contraseña al salir:** al salir de una partida a medias se puede poner una contraseña de 5 cifras (opcional), que hará falta para continuarla. Si la partida ya tenía contraseña, no se vuelve a pedir.
 - **La contraseña se mantiene hasta el final de la partida:** se pide cada vez que se quiere continuar, no se borra al continuar y no se pide otra al parar o salir. Solo el profesorado puede quitarla.
 - **Contraseña al parar:** al parar los relojes se puede poner una contraseña de 5 cifras, que hará falta para continuar. El profesorado la quita con la contraseña docente («La ha olvidado») o desde Profesorado → Partidas.
-- **Ranking (N):** victoria 4 puntos, tablas 2 y derrota 1. Solo cuentan las partidas con al menos 10 movimientos por participante.
 - **Partidas guardadas y visor:**
   - Botones de avanzar, retroceder y reproducción automática.
-  - Muestra los comentarios.
+  - Muestra los comentarios de los PGN importados. En las partidas no se escriben comentarios; en el modo explicación, sí.
   - Exporta en PGN e importa archivos PGN.
 - **Modo explicación:**
   - Paleta para colocar y quitar piezas.
@@ -39,10 +34,8 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
   - 20 juegos de piezas, 6 colores de tablero y 3 estilos de animación, con velocidad y sonido ajustables.
   - Cada pareja elige el aspecto al empezar y se guarda con la partida.
 - **Modo docente (con contraseña):**
-  - Gestión de participantes (editar, fusionar duplicados, desactivar) (N).
-  - Borrar partidas o marcarlas como «no puntúa».
-  - Reiniciar el ranking (N).
-  - Activar los comentarios y fijar el tiempo de inactividad.
+  - Borrar partidas.
+  - Fijar el tiempo de inactividad.
   - Cambiar el PIN.
   - Copias de seguridad.
 
@@ -59,8 +52,8 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
 - **Pantalla completa:** al primer toque, la aplicación ocupa toda la pantalla, sin la barra del navegador. Se puede activar o quitar con ⛶ en la barra, o hacer que solo funcione con el botón (Profesorado → Ajustes).
 - **Barra superior ocultable** con «▴»: el nombre del instituto sigue siempre visible, el tablero gana altura y «▾ Menú» vuelve a mostrar la barra.
 - **El tablero ocupa la mayor parte de la pantalla.** Las piezas comidas se muestran en el panel de quien las comió.
-- **Escaparate:** cuando nadie usa la pantalla, se reproducen partidas históricas (y se muestra el ranking, si está activado).
-- **Descargar todo (ZIP)** desde el modo docente: copia completa, partidas en PGN y hojas de cálculo del ranking, las partidas, las fichas de participantes y los torneos. Las copias de varias pantallas se pueden reunir en una con «Importar y fusionar».
+- **Escaparate:** cuando nadie usa la pantalla, se reproducen partidas históricas.
+- **Descargar todo (ZIP)** desde el modo docente: copia completa, partidas en PGN y hojas de cálculo de las partidas, las valoraciones y los problemas. Las copias de varias pantallas se pueden reunir en una con «Importar y fusionar».
 
 - **Reloj de torneo:**
   - Dos estilos: pulsadores en cada extremo (la tarjeta de cada participante es su pulsador; es el estilo por defecto) o reloj LED único con dos pulsadores.
@@ -102,8 +95,7 @@ Crea un acceso directo con:
 ## Primeros pasos del profesorado
 
 1. Entra en **Profesorado** con la contraseña de fábrica `02468` y **cámbiala** en «Ajustes». Mientras la sesión docente está abierta, aparece «🔓 Modo docente» junto al nombre del instituto, con un botón «Salir». La sesión se cierra sola tras 60 segundos sin tocar la aplicación.
-2. Decide si activas los comentarios en las partidas (vienen desactivados).
-3. **Descarga una copia de seguridad cada cierto tiempo.** Los datos solo están en el navegador de la pantalla, y si alguien borra los datos del navegador se pierden.
+2. **Descarga una copia de seguridad cada cierto tiempo.** Los datos solo están en el navegador de la pantalla, y si alguien borra los datos del navegador se pierden.
 
 Con «Importar y fusionar» se pueden juntar en una pantalla los datos de varias.
 
@@ -124,7 +116,7 @@ Guarda el logo como `img/logo.png`. Aparecerá automáticamente junto al nombre 
 | `js/store.js` | Todos los datos (IndexedDB). Es el único módulo que habría que cambiar para usar un servidor |
 | `js/reglas.js` | Reglas, PGN y puntuación (sobre `chess.js`) |
 | `js/tablero.js` | Tablero táctil, animaciones, flechas |
-| `js/partida.js`, `js/visor.js`, `js/explicacion.js`, `js/ranking.js`, `js/guardadas.js`, `js/profesor.js` | Pantallas |
+| `js/partida.js`, `js/visor.js`, `js/explicacion.js`, `js/guardadas.js`, `js/profesor.js` | Pantallas |
 | `piezas/` | Juegos de piezas, con sus licencias en «Créditos» |
 | `presentacion.html` | Presentación de la aplicación para el centro (con enlace a la aplicación); imágenes en `img/presentacion/` |
 | `dos.html` | Pantalla de dos tableros: dos copias de la aplicación (`index.html?mesa=1` y `?mesa=2`) que comparten datos |
@@ -139,7 +131,7 @@ Guarda el logo como `img/logo.png`. Aparecerá automáticamente junto al nombre 
 
 - Menú «🧩 Problemas»: 1200 problemas de la base de datos de Lichess (dominio público, CC0), 240 por nivel: Iniciación (<900), Fácil (900–1199), Medio (1200–1499), Difícil (1500–1799) y Experto (≥1800).
 - Cada estudiante elige el nivel; la aplicación hace la jugada rival y quien resuelve busca la mejor respuesta. Hay pista (primero la pieza, luego la flecha), «Ver solución», «Repetir» y «Siguiente» (primero los no resueltos y menos intentados). Cualquier jugada que dé mate se acepta.
-- No cuentan para el ranking. Para cada problema se guarda cuántas veces se ha intentado y cuántas se ha resuelto (también fallos, resueltos a la primera y soluciones vistas). Ver la solución cuenta como intento, no como resuelto, tampoco si después se repite y se hace bien.
+- Para cada problema se guarda cuántas veces se ha intentado y cuántas se ha resuelto (también fallos, resueltos a la primera y soluciones vistas). Ver la solución cuenta como intento, no como resuelto, tampoco si después se repite y se hace bien.
 - Profesorado > «🧩 Problemas»: resumen por nivel, descarga CSV y «Poner a cero». La descarga completa (ZIP) incluye problemas.csv.
 - **⚡ Duelo** (`js/duelo.js`, `css/duelo.css`): dos equipos resuelven a la vez, cada uno en su mitad, con reloj común (1, 2, 3 o 5 minutos). Cada equipo recibe problemas distintos, emparejados: mismo número de jugadas y dificultad casi idéntica (en Iniciación y Fácil, también del mismo tipo). Acertar suma un punto; fallar bloquea ese tablero 5 segundos y al tercer fallo se cambia de problema. Con empate, gana quien resuelva antes otra pareja (90 segundos como máximo). Las revanchas no repiten problemas. No cuenta para el ranking ni para las estadísticas de problemas. Hace falta una pantalla apaisada de al menos 900 × 480 píxeles; si no, la tarjeta «DUELO» se ve desactivada y al pulsarla explica el motivo (móvil, pantalla en vertical, ventana pequeña o «Dos tableros»).
 - Para regenerar la selección: descargar lichess_db_puzzle.csv.zst de database.lichess.org y ejecutar `python3 generar-problemas.py lichess_db_puzzle.csv.zst [por_nivel]`.
@@ -217,18 +209,18 @@ El mismo código sirve para los dos sitios, desde la carpeta `ajedrez/` del repo
 
 La presentación y su código QR (`img/presentacion/qr.svg`) llevan a la de Cloudflare, https://ajedrez.sgalsant.workers.dev/. La de GitHub, https://sgalsant.github.io/ajedrez/, se mantiene para quien ya la usa.
 
-Antes de publicar hay que ejecutar `python3 generar-sw.py`. `sw.js` lleva la huella de cada archivo: una pantalla solo instala la versión nueva si todos coinciden (recién publicada, Cloudflare puede repartir un rato archivos de la anterior); si no, sigue con la que tenía y lo intenta al abrir otra vez. Cada dirección guarda sus propias partidas y su ranking.
+Antes de publicar hay que ejecutar `python3 generar-sw.py`. `sw.js` lleva la huella de cada archivo: una pantalla solo instala la versión nueva si todos coinciden (recién publicada, Cloudflare puede repartir un rato archivos de la anterior); si no, sigue con la que tenía y lo intenta al abrir otra vez. Cada dirección guarda sus propias partidas.
 
-## Jugar contra la máquina (en pruebas)
+## Jugar contra la máquina
 
-`js/maquina.js`. No aparece en ningún menú: se abre con `index.html?maquina=1`. Cinco niveles, y ninguno comete errores graves a propósito: la máquina valora varias jugadas, descarta las que pierden más de un margen respecto a la mejor (`NIVELES`: líneas, profundidad y margen en centésimas de peón), elige al azar entre las que quedan y la comprueba más a fondo antes de mover. «Experto» juega siempre la mejor. En «Iniciación» y «Fácil» el margen es mayor y, además, en algunos turnos (`omision`) puede no aprovechar un regalo de hasta el valor de un caballo o un alfil, sin perder nada suyo por ello. Usa la misma versión de Stockfish que la barra de evaluación, en otro Web Worker. La partida no se guarda ni cuenta para el ranking.
+`js/maquina.js`. Tarjeta «🤖 Contra la máquina» del inicio. Cinco niveles, y ninguno comete errores graves a propósito: la máquina valora varias jugadas, descarta las que pierden más de un margen respecto a la mejor (`NIVELES`: líneas, profundidad y margen en centésimas de peón), elige al azar entre las que quedan y la comprueba más a fondo antes de mover. «Experto» juega siempre la mejor. En «Iniciación» y «Fácil» el margen es mayor y, además, en algunos turnos (`omision`) puede no aprovechar un regalo de hasta el valor de un caballo o un alfil, sin perder nada suyo por ello. Usa la misma versión de Stockfish que la barra de evaluación, en otro Web Worker. La partida no se guarda.
 
-Para las pruebas, esa página deja elegir el motor (sin WebAssembly, o WebAssembly con 1, 2, 3… hilos, según el equipo y el servidor) sin cambiar el ajuste del profesorado; la elección se recuerda en esa pantalla (`localStorage`, `ajedrez-maquina-motor`). Durante la partida se muestra el motor que se está usando de verdad y lo que ha tardado.
+El motor es el del ajuste docente. Para hacer pruebas, `index.html?maquina=1` abre directamente esta pantalla y deja elegir el motor (sin WebAssembly, o WebAssembly con 1, 2, 3… hilos, según el equipo y el servidor) sin cambiar el ajuste del profesorado; la elección se recuerda en esa pantalla (`localStorage`, `ajedrez-maquina-motor`). Durante la partida se muestra el motor que se está usando de verdad y lo que ha tardado.
 
 ## Barra de evaluación (Stockfish)
 
 - **Repaso** (visor, partidas guardadas e históricas, y modo explicación): aparece activada; «📊 Evaluación» la oculta o la muestra.
-- **Partidas libres:** desactivada en cada partida nueva; se activa en «⚙ Configurar la partida» o, durante la partida, con «📊 Evaluación», que también la oculta. La revancha la mantiene. En las partidas para el ranking no existe.
+- **Partidas:** desactivada en cada partida nueva; se activa en «⚙ Configurar la partida» o, durante la partida, con «📊 Evaluación», que también la oculta. La revancha la mantiene.
 
 Valor en peones, siempre + para las blancas y − para las negras; «M3» es mate en 3; al acabar, 1-0, 0-1 o ½. Al tocar la barra se explica. El motor es Stockfish.js 19 (`js/motor/`, GPL-3.0, paquete npm `stockfish`), local y en un Web Worker: no bloquea la interfaz. `js/evaluacion.js` analiza como mucho 1,2 s la última posición pedida, recuerda las ya vistas y apaga el motor a los 30 s de dejar de usarse. Hay tres versiones:
 

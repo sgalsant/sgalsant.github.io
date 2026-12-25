@@ -36,8 +36,8 @@ async function cargar() {
     }), "Todavía no hay pantallas. Añade la primera para obtener su código."));
     const sec = Object.keys(SECCIONES).map(s => [SECCIONES[s], suma(d.uso.filter(u => u.seccion === s), x => x.segundos)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
     $("uso").replaceChildren(tabla(["Apartado", "#Tiempo"], sec.map(([n, s]) => [n, tiempo(s)]), "Sin datos de uso en este periodo."));
-    $("partidas").replaceChildren(tabla(["Inicio", "Pantalla", "Tipo", "Resultado", "#Movimientos", "Ritmo", "Estrellas"], d.ultimas.map(p => [fecha(p.inicio), p.pantalla,
-      (p.oficial ? "Ranking" : "Libre") + (p.posicion960 !== null ? " · 960" : ""),
+    $("partidas").replaceChildren(tabla(["Inicio", "Pantalla", "Modalidad", "Resultado", "#Movimientos", "Ritmo", "Estrellas"], d.ultimas.map(p => [fecha(p.inicio), p.pantalla,
+      p.posicion960 !== null ? "Ajedrez 960" : "Clásico",
       p.estado === "terminada" ? `${(p.resultado || "").replace("1/2-1/2", "½-½")} · ${CAUSAS[p.causa] || ""}` : p.breve ? "sin terminar (muy breve)" : ESTADOS[p.estado],
       Math.ceil(p.num_jugadas / 2), p.minutos ? `${p.minutos}+${p.incremento || 0}` : "sin reloj", [p.estrellas_b, p.estrellas_n].filter(Boolean).map(n => n + "★").join(" ") || "—"]), "No hay partidas en este periodo."));
   } catch (e) { avisar(e.message); }

@@ -1,5 +1,5 @@
-/* Jugar contra la máquina (Stockfish, en esta pantalla y sin internet). EN PRUEBAS: no aparece en ningún menú;
-   se abre con index.html?maquina=1. No se guarda ni cuenta para el ranking. */
+/* Jugar contra la máquina (Stockfish, en esta pantalla y sin internet). La partida no se guarda.
+   Con index.html?maquina=1 se abre directamente y se puede elegir el motor y ver sus datos (para pruebas). */
 (function () {
   /* La máquina no comete errores graves a propósito. En cada turno valora varias jugadas («lineas») mirando unas cuantas por delante
      («profundidad»), descarta las que pierden más de un «margen» respecto a la mejor (en centésimas de peón) y elige al azar entre
@@ -43,9 +43,9 @@
   const { el } = UI;
   let elegido = { nivel: 2, color: "w" };
 
-  /* Motor para esta prueba: null = lo que diga el ajuste del profesorado; 0 = sin WebAssembly; 1, 2, 3… = WebAssembly con esos hilos */
+  /* Motor, solo con ?maquina=1. null = lo que diga el ajuste del profesorado; 0 = sin WebAssembly; 1, 2, 3… = WebAssembly con esos hilos */
   const CLAVE_MOTOR = "ajedrez-maquina-motor";
-  let hilosElegidos = (() => { try { const v = localStorage.getItem(CLAVE_MOTOR); return v === null ? null : +v || 0; } catch (e) { return null; } })();
+  let hilosElegidos = (() => { if (!App.pruebaMaquina) return null; try { const v = localStorage.getItem(CLAVE_MOTOR); return v === null ? null : +v || 0; } catch (e) { return null; } })();
   function motorActual() {
     const max = MotorEvaluacion.maximoHilos, auto = MotorEvaluacion.versionesPosibles()[0];
     return Math.min(max, hilosElegidos === null ? (auto.tipo === "js" ? 0 : auto.hilos) : hilosElegidos);
@@ -121,11 +121,11 @@
         el("div", { class: "maquina-color" }, el("b", {}, "¿Con qué color juegas?"),
           el("div", { class: "chips" }, ...[["w", "♔ Blancas"], ["b", "♚ Negras"], ["azar", "🎲 Al azar"]].map(([v, n]) =>
             el("button", { class: "chip", "aria-pressed": String(elegido.color === v), onclick: () => { elegido.color = v; pintar(); } }, n)))),
-        selectorMotor(pintar),
+        App.pruebaMaquina ? selectorMotor(pintar) : "",
         el("p", { class: "intro-problemas" }, "Toca un nivel para empezar. Sin reloj."),
         el("div", { class: "niveles" }, ...NIVELES.map(n => el("button", { class: "tarjeta", style: `background:${n.color}`, onclick: () => { elegido.nivel = n.id; App.ir("maquinaPartida"); } },
           el("span", { class: "ico" }, n.ico), el("div", {}, el("b", {}, n.nombre), el("small", {}, n.sub))))),
-        el("p", { class: "nota totales-problemas" }, "En pruebas. La partida no se guarda. La máquina es el programa Stockfish, en esta misma pantalla y sin internet."));
+        el("p", { class: "nota totales-problemas" }, "La partida no se guarda. La máquina es el programa Stockfish, en esta misma pantalla y sin internet."));
       pintar();
     }
   };
@@ -174,7 +174,8 @@
       });
       M.estado = el("div", { class: "estado-problema", role: "status" });
       M.lista = el("div", { class: "jugadas" });
-      M.datos = el("div", { class: "nota datos-maquina" }, "Motor: preparándose…");
+      M.datos = el("div", { class: "nota datos-maquina" }, App.pruebaMaquina ? "Motor: preparándose…" : "");
+      M.datos.hidden = !App.pruebaMaquina;
       M.bDeshacer = el("button", { class: "btn", onclick: deshacer }, "↶ Deshacer");
       M.bRendirse = el("button", { class: "btn", onclick: rendirse }, "🏳 Rendirse");
       lateral.append(

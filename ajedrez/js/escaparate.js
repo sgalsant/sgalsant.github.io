@@ -1,4 +1,4 @@
-/* Escaparate: cuando nadie usa la pantalla, reproduce partidas históricas y muestra el ranking.
+/* Escaparate: cuando nadie usa la pantalla, reproduce partidas históricas.
    Al tocar la pantalla se vuelve al inicio. */
 (function () {
   const { el, esc } = UI;
@@ -90,17 +90,13 @@
   const esperar = ms => (X ? X.tiempo.esperar(ms) : new Promise(() => {}));
 
   function pintarInfo(h) {
-    const top = Ranking.calcular().slice(0, 6);
     X.info.innerHTML = `
       <span class="esc-etiqueta">${h.anio ? "Partida histórica" : "Aprende"}</span>
       <h1 class="esc-titulo">${esc(h.titulo)}</h1>
       <div class="esc-jugadores">${h.negras ? `♔ ${esc(h.blancas)} &nbsp;·&nbsp; ♚ ${esc(h.negras)}` : ""}${h.lugar ? ` &nbsp;—&nbsp; ${esc(h.lugar)}, ${h.anio}` : ""}</div>
       <p class="esc-texto">${esc(h.texto)}</p>
       <div class="esc-jugada"><span class="num"></span><span class="san">&nbsp;</span></div>
-      <div class="esc-progreso"><div></div></div>
-      ${!App.conNombres() ? "" : `<div class="esc-ranking"><h3>🏆 Ranking del instituto</h3>${top.length
-        ? `<ol>${top.map((f, i) => `<li><span>${["🥇", "🥈", "🥉"][i] || i + 1 + "."} ${esc(f.nombre)}</span><b>${f.pts}</b></li>`).join("")}</ol>`
-        : "<p>¡Todavía no hay nadie! Juega una partida y aparece aquí.</p>"}</div>`}`;
+      <div class="esc-progreso"><div></div></div>`;
   }
 
   async function siguientePartida() {

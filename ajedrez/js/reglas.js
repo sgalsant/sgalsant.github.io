@@ -1,8 +1,6 @@
 /* Reglas del ajedrez (sobre chess.js) y utilidades de partidas: pasos, PGN, resultados y puntos. */
 (function () {
   const { Chess, validateFen, DEFAULT_POSITION } = window.ChessJS;
-  const PUNTOS = { victoria: 4, tablas: 2, derrota: 1 };
-  const MIN_MOVIMIENTOS = 10;   // por jugador, para que la partida puntúe (no se aplica en torneos)
 
   /* Juego de reglas adecuado: chess.js, o su ampliación si la partida es de Ajedrez 960 (o la FEN tiene un enroque de 960). */
   const crearJuego = (fen, op) => new (Ajedrez960.esFen960(fen) ? Ajedrez960.Chess960 : Chess)(fen || DEFAULT_POSITION, op);
@@ -122,7 +120,6 @@
     const hora = iso => { const d = new Date(iso); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, "0")).join(":"); };
     if (partida.inicio) cab.Time = hora(partida.inicio);
     if (partida.fin) { cab.EndDate = fechaPGN(partida.fin); cab.EndTime = hora(partida.fin); }
-    if (partida.oficial === false && App.conNombres()) cab.Annotator = "Partida libre (no cuenta para el ranking)";
     if (partida.config) {
       cab.PieceSet = partida.config.piezas;
       cab.BoardTheme = partida.config.tablero;
@@ -201,21 +198,11 @@
     return `${filas.join("/")} ${turno} ${enroque || "-"} ${alPaso} 0 1`;
   }
 
-  /* Puntos de una partida terminada para cada color: {w, b} o null si no puntúa. */
-  function puntosPartida(p) {
-    if (p.estado !== "terminada" || !p.puntua || p.anulada) return null;
-    if (p.resultado === "1-0") return { w: PUNTOS.victoria, b: PUNTOS.derrota };
-    if (p.resultado === "0-1") return { w: PUNTOS.derrota, b: PUNTOS.victoria };
-    if (p.resultado === "1/2-1/2") return { w: PUNTOS.tablas, b: PUNTOS.tablas };
-    return null;
-  }
-  const cumpleMinimo = numJugadas => numJugadas >= MIN_MOVIMIENTOS * 2;
-
   function textoResultado(p) {
     if (p.estado === "en_curso") return "En juego";
     if (p.estado === "abandonada") return "Sin terminar";
-    if (p.resultado === "1-0") return App.nombre(p, "blancas") === "Blancas" ? "Ganan blancas" : `Ganan blancas (${p.blancas.nombre})`;
-    if (p.resultado === "0-1") return App.nombre(p, "negras") === "Negras" ? "Ganan negras" : `Ganan negras (${p.negras.nombre})`;
+    if (p.resultado === "1-0") return "Ganan blancas";
+    if (p.resultado === "0-1") return "Ganan negras";
     if (p.resultado === "1/2-1/2") return "Tablas";
     return "—";
   }
@@ -226,9 +213,9 @@
 
   window.Reglas = {
     sanES, crearJuego, juegoDePartida, es960,
-    Chess, DEFAULT_POSITION, PUNTOS, MIN_MOVIMIENTOS, CAUSAS,
+    Chess, DEFAULT_POSITION, CAUSAS,
     destinos, casillaRey, motivoNoPermitida, reyEnJaque, puedeGanar, finalAutomatico,
     pasosDePartida, pgnDePartida, partidaDePGN, problemasPosicion, fenDeMapa,
-    puntosPartida, cumpleMinimo, textoResultado, resultadoCorto
+    textoResultado, resultadoCorto
   };
 })();
