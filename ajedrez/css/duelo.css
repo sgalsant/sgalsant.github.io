@@ -94,10 +94,7 @@ body.gran.mitad .niveles .tarjeta b { font-size: calc(42 * var(--u)); }
 body.gran .maquina-color { max-width: none; margin: calc(24 * var(--u)) calc(40 * var(--u)) 0; font-size: calc(34 * var(--u)); gap: calc(26 * var(--u)); }
 .juego.maquina .jugadas { flex: 1 1 0; min-height: 90px; }
 .botones-maquina { grid-template-columns: 1fr 1fr; }
-.maquina-motor .nota { flex-basis: 100%; margin: 0; }
-.maquina-motor .chip:disabled { opacity: .4; }
-body.gran .maquina-motor .nota, body.gran .datos-maquina { font-size: calc(24 * var(--u)); }
-@media (max-width: 700px) { .juego.maquina .estado-problema { order: 1; } .juego.maquina .info-partida { order: 0; } .juego.maquina .botones-maquina { order: 2; } .juego.maquina .jugadas { flex: none; order: 3; } .juego.maquina .datos-maquina { order: 4; } }
+@media (max-width: 700px) { .juego.maquina .estado-problema { order: 1; } .juego.maquina .info-partida { order: 0; } .juego.maquina .botones-maquina { order: 2; } .juego.maquina .jugadas { flex: none; order: 3; } }
 
 /* Modo docente › Servidor */
 .error-servidor { color: #c0392b; font-weight: 600; } .error-servidor:empty { display: none; }

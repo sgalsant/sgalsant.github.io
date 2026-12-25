@@ -235,6 +235,5 @@
   window.BarraEvaluacion = BarraEvaluacion;
   window.MotorEvaluacion = Motor;
   Motor.versionesPosibles = versiones; Motor.crear = crearTrabajador;   // los usa también la partida contra la máquina
-  Motor.maximoHilos = !HAY_WASM ? 0 : window.crossOriginIsolated && typeof SharedArrayBuffer !== "undefined" ? Math.min(8, navigator.hardwareConcurrency || 1) : 1;
   Motor.posible = HAY_WASM ? HILOS : 0;   // hilos que habría con WebAssembly; 0 si aquí no se puede usar
 })();

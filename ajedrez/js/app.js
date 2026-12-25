@@ -6,7 +6,6 @@
   const PARAMS = new URLSearchParams(location.search);
   const MESA = /^[12]$/.test(PARAMS.get("mesa") || "") ? PARAMS.get("mesa") : null;   // mitad de la pantalla de dos tableros
   const QUIZ_ACTIVO = false;   // pendiente de que se revisen las preguntas; mientras tanto se puede probar abriendo index.html?quiz=1
-  const PRUEBA_MAQUINA = PARAMS.get("maquina") === "1";   // index.html?maquina=1 abre directamente «Contra la máquina», con el selector de motor y sus datos
   let actual = null;
 
   const breves = () => { try { return parseInt(localStorage.getItem("ajedrez-breves")) || 0; } catch (e) { return 0; } };
@@ -15,7 +14,6 @@
     actual: () => actual,
 
     mesa: MESA,
-    pruebaMaquina: PRUEBA_MAQUINA,
     quizActivo: QUIZ_ACTIVO || PARAMS.get("quiz") === "1",
     /* ¿Pantalla suficientemente grande para dos tableros? (el navegador no conoce las pulgadas:
        se usa la resolución, como en el diseño de gran pantalla) */
@@ -36,7 +34,7 @@
       if (logo) logo.addEventListener("load", medirMarca);
       await Store.iniciar();
       // Si se dejó activado el modo de dos tableros y la pantalla es grande, se vuelve a él
-      if (!MESA && !PRUEBA_MAQUINA && Store.ajustes().modoDos && Store.ajustes().dosTableros !== "nunca" && App.caben2()) { location.replace("dos.html"); return; }
+      if (!MESA && Store.ajustes().modoDos && Store.ajustes().dosTableros !== "nunca" && App.caben2()) { location.replace("dos.html"); return; }
       Sonido.activo = Store.ajustes().ultimaConfig.sonido !== false;
       this.aplicarDiseno();
       document.body.classList.toggle("barra-oculta", !!Store.ajustes().barraOculta);
@@ -79,7 +77,6 @@
         const breve = sessionStorage.getItem("ajedrez-seguir-breve"); sessionStorage.removeItem("ajedrez-seguir-breve");
         const p = breve ? JSON.parse(breve) : Store.obtener("partidas", seguir);
         if (p && p.estado === "en_curso") { this.ir("partida", { reanudar: seguir, seguir: true, registro: breve ? p : null }); return; } }
-      if (PRUEBA_MAQUINA) { this.ir("maquina"); return; }
       this.ir(!MESA && Store.ajustes().presentacion !== false ? "presentacion" : "inicio");
     },
 

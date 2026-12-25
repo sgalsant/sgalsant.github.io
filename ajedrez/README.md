@@ -217,7 +217,7 @@ Antes de publicar hay que ejecutar `python3 generar-sw.py`. `sw.js` lleva la hue
 
 `js/maquina.js`. Tarjeta «🤖 Contra la máquina» del inicio. Cinco niveles, y ninguno comete errores graves a propósito: la máquina valora varias jugadas, descarta las que pierden más de un margen respecto a la mejor (`NIVELES`: líneas, profundidad y margen en centésimas de peón), elige al azar entre las que quedan y la comprueba más a fondo antes de mover. «Experto» juega siempre la mejor. En «Iniciación» y «Fácil» el margen es mayor y, además, en algunos turnos (`omision`) puede no aprovechar un regalo de hasta el valor de un caballo o un alfil, sin perder nada suyo por ello. Usa la misma versión de Stockfish que la barra de evaluación, en otro Web Worker. La partida no se guarda.
 
-El motor es el del ajuste docente. Mientras la máquina piensa, la barra de evaluación espera (`MotorEvaluacion.ceder`), para que no calculen los dos motores a la vez. Para hacer pruebas, `index.html?maquina=1` abre directamente esta pantalla y deja elegir el motor (sin WebAssembly, o WebAssembly con 1, 2, 3… hilos, según el equipo y el servidor) sin cambiar el ajuste del profesorado; la elección se recuerda en esa pantalla (`localStorage`, `ajedrez-maquina-motor`). Durante la partida se muestra el motor que se está usando de verdad y lo que ha tardado.
+El motor es el del ajuste docente. Mientras la máquina piensa, la barra de evaluación espera (`MotorEvaluacion.ceder`), para que no calculen los dos motores a la vez.
 
 ## Barra de evaluación (Stockfish)
 

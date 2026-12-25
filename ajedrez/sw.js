@@ -1,10 +1,10 @@
 /* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
-const CACHE = "ajedrez-62dcb9b6b1";
+const CACHE = "ajedrez-bbbbedf72b";
 /* Cada archivo con su huella (SHA-256 abreviado) */
 const ARCHIVOS = {
 "./": "ec6f29c7660b6333",
 "css/app.css": "d2d422336bd939de",
-"css/duelo.css": "6a62ba60dc0ffb34",
+"css/duelo.css": "1792028da9f4e2a8",
 "css/gran.css": "7b3626b61ae45154",
 "dos.html": "dceddb199518f2f6",
 "img/alb60/marca-agua-alb60.png": "692cf762170bbd5f",
@@ -42,18 +42,18 @@ const ARCHIVOS = {
 "img/presentacion/qr.svg": "31e3e4921b50a01b",
 "index.html": "ec6f29c7660b6333",
 "js/ajedrez960.js": "5a5f853e29a25260",
-"js/app.js": "9f1a46edb50b2844",
+"js/app.js": "d572eed6d77ab570",
 "js/aprender.js": "a380021d9e0f5e34",
 "js/catalogo.js": "1cd2f887a454eab4",
 "js/componentes.js": "c13a89e278e3d266",
 "js/duelo.js": "4731f24baf2333dd",
 "js/escaparate.js": "6d7d864a3a15e149",
-"js/evaluacion.js": "aeca21a564ec5d1f",
+"js/evaluacion.js": "e328b1276c5624d2",
 "js/explicacion.js": "9af68099d8cd2572",
 "js/guardadas.js": "dd641e29e1079c2d",
 "js/historicas.js": "279ab5602c4eb236",
 "js/lecciones.js": "80893ff37b1837c4",
-"js/maquina.js": "7e5ae0b62ad9cb3c",
+"js/maquina.js": "bff52ed0f30e56ee",
 "js/motor/stockfish-19-js.js": "570bf279856e62f5",
 "js/motor/stockfish-19-lite-single.js": "2ecba87750dc4dbd",
 "js/motor/stockfish-19-lite-single.wasm": "ee4f115bdb2d32ca",
