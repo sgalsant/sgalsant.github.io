@@ -176,6 +176,11 @@ input.pin { font-size: 32px; letter-spacing: 10px; text-align: center; }
 .jugadas td.num { color: var(--suave); width: 48px; text-align: right; }
 .jugadas td.j { cursor: pointer; border-radius: 6px; }
 .jugadas td.j.actual { background: var(--acento); color: #fff; }
+/* Alternativas de una explicación: sangradas debajo del paso al que sustituyen */
+.jugadas .rama > td { padding: 2px 0 6px; vertical-align: top; } .jugadas .rama > td.num { padding: 6px 8px; }
+.jugadas .rama table { border-left: 3px solid var(--acento); font-size: .92em; } .jugadas .rama table td.num { width: 1.6em; }
+.continuaciones { align-items: center; } .continuaciones[hidden] { display: none; }
+.btn.mejor-jugada[aria-pressed="true"], body.gran .btn.mejor-jugada[aria-pressed="true"] { background: #8e24aa; border-color: #8e24aa; color: #fff; }
 .jugadas td.j .com { color: var(--aviso); font-size: 14px; margin-left: 4px; }
 .jugadas td.j.actual .com { color: #ffe1a6; }
 /* Pausa: los relojes se paran pero el tablero sigue a la vista */

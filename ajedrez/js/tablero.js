@@ -5,6 +5,7 @@
 (function () {
   const COLUMNAS = "abcdefgh";
   const COLORES_FLECHA = { verde: "#15781B", rojo: "#c62828", azul: "#1565c0", amarillo: "#e0a800" };
+  const COLORES = { ...COLORES_FLECHA, mejor: "#8e24aa" };   // «mejor»: jugada recomendada; no se ofrece para dibujar
   const reducido = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function fenAMapa(fen) {
@@ -384,7 +385,7 @@
       const ns = "http://www.w3.org/2000/svg";
       this.svg.innerHTML = "";
       const defs = document.createElementNS(ns, "defs");
-      for (const [nombre, color] of Object.entries(COLORES_FLECHA)) {
+      for (const [nombre, color] of Object.entries(COLORES)) {
         const m = document.createElementNS(ns, "marker");
         m.setAttribute("id", "punta-" + nombre + this.idUnico());
         m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "5"); m.setAttribute("refY", "5");
@@ -398,7 +399,7 @@
         const [cx, cy] = centro(m.sq);
         const c = document.createElementNS(ns, "circle");
         c.setAttribute("cx", cx); c.setAttribute("cy", cy); c.setAttribute("r", 0.44);
-        c.setAttribute("fill", "none"); c.setAttribute("stroke", COLORES_FLECHA[m.color] || m.color); c.setAttribute("stroke-width", 0.08); c.setAttribute("opacity", 0.85);
+        c.setAttribute("fill", "none"); c.setAttribute("stroke", COLORES[m.color] || m.color); c.setAttribute("stroke-width", 0.08); c.setAttribute("opacity", 0.85);
         this.svg.append(c);
       }
       for (const f of this.previa ? [...this.flechas, this.previa] : this.flechas) {
@@ -413,7 +414,7 @@
         const l = document.createElementNS(ns, "polyline");
         l.setAttribute("points", (caballo ? [[x1, y1], [cx, cy], fin] : [[x1, y1], fin]).map(p => p.join(",")).join(" "));
         l.setAttribute("fill", "none");
-        l.setAttribute("stroke", COLORES_FLECHA[f.color] || f.color); l.setAttribute("stroke-width", 0.16);
+        l.setAttribute("stroke", COLORES[f.color] || f.color); l.setAttribute("stroke-width", 0.16);
         l.setAttribute("stroke-linecap", "round"); l.setAttribute("stroke-linejoin", "round"); l.setAttribute("opacity", f === this.previa ? 0.55 : 0.8);
         l.setAttribute("marker-end", `url(#punta-${f.color}${this.idUnico()})`);
         this.svg.append(l);

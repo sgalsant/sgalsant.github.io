@@ -134,6 +134,8 @@ body.gran .jugadas { background: var(--vidrio); border-color: var(--vidrio-borde
 body.gran .jugadas table { font-size: calc(30 * var(--u)); }
 body.gran .jugadas td { padding: calc(8 * var(--u)) calc(14 * var(--u)); }
 body.gran .jugadas td.num { color: rgba(255, 255, 255, .45); width: calc(70 * var(--u)); }
+body.gran .jugadas .rama table { font-size: .92em; border-color: #6ea8ff; } body.gran .jugadas .rama table td.num { width: 1.4em; padding-right: 0; }
+body.gran .jugadas .rama > td.num { color: #6ea8ff; }
 body.gran .jugadas td.j.actual { background: var(--azul-g); }
 body.gran .jugadas .nota { color: rgba(255, 255, 255, .55); }
 body.gran .pausa-capa { background: rgba(8, 17, 30, .35); }

@@ -68,7 +68,7 @@
           const t = el("table", { class: "tabla" }, el("tr", {}, ...["Título", "Fecha", "Pasos", ""].map(h => el("th", {}, h))));
           xs.forEach(x => t.append(el("tr", { class: "clic", onclick: () => App.ir("visor", { id: x.id, tipo: "explicacion", volver: "guardadas" }) },
             el("td", {}, el("b", {}, x.titulo)), el("td", {}, UI.fecha(x.fecha)),
-            el("td", { class: "n" }, x.pasos.length - 1),
+            el("td", {}, Arbol.resumen(x.pasos)),
             el("td", {}, el("button", { class: "btn peq", onclick: ev => { ev.stopPropagation(); App.ir("explicacion", { abrir: x.id }); } }, "✎ Editar")))));
           lista.append(t);
         }

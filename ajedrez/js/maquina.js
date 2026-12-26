@@ -277,5 +277,7 @@
     if (r === "ver") App.ir("visor", { registro, volver: "maquina" }); else App.ir(r === "otra" ? "maquinaPartida" : "maquina");
   }
 
-  window.Maquina = { NIVELES, get estado() { return M; } };
+  const EXPERTO = NIVELES[NIVELES.length - 1];
+  // La usa el modo explicación para recomendar una jugada
+  window.Maquina = { NIVELES, ORDEN_EXPERTO: `go depth ${EXPERTO.profundidad} movetime ${TIEMPO_UNICA}`, get estado() { return M; } };
 })();

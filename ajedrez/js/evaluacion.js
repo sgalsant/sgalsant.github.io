@@ -91,7 +91,9 @@
       this.apagar(); this.siguiente = p; this.encender();
     },
 
+    /* p.orden y p.alAcabar(jugada) son opcionales: para pedir la mejor jugada (null si no se ha llegado a calcular) */
     pedir(p) {
+      if (this.siguiente && this.siguiente.alAcabar) this.siguiente.alAcabar(null);
       this.siguiente = p;
       this.encender();
       if (this.estado === "error") { this.siguiente = null; p.avisar({ error: this.error }); return; }
@@ -104,6 +106,13 @@
       if (!si) this.empezar();
       else if (this.actual && !this.actual.parada) { this.actual.parada = true; if (this.w) this.w.postMessage("stop"); }
     },
+    /* Quien usa el motor lo dice; si nadie lo usa durante un rato, se apaga */
+    usar() { this.usuarios++; },
+    dejar() {
+      if (--this.usuarios > 0) return;
+      clearTimeout(this.reposo);
+      this.reposo = setTimeout(() => { if (this.usuarios <= 0 && this.estado !== "error") this.apagar(); }, REPOSO);
+    },
     soltar(barra) {
       if (this.siguiente && this.siguiente.barra === barra) this.siguiente = null;
       if (this.actual && this.actual.barra === barra && !this.actual.parada) { this.actual.parada = true; if (this.w) this.w.postMessage("stop"); }
@@ -114,7 +123,7 @@
       this.siguiente = null;
       this.w.postMessage("setoption name UCI_Chess960 value " + (p.de960 ? "true" : "false"));
       this.w.postMessage("position fen " + p.fen);
-      this.w.postMessage(`go depth ${PROFUNDIDAD} movetime ${TIEMPO}`);
+      this.w.postMessage(p.orden || `go depth ${PROFUNDIDAD} movetime ${TIEMPO}`);
     },
     recibir(linea) {
       if (linea.startsWith("uciok")) { if (this.version.hilos > 1) this.w.postMessage("setoption name Threads value " + this.version.hilos); this.w.postMessage("isready"); return; }
@@ -125,6 +134,7 @@
         this.actual = null;
         if (!p.parada && p.valor) { this.vistas.set(p.clave, p.valor); if (this.vistas.size > 400) this.vistas.delete(this.vistas.keys().next().value); }
         this.reinicios = 0;
+        if (p.alAcabar) p.alAcabar(p.parada ? null : linea.split(" ")[1]);
         this.empezar();
         return;
       }
@@ -137,6 +147,7 @@
   };
 
   /* ¿Se puede analizar? El motor necesita una posición posible: un rey por bando y que no esté en jaque quien acaba de mover. */
+  const claveDe = (fen, de960) => (de960 ? "960 " : "") + fen.split(" ").slice(0, 4).join(" ");
   function analizable(fen) {
     const [piezas, turno] = fen.split(" ");
     if ((piezas.match(/K/g) || []).length !== 1 || (piezas.match(/k/g) || []).length !== 1) return false;
@@ -165,7 +176,7 @@
       zona.classList.add("con-eval");
       zona.prepend(this.raiz);
       tablero.alGirar = () => this.orientar();
-      Motor.usuarios++;
+      Motor.usar();
       this.orientar();
       this.pintar(50, "…", "Preparando la evaluación", "espera");
     }
@@ -175,7 +186,7 @@
       this.zona.classList.remove("con-eval", "eval-tumbada");
       this.tablero.alGirar = null;
       Motor.soltar(this);
-      if (--Motor.usuarios <= 0) { clearTimeout(Motor.reposo); Motor.reposo = setTimeout(() => { if (Motor.usuarios <= 0 && Motor.estado !== "error") Motor.apagar(); }, REPOSO); }
+      Motor.dejar();
     }
 
     /* Las blancas de la barra, del mismo lado que en el tablero */
@@ -188,7 +199,7 @@
     /* resultado: solo si la partida ha acabado en esta posición ("1/2-1/2" se muestra como tablas) */
     poner(fen, { de960 = false, resultado = null } = {}) {
       if (!this.raiz) return;
-      const clave = (de960 ? "960 " : "") + fen.split(" ").slice(0, 4).join(" ");
+      const clave = claveDe(fen, de960);
       this.clave = clave;
       Motor.soltar(this);
       const fijo = this.sinMotor(fen, resultado);
@@ -234,6 +245,7 @@
   }
   window.BarraEvaluacion = BarraEvaluacion;
   window.MotorEvaluacion = Motor;
+  Motor.analizable = analizable; Motor.claveDe = claveDe;
   Motor.versionesPosibles = versiones; Motor.crear = crearTrabajador;   // los usa también la partida contra la máquina
   Motor.posible = HAY_WASM ? HILOS : 0;   // hilos que habría con WebAssembly; 0 si aquí no se puede usar
 })();

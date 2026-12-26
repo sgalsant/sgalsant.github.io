@@ -1,12 +1,15 @@
 /* Modo explicación: colocar piezas, mover con reglas o libremente, flechas y marcas,
- * pasos, navegación y guardado. No hay comentarios: los de versiones anteriores se borran al abrir (js/store.js). */
+ * mejor jugada, pasos con bifurcaciones (js/arbol.js), navegación y guardado. No hay comentarios: los de versiones anteriores se borran al abrir (js/store.js). */
 (function () {
   const { el, esc } = UI;
   const SIMBOLO = { wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙", bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟" };
   const VACIO = "8/8/8/8/8/8/8/8 w - - 0 1";
   let E = null;
 
-  const pasoActual = () => E.rec.pasos[E.i];
+  /* E.linea: nodos de la línea en la que se está, desde el inicio; E.i: el actual */
+  const nodoActual = () => E.linea[E.i];
+  const pasoActual = () => nodoActual().paso;
+  function situar(n) { E.linea = Arbol.linea(n); E.i = E.linea.indexOf(n); }
   const turnoDe = fen => fen.split(" ")[1] || "w";
   const mapaDe = fen => Tablero.fenAMapa(fen);
 
@@ -22,6 +25,7 @@
   const hayDosReyes = mapa => Object.values(mapa).includes("wK") && Object.values(mapa).includes("bK");
 
   /* Máximo de piezas de cada tipo y color, como en un juego de ajedrez. */
+  const DOBLE_TOQUE = 400;   // ms
   const MAXIMO = { K: 1, Q: 1, R: 2, B: 2, N: 2, P: 8 };
   const NOMBRE = { K: "rey", Q: "dama", R: "torre", B: "alfil", N: "caballo", P: "peón" };
   const PLURAL = { K: "reyes", Q: "damas", R: "torres", B: "alfiles", N: "caballos", P: "peones" };
@@ -78,7 +82,8 @@
       else if (params.registro) rec = params.registro;
       else rec = Object.assign(nuevaExplicacion(params.fen || Reglas.DEFAULT_POSITION, params.titulo || ""), { orientacion: params.orientacion || "w" });
       const config = Object.assign({}, CONFIG_INICIAL, rec.config || params.config || aj.ultimaConfig);
-      E = { rec, i: rec.pasos.length - 1, herramienta: "mover", pieza: "wQ", colorFlecha: "verde", config, sucio: false };
+      const linea = Arbol.linea(Arbol.desde(rec.pasos));
+      E = { rec, linea, i: linea.length - 1, mejor: null, toque: null, herramienta: "mover", pieza: "wQ", colorFlecha: "verde", config, sucio: false };
       if (rec.pasos.length === 1 && rec.pasos[0].fen !== Reglas.DEFAULT_POSITION) E.i = 0;
 
       const { pantalla, cuerpo } = App.pantalla(raiz, "Explicación", { acciones: [
@@ -96,7 +101,7 @@
 
       E.tablero = new Tablero(zona, {
         config, orientacion: rec.orientacion === "b" ? "b" : "w", rotulos: true, interactivo: true, cualquierDestino: true, arrastrar: false,   // siempre dos toques: pieza marcada y destino   // se muestran las jugadas válidas, pero se puede mover a cualquier casilla
-        puedeMover: () => E.herramienta === "mover",
+        puedeMover: () => E.herramienta !== "borrar",
         destinos: sq => {
           const cod = mapaDe(pasoActual().fen)[sq];
           if (!cod) return [];
@@ -110,6 +115,7 @@
         alDibujar: (de, a) => dibujar(de, a)
       });
       E.zona = zona;
+      MotorEvaluacion.usar();
       E.eval = new BarraEvaluacion(zona, E.tablero);
       construirLateral();
       await E.tablero.ponerPosicion(pasoActual().fen, { animar: false });
@@ -122,11 +128,11 @@
       if (r === "guardar") return await guardar();
       return r === "salir";
     },
-    desmontar() { if (E) { if (E.eval) E.eval.destruir(); E.tablero.destruir(); } E = null; }
+    desmontar() { if (E) { quitarMejor(); if (E.eval) E.eval.destruir(); MotorEvaluacion.dejar(); E.tablero.destruir(); } E = null; }
   };
 
   function alternarEval() {
-    if (E.eval) { E.eval.destruir(); E.eval = null; } else { E.eval = new BarraEvaluacion(E.zona, E.tablero); E.eval.poner(pasoActual().fen, { de960: Ajedrez960.esFen960(pasoActual().fen) }); }
+    if (E.eval) { E.eval.destruir(); E.eval = null; } else { E.eval = new BarraEvaluacion(E.zona, E.tablero); evaluar(); }
     E.bEval.setAttribute("aria-pressed", String(!!E.eval));
   }
 
@@ -154,9 +160,12 @@
       el("button", { class: "btn", onclick: () => irA(E.i - 1) }, "◀"),
       el("button", { class: "btn borde-peligro", title: "Borrar los pasos desde aquí", onclick: borrarDesdeAqui }, "✂"),
       el("button", { class: "btn", onclick: () => irA(E.i + 1) }, "▶"),
-      el("button", { class: "btn", onclick: () => irA(E.rec.pasos.length - 1) }, "⏭"));
+      el("button", { class: "btn", onclick: () => irA(E.linea.length - 1) }, "⏭"));
+    E.bMejor = el("button", { class: "btn peq mejor-jugada", onclick: mejorJugada });
+    E.opcionesEl = el("div", { class: "chips continuaciones", hidden: true });
     E.listaEl = el("div", { class: "jugadas", style: "min-height:140px;max-height:28vh" });
-    L.append(E.navEl, E.listaEl);
+    L.append(E.navEl, el("div", { class: "fila" }, E.bMejor, E.opcionesEl), E.listaEl);
+    pintarMejor();
     pintarHerramientas();
   }
 
@@ -170,7 +179,7 @@
       title: titulo, "aria-pressed": String(E.herramienta === herr && (herr !== "pieza" || E.pieza === pieza)),
       onclick: () => { E.herramienta = herr; if (pieza) E.pieza = pieza; aplicarHerramienta(); }
     }, contenido);
-    E.paleta.append(boton("mover", null, "✋", "Mover piezas"));
+    E.paleta.append(boton("mover", null, "✋", "Mover piezas: toca la pieza y después la casilla. Con dos toques seguidos, se quita"));
     ["K", "Q", "R", "B", "N", "P"].forEach(t => E.paleta.append(boton("pieza", "w" + t, el("img", { alt: "", src: rutaPieza(E.config.piezas, "w" + t) }), "Poner pieza blanca")));
     E.paleta.append(boton("borrar", null, "🧽", "Quitar piezas"));
     ["K", "Q", "R", "B", "N", "P"].forEach(t => E.paleta.append(boton("pieza", "b" + t, el("img", { alt: "", src: rutaPieza(E.config.piezas, "b" + t) }), "Poner pieza negra")));
@@ -193,56 +202,108 @@
 
   function mostrarPaso(animar = true, pista = null) {
     const p = pasoActual();
-    E.tablero.setFlechas(p.flechas || [], p.marcas || []);
+    if (E.mejor && E.mejor.fen !== p.fen) quitarMejor();
+    pintarFlechas();
     E.tablero.marcarUltima(p.pista ? p.pista.de : null, p.pista ? p.pista.a : null);
     let jaque = null;
     if (hayDosReyes(mapaDe(p.fen))) { const j = juegoActual(); if (j) jaque = Reglas.reyEnJaque(j); }
     E.tablero.marcarJaque(jaque);
-    if (E.eval) E.eval.poner(p.fen, { de960: Ajedrez960.esFen960(p.fen) });
+    evaluar();
     const prom = E.tablero.ponerPosicion(p.fen, { animar, pista });
     E.turnoEl.textContent = turnoDe(p.fen) === "w" ? "Mueven: blancas" : "Mueven: negras";
     E.tituloEl.textContent = "Explicación" + (E.rec.titulo ? ": " + E.rec.titulo : "") + (E.sucio ? " •" : "");
-    // Lista de pasos
-    const tabla = el("table");
-    E.rec.pasos.forEach((ps, i) => tabla.append(el("tr", {},
-      el("td", { class: "num" }, ps.tipo === "jugada" || i === 0 ? "" : "•"),
-      el("td", { class: "j" + (i === E.i ? " actual" : ""), onclick: () => irA(i) }, i === 0 ? "Posición inicial" : ps.etiqueta))));
-    E.listaEl.innerHTML = "";
-    E.listaEl.append(tabla);
-    const act = E.listaEl.querySelector(".actual");
-    if (act) UI.verEnLista(E.listaEl, act);
+    Arbol.pintar(E.listaEl, E.linea[0], nodoActual(), irNodo);
+    Arbol.pintarOpciones(E.opcionesEl, nodoActual(), irNodo);
     return prom;
   }
 
+  function pintarFlechas() {
+    const p = pasoActual(), f = E.mejor && E.mejor.flecha;
+    E.tablero.setFlechas(f ? [...(p.flechas || []), f] : p.flechas || [], p.marcas || []);
+  }
+  /* Mientras se busca la mejor jugada, la barra se mueve con ese mismo análisis */
+  function evaluar() {
+    const fen = pasoActual().fen;
+    if (E.eval && !(E.mejor && !E.mejor.flecha)) E.eval.poner(fen, { de960: Ajedrez960.esFen960(fen) });
+  }
+
+  /* ---------- Mejor jugada (como el nivel «Experto» de la máquina) ----------
+     La flecha no forma parte de la explicación: no se guarda y se quita en cuanto cambia el tablero. */
+  function mejorJugada() {
+    if (E.mejor) { const pensando = !E.mejor.flecha; quitarMejor(); pintarFlechas(); if (pensando) evaluar(); return; }
+    const fen = pasoActual().fen, de960 = Ajedrez960.esFen960(fen), no = texto => { UI.aviso(texto, 4500); Sonido.tocar("error"); };
+    if (!MotorEvaluacion.analizable(fen)) return no("Para recomendar una jugada hacen falta los dos reyes y una posición posible: no puede estar en jaque quien no mueve.");
+    const j = juegoDe(fen);
+    if (!j || !j.moves().length) return no(j && j.inCheck() ? "Es jaque mate: no quedan jugadas." : "No quedan jugadas para el bando al que le toca.");
+    const pedido = E.mejor = { fen, flecha: null, texto: "" };
+    const sigue = () => E && E.mejor === pedido;
+    pintarMejor();
+    MotorEvaluacion.pedir({ barra: pedido, fen, de960, clave: MotorEvaluacion.claveDe(fen, de960), orden: Maquina.ORDEN_EXPERTO,
+      avisar: v => {
+        if (!sigue()) return;
+        if (E.eval) E.eval.mostrar(v);
+        if (v.error) { quitarMejor(); no("No se puede calcular la mejor jugada en esta pantalla."); }
+      },
+      alAcabar: uci => {
+        if (!sigue()) return;
+        if (!/^[a-h][1-8][a-h][1-8]/.test(uci || "")) { quitarMejor(); return; }
+        const de = uci.slice(0, 2), a = uci.slice(2, 4);
+        let san = "";
+        try { san = Reglas.sanES(j.move({ from: de, to: a, promotion: uci[4] || undefined }).san); } catch (e) { san = `${de} → ${a}`; }
+        pedido.flecha = { de, a, color: "mejor" };
+        pedido.texto = san;
+        pintarMejor();
+        pintarFlechas();
+      } });
+  }
+  function quitarMejor() {
+    if (!E.mejor) return;
+    const m = E.mejor;
+    E.mejor = null;
+    MotorEvaluacion.soltar(m);
+    pintarMejor();
+  }
+  function pintarMejor() {
+    const m = E.mejor;
+    E.bMejor.textContent = !m ? "💡 Mejor jugada" : m.flecha ? `💡 Mejor: ${m.texto}` : "💡 Pensando…";
+    E.bMejor.setAttribute("aria-pressed", String(!!m));
+    E.bMejor.title = m ? "Quitar la flecha" : "Señala con una flecha la jugada que haría la máquina en el nivel Experto";
+  }
+
+  /* Va a un paso, que puede estar en otra alternativa */
+  function irNodo(n) {
+    if (n === nodoActual()) return;
+    const antes = nodoActual();
+    situar(n);
+    mostrarPaso(true, n.padre === antes ? n.paso.pista || null : null);
+  }
+
   function irA(j) {
-    j = Math.max(0, Math.min(E.rec.pasos.length - 1, j));
+    j = Math.max(0, Math.min(E.linea.length - 1, j));
     if (j === E.i) return;
     const de = E.i;
     let pista = null;
-    if (j === de + 1) pista = E.rec.pasos[j].pista || null;
-    else if (j === de - 1 && E.rec.pasos[de].pista) pista = { de: E.rec.pasos[de].pista.a, a: E.rec.pasos[de].pista.de };
+    if (j === de + 1) pista = E.linea[j].paso.pista || null;
+    else if (j === de - 1 && E.linea[de].paso.pista) pista = { de: E.linea[de].paso.pista.a, a: E.linea[de].paso.pista.de };
     E.i = j;
     mostrarPaso(true, pista);
   }
 
-  /* Añade un paso tras el actual. Si había pasos detrás, se sustituyen (previa confirmación). */
-  async function anadirPaso(paso) {
-    if (E.i < E.rec.pasos.length - 1) {
-      const n = E.rec.pasos.length - 1 - E.i;
-      const ok = await UI.confirmar("Sustituir pasos", `Estás en un paso intermedio. Se borrarán los ${n} paso(s) siguientes. ¿Continuar?`, "Sí, continuar", "Cancelar");
-      if (!ok) { E.tablero.recolocar(); return false; }
-      E.rec.pasos.splice(E.i + 1);
-    }
+  /* Añade un paso tras el actual. Si ya había otros detrás, se crea una alternativa y no se pierde nada; si es uno de ellos, se va a él. */
+  function anadirPaso(paso) {
+    const n = nodoActual(), ya = n.hijos.find(h => h.paso.fen === paso.fen && h.paso.etiqueta === paso.etiqueta);
+    if (ya) { situar(ya); return; }
     paso.flechas = paso.flechas || [];
     paso.marcas = paso.marcas || [];
-    E.rec.pasos.push(paso);
-    E.i = E.rec.pasos.length - 1;
+    const nuevo = Arbol.nodo(paso, n);
+    n.hijos.push(nuevo);
+    if (n.hijos.length > 1) UI.aviso("Alternativa añadida: los pasos que había se conservan");
+    situar(nuevo);
     E.sucio = true;
-    return true;
   }
 
   /* ¿Se está preparando la posición de partida? (aún no hay pasos) */
-  const preparando = () => E.i === 0 && E.rec.pasos.length === 1;
+  const preparando = () => E.i === 0 && !nodoActual().hijos.length;
 
   /* ---------- Acciones sobre el tablero ---------- */
   async function mover(de, a) {
@@ -257,7 +318,7 @@
       let m;
       try { m = j.move({ from: de, to: a, promotion: promocion }); } catch (e) { E.tablero.recolocar(); return; }
       const etiqueta = (m.color === "w" ? `${num}. ` : `${num}… `) + Reglas.sanES(m.san);
-      if (!(await anadirPaso({ fen: j.fen(), etiqueta, tipo: "jugada", legal: true, san: m.san, pista: { de: m.from, a: m.to, promocion: m.promotion || null } }))) return;
+      anadirPaso({ fen: j.fen(), etiqueta, tipo: "jugada", legal: true, san: m.san, pista: { de: m.from, a: m.to, promocion: m.promotion || null } });
       await mostrarPaso(true, { de: m.from, a: m.to });
       if (hayDosReyes(mapaDe(j.fen())) && j.isCheckmate()) E.tablero.efectoMate(Reglas.casillaRey(j, j.turn()), { ocultarTras: 2500 });
       else if (hayDosReyes(mapaDe(j.fen())) && j.inCheck()) Sonido.tocar("jaque");
@@ -281,21 +342,29 @@
     delete mapa[de];
     const turno = codigo[0] === "w" ? "b" : "w";
     const etiqueta = `${SIMBOLO[codigo]} ${de}${capturada ? "×" : "→"}${a}`;
-    if (!(await anadirPaso({ fen: Reglas.fenDeMapa(mapa, turno), etiqueta, tipo: "libre", legal: false, pista: { de, a } }))) return;
+    anadirPaso({ fen: Reglas.fenDeMapa(mapa, turno), etiqueta, tipo: "libre", legal: false, pista: { de, a } });
     mostrarPaso(true, { de, a });
   }
 
   function tocarCasilla(sq) {
-    if (E.herramienta !== "pieza" && E.herramienta !== "borrar") return false;
+    if (E.herramienta === "flecha") return false;
     const fen = pasoActual().fen;
     const mapa = mapaDe(fen);
+    // Dos toques seguidos en la misma casilla: si el primero no cambió nada, quitan la pieza; si acaba de moverse o ponerse, el segundo no cuenta
+    const antes = E.toque, ahora = performance.now();
+    E.toque = { sq, fen, momento: ahora };
+    const doble = antes && antes.sq === sq && ahora - antes.momento < DOBLE_TOQUE;
+    if (doble) { E.toque = null; if (antes.fen !== fen) return true; }
+    const quitar = E.herramienta === "borrar" || doble && !!mapa[sq];
+    // Con una pieza de la paleta: en una casilla vacía se coloca; sobre otra pieza (o si hay una marcada), se marca o se mueve
+    if (!quitar && (E.herramienta === "mover" || E.tablero.seleccion || mapa[sq])) return false;
     let etiqueta;
-    if (E.herramienta === "borrar") {
+    if (quitar) {
+      E.tablero.deseleccionar();
       if (!mapa[sq]) return true;
       etiqueta = `− ${SIMBOLO[mapa[sq]]} ${sq}`;
       delete mapa[sq];
     } else {
-      if (mapa[sq] === E.pieza) return true;
       if (E.pieza[1] === "P" && (sq[1] === "1" || sq[1] === "8")) { UI.aviso("Los peones no pueden estar en la primera ni en la última fila"); Sonido.tocar("error"); return true; }
       if (E.pieza[1] === "K") {
         // Solo un rey de cada color: si ya hay uno, se traslada
@@ -318,9 +387,9 @@
       mapa[sq] = E.pieza;
     }
     const nuevoFen = Reglas.fenDeMapa(mapa, turnoDe(fen));
-    const despues = () => mostrarPaso(true);
-    if (preparando()) { E.rec.pasos[0].fen = nuevoFen; E.sucio = true; despues(); return true; }
-    anadirPaso({ fen: nuevoFen, etiqueta, tipo: E.herramienta === "borrar" ? "quitar" : "poner", legal: false }).then(ok => ok && despues());
+    if (preparando()) { pasoActual().fen = nuevoFen; E.sucio = true; }
+    else anadirPaso({ fen: nuevoFen, etiqueta, tipo: quitar ? "quitar" : "poner", legal: false });
+    mostrarPaso(true);
     return true;
   }
 
@@ -337,19 +406,18 @@
       else p.flechas.push({ de, a, color: E.colorFlecha });
     }
     E.sucio = true;
-    E.tablero.setFlechas(p.flechas, p.marcas);
+    pintarFlechas();
   }
 
   /* ---------- Botones ---------- */
   async function cambiarBase(fen, texto) {
-    if (E.rec.pasos.length > 1) {
+    if (E.linea[0].hijos.length) {
       const ok = await UI.confirmar(texto, "Se empezará una explicación nueva desde esta posición y se borrarán los pasos actuales. ¿Continuar?", "Sí", "Cancelar");
       if (!ok) return;
     }
-    E.rec.pasos = [{ fen, etiqueta: "Posición inicial", tipo: "inicio", flechas: [], marcas: [] }];
-    E.i = 0;
+    situar(Arbol.desde([{ fen, etiqueta: "Posición inicial", tipo: "inicio", flechas: [], marcas: [] }]));
     E.sucio = true;
-    if (fen === VACIO) { E.herramienta = "pieza"; UI.aviso("Elige una pieza de la paleta y toca una casilla para colocarla"); }
+    if (fen === VACIO) { E.herramienta = "pieza"; UI.aviso("Elige una pieza de la paleta y toca una casilla para colocarla. Con dos toques seguidos sobre una pieza, se quita", 4500); }
     pintarHerramientas();
     E.tablero.op.herramienta = "mover";
     mostrarPaso(true);
@@ -366,15 +434,18 @@
   }
 
   async function borrarDesdeAqui() {
-    if (E.i === 0) {
-      if (E.rec.pasos.length === 1) return;
+    const n = nodoActual(), padre = n.padre, siguen = Arbol.cuenta(n);
+    if (!padre) {
+      if (!siguen) return;
       if (!(await UI.confirmar("Borrar pasos", "¿Borrar todos los pasos y quedarse solo con la posición inicial?"))) return;
-      E.rec.pasos.splice(1);
+      n.hijos = []; n.activo = null;
+      situar(n);
     } else {
-      const n = E.rec.pasos.length - E.i;
-      if (!(await UI.confirmar("Borrar pasos", `¿Borrar este paso y los ${n - 1} siguientes?`))) return;
-      E.rec.pasos.splice(E.i);
-      E.i--;
+      const que = !siguen ? "este paso" : `este paso y ${siguen === 1 ? "el que sigue" : `los ${siguen} que siguen`}${Arbol.bifurcaciones(n) ? ", con sus alternativas" : ""}`;
+      if (!(await UI.confirmar("Borrar pasos", `¿Borrar ${que}?${padre.hijos.length > 1 ? " Las otras alternativas se conservan." : ""}`))) return;
+      padre.hijos.splice(padre.hijos.indexOf(n), 1);
+      padre.activo = null;
+      situar(padre);
     }
     E.sucio = true;
     mostrarPaso(true);
@@ -402,6 +473,7 @@
     E.rec.titulo = titulo.value.trim();
     E.rec.fecha = E.rec.fecha || new Date().toISOString();
     E.rec.config = Object.assign({}, E.config);
+    E.rec.pasos = Arbol.aPasos(E.linea[0]);
     await Store.guardar("explicaciones", E.rec);
     E.sucio = false;
     mostrarPaso(false);
@@ -421,7 +493,7 @@
     const cont = el("div", { class: "lista-jugadores" });
     let elegir;
     lista.forEach(x => cont.append(el("button", { onclick: () => { UI.modal.cerrarActual(); elegir(x.id); } },
-      el("b", {}, x.titulo), el("small", {}, `${UI.fecha(x.fecha)} · ${x.pasos.length - 1} pasos`))));
+      el("b", {}, x.titulo), el("small", {}, `${UI.fecha(x.fecha)} · ${Arbol.resumen(x.pasos)}`))));
     const id = await new Promise(res => { elegir = res; UI.modal({ titulo: "Abrir explicación", contenido: cont, clase: "ancho", botones: [{ texto: "Cancelar", valor: null }] }).then(res); });
     if (!id) return;
     if (E.sucio && !(await UI.confirmar("Abrir explicación", "Hay cambios sin guardar que se perderán. ¿Continuar?", "Sí", "Cancelar"))) return;

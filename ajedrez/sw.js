@@ -1,11 +1,11 @@
 /* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
-const CACHE = "ajedrez-6a35929e3d";
+const CACHE = "ajedrez-f1c58d5a9e";
 /* Cada archivo con su huella (SHA-256 abreviado) */
 const ARCHIVOS = {
-"./": "ec6f29c7660b6333",
-"css/app.css": "d2d422336bd939de",
+"./": "0fde96a1095ddd92",
+"css/app.css": "a114e4d1d7912088",
 "css/duelo.css": "1792028da9f4e2a8",
-"css/gran.css": "7b3626b61ae45154",
+"css/gran.css": "bb64edf7633966a4",
 "dos.html": "dceddb199518f2f6",
 "img/alb60/marca-agua-alb60.png": "692cf762170bbd5f",
 "img/icono-180.png": "8cff71de0062b27a",
@@ -22,7 +22,7 @@ const ARCHIVOS = {
 "img/presentacion/07-parar-contrasena.webp": "1945d8e3992c23c0",
 "img/presentacion/08-parada.webp": "81b16d0894486358",
 "img/presentacion/10-fin-valoracion.webp": "0a6d8ad0ed3050bb",
-"img/presentacion/11-explicacion.webp": "cc3f5d6443181e37",
+"img/presentacion/11-explicacion.webp": "f6fa9140b267550e",
 "img/presentacion/12-visor.webp": "43f7799799a6f465",
 "img/presentacion/13-guardadas.webp": "bd6444be93cbbf48",
 "img/presentacion/15-profesor-partidas.webp": "389d8ef8ce6d11af",
@@ -40,20 +40,21 @@ const ARCHIVOS = {
 "img/presentacion/28-historica-comentada.webp": "5342c1e9131c5340",
 "img/presentacion/29-historicas.webp": "5bd93cfc4c82a2f6",
 "img/presentacion/qr.svg": "31e3e4921b50a01b",
-"index.html": "ec6f29c7660b6333",
+"index.html": "0fde96a1095ddd92",
 "js/ajedrez960.js": "5a5f853e29a25260",
 "js/app.js": "d572eed6d77ab570",
 "js/aprender.js": "a380021d9e0f5e34",
+"js/arbol.js": "8a330a1be4358ed4",
 "js/catalogo.js": "1cd2f887a454eab4",
 "js/componentes.js": "c13a89e278e3d266",
 "js/duelo.js": "4731f24baf2333dd",
 "js/escaparate.js": "6d7d864a3a15e149",
-"js/evaluacion.js": "e328b1276c5624d2",
-"js/explicacion.js": "9af68099d8cd2572",
-"js/guardadas.js": "dd641e29e1079c2d",
+"js/evaluacion.js": "79c40e98d0944a7f",
+"js/explicacion.js": "b13b8a09bc9e6bc0",
+"js/guardadas.js": "cbd1f6f581c69692",
 "js/historicas.js": "279ab5602c4eb236",
 "js/lecciones.js": "80893ff37b1837c4",
-"js/maquina.js": "bff52ed0f30e56ee",
+"js/maquina.js": "9c83dbf51dab8b78",
 "js/motor/stockfish-19-js.js": "570bf279856e62f5",
 "js/motor/stockfish-19-lite-single.js": "2ecba87750dc4dbd",
 "js/motor/stockfish-19-lite-single.wasm": "ee4f115bdb2d32ca",
@@ -71,10 +72,10 @@ const ARCHIVOS = {
 "js/servidor.js": "a6c1848267fd6d1f",
 "js/sonido.js": "5201e78066b392f8",
 "js/store.js": "8364c2186b3254f1",
-"js/tablero.js": "89a7e4e179e8df7a",
+"js/tablero.js": "93d654b664c34a5d",
 "js/ui.js": "4323608118127062",
 "js/vendor/chess.js": "98cf1f968c7fa1d1",
-"js/visor.js": "b9f5becb6f4bd357",
+"js/visor.js": "1c84a5dc592c72ef",
 "js/zip.js": "4eb08ce7170e2263",
 "manifest.webmanifest": "63c6b328be293b72",
 "piezas/alb60/bB.svg": "43517dcc08cff81c",
@@ -329,7 +330,7 @@ const ARCHIVOS = {
 "piezas/xkcd/wP.svg": "b4601fa5ab17ab9f",
 "piezas/xkcd/wQ.svg": "0c0cb665b50bd190",
 "piezas/xkcd/wR.svg": "8962caa7707c33a4",
-"presentacion.html": "1eb0b19d3626d76d"
+"presentacion.html": "5a9015ec189a6823"
 };
 /* Cloudflare redirige «index.html» a «./» y «pagina.html» a «pagina». El navegador no admite una respuesta redirigida
    al abrir una página, así que se guarda una copia limpia. */

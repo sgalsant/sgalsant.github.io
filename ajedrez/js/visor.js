@@ -23,9 +23,10 @@
       const rec = params.registro || Store.obtener(col, params.id);
       if (!rec) { UI.aviso("No se encuentra"); App.ir("guardadas"); return; }
       const esExp = rec.tipo === "explicacion";
-      const pasos = esExp ? rec.pasos : Reglas.pasosDePartida(rec);
+      const linea = esExp ? Arbol.linea(Arbol.desde(rec.pasos)) : null;   // una explicación puede tener alternativas
+      const pasos = esExp ? linea.map(n => n.paso) : Reglas.pasosDePartida(rec);
       const guardada = Object.assign({}, CONFIG_INICIAL, rec.config || {});
-      V = { rec, esExp, col, pasos, i: 0, auto: null, propia: false, guardada, profesor: false };
+      V = { rec, esExp, col, pasos, linea, i: 0, auto: null, propia: false, guardada, profesor: false };
 
       const titulo = esExp ? `Explicación: ${rec.titulo}` : `${App.nombre(rec, "blancas")} contra ${App.nombre(rec, "negras")}`;
       const bAspecto = el("button", { class: "btn peq", onclick: alternarAspecto }, "🎨 Ver con mi aspecto");
@@ -51,7 +52,7 @@
           <div class="nota">♔ ${esc(h.blancas)}${h.negras ? ` · ♚ ${esc(h.negras)}` : ""}${h.lugar ? ` · ${esc(h.lugar)}, ${h.anio}` : ""}</div>
           <div class="nota">${esc(h.texto)}</div>`;
       } else if (esExp) {
-        info.innerHTML = `<b>${esc(rec.titulo)}</b><div class="nota">${UI.fecha(rec.fecha)} · ${pasos.length - 1} pasos</div>`;
+        info.innerHTML = `<b>${esc(rec.titulo)}</b><div class="nota">${UI.fecha(rec.fecha)} · ${Arbol.resumen(rec.pasos)}</div>`;
       } else {
         info.innerHTML = `<b>♔ ${esc(App.nombre(rec, "blancas"))} &nbsp;${Reglas.resultadoCorto(rec.resultado)}&nbsp; ♚ ${esc(App.nombre(rec, "negras"))}</b>
           <div class="nota">Inicio: ${UI.fecha(rec.inicio)}${rec.fin ? ` · fin: ${UI.fecha(rec.fin)} · duración: ${UI.duracion(rec.inicio, rec.fin)}` : ""}</div>
@@ -66,12 +67,13 @@
         V.bAuto = el("button", { class: "btn", title: "Reproducir", onclick: alternarAuto }, "⏵ Auto"),
         el("button", { class: "btn", title: "Adelante", onclick: () => ir(V.i + 1) }, "▶"),
         el("button", { class: "btn", title: "Final", onclick: () => ir(V.pasos.length - 1) }, "⏭"));
+      V.opciones = el("div", { class: "chips continuaciones", hidden: true });
       V.lista = el("div", { class: "jugadas" });
       V.comentario = el("div", { class: "comentario-paso" });
       const acciones = el("div", { class: "fila" },
         el("button", { class: "btn peq", onclick: explicarDesdeAqui }, "✎ Explicar desde aquí"),
         el("button", { class: "btn peq", onclick: exportar }, "⬇ Exportar"));
-      lateral.append(...[info, nav, V.lista, pasos.some(p => p.comentario) ? V.comentario : null, acciones].filter(Boolean));
+      lateral.append(...[info, nav, V.opciones, V.lista, pasos.some(p => p.comentario) ? V.comentario : null, acciones].filter(Boolean));
 
       await V.tablero.ponerPosicion(pasos[0].fen, { animar: false });
       ir(params.paso != null ? params.paso : 0, false);
@@ -112,6 +114,15 @@
     if (V && V.i === V.pasos.length - 1 && V.auto) alternarAuto();
   }
 
+  /* Va a un paso de una explicación, que puede estar en otra alternativa */
+  function irNodo(n) {
+    const antes = V.linea[V.i];
+    V.linea = Arbol.linea(n);
+    V.pasos = V.linea.map(x => x.paso);
+    if (V.linea[V.i] !== antes) V.i = -9;   // se viene de otra rama: no hay jugada que animar
+    ir(V.linea.indexOf(n));
+  }
+
   function evaluar() {
     if (V.eval) V.eval.poner(V.pasos[V.i].fen, { de960: Reglas.es960(V.rec), resultado: !V.esExp && V.i && V.i === V.pasos.length - 1 ? V.rec.resultado : null });
   }
@@ -122,13 +133,8 @@
 
   function pintarLista() {
     if (!V.esExp) { Comp.listaJugadas(V.lista, V.pasos, V.i, i => ir(i)); return; }
-    const tabla = el("table");
-    V.pasos.forEach((p, i) => tabla.append(el("tr", {}, el("td", { class: "num" }, p.tipo === "jugada" || i === 0 ? "" : "•"),
-      el("td", { class: "j" + (i === V.i ? " actual" : ""), onclick: () => ir(i) }, i === 0 ? "Posición inicial" : p.etiqueta, p.comentario ? el("span", { class: "com" }, "💬") : null))));
-    V.lista.innerHTML = "";
-    V.lista.append(tabla);
-    const act = V.lista.querySelector(".actual");
-    if (act) UI.verEnLista(V.lista, act);
+    Arbol.pintar(V.lista, V.linea[0], V.linea[V.i], irNodo);
+    Arbol.pintarOpciones(V.opciones, V.linea[V.i], irNodo);
   }
 
   function alternarAuto() {
@@ -157,7 +163,7 @@
     if (!V.esExp) { UI.descargar(base + ".pgn", Reglas.pgnDePartida(V.rec), "application/x-chess-pgn"); return; }
     const comoPartida = explicacionComoPartida(V.rec);
     const r = await UI.modal({ titulo: "Exportar explicación", contenido: comoPartida
-      ? "<p>Puedes exportarla en el formato de la aplicación (se puede volver a abrir aquí) o en PGN para programas de ajedrez.</p>"
+      ? "<p>Puedes exportarla en el formato de la aplicación (se puede volver a abrir aquí) o en PGN para programas de ajedrez.</p>" + (Arbol.bifurcaciones(V.linea[0]) ? "<p>El PGN solo lleva la línea principal; las alternativas van en el formato de la aplicación.</p>" : "")
       : "<p>Esta explicación tiene movimientos libres o piezas añadidas, así que solo se puede exportar en el formato de la aplicación.</p>",
       botones: [{ texto: "Cancelar", valor: null }, comoPartida ? { texto: "PGN", valor: "pgn" } : null, { texto: "Formato de la aplicación", valor: "json", clase: "prim" }].filter(Boolean) });
     if (r === "pgn") UI.descargar(base + ".pgn", Reglas.pgnDePartida(comoPartida), "application/x-chess-pgn");
