@@ -83,7 +83,7 @@
       else rec = Object.assign(nuevaExplicacion(params.fen || Reglas.DEFAULT_POSITION, params.titulo || ""), { orientacion: params.orientacion || "w" });
       const config = Object.assign({}, CONFIG_INICIAL, rec.config || params.config || aj.ultimaConfig);
       const linea = Arbol.linea(Arbol.desde(rec.pasos));
-      E = { rec, linea, i: linea.length - 1, mejor: null, toque: null, herramienta: "mover", pieza: "wQ", colorFlecha: "verde", config, sucio: false };
+      E = { rec, linea, i: linea.length - 1, conMejor: false, mejor: null, vistas: new Map(), toque: null, herramienta: "mover", pieza: "wQ", colorFlecha: "verde", config, sucio: false };
       if (rec.pasos.length === 1 && rec.pasos[0].fen !== Reglas.DEFAULT_POSITION) E.i = 0;
 
       const { pantalla, cuerpo } = App.pantalla(raiz, "Explicación", { acciones: [
@@ -161,7 +161,7 @@
       el("button", { class: "btn borde-peligro", title: "Borrar los pasos desde aquí", onclick: borrarDesdeAqui }, "✂"),
       el("button", { class: "btn", onclick: () => irA(E.i + 1) }, "▶"),
       el("button", { class: "btn", onclick: () => irA(E.linea.length - 1) }, "⏭"));
-    E.bMejor = el("button", { class: "btn peq mejor-jugada", onclick: mejorJugada });
+    E.bMejor = el("button", { class: "btn peq mejor-jugada", onclick: alternarMejor });
     E.opcionesEl = el("div", { class: "chips continuaciones", hidden: true });
     E.listaEl = el("div", { class: "jugadas", style: "min-height:140px;max-height:28vh" });
     L.append(E.navEl, el("div", { class: "fila" }, E.bMejor, E.opcionesEl), E.listaEl);
@@ -203,6 +203,7 @@
   function mostrarPaso(animar = true, pista = null) {
     const p = pasoActual();
     if (E.mejor && E.mejor.fen !== p.fen) quitarMejor();
+    if (E.conMejor && !E.mejor) buscarMejor();
     pintarFlechas();
     E.tablero.marcarUltima(p.pista ? p.pista.de : null, p.pista ? p.pista.a : null);
     let jaque = null;
@@ -224,50 +225,66 @@
   /* Mientras se busca la mejor jugada, la barra se mueve con ese mismo análisis */
   function evaluar() {
     const fen = pasoActual().fen;
-    if (E.eval && !(E.mejor && !E.mejor.flecha)) E.eval.poner(fen, { de960: Ajedrez960.esFen960(fen) });
+    if (E.eval && !(E.mejor && E.mejor.pensando)) E.eval.poner(fen, { de960: Ajedrez960.esFen960(fen) });
   }
 
   /* ---------- Mejor jugada (como el nivel «Experto» de la máquina) ----------
-     La flecha no forma parte de la explicación: no se guarda y se quita en cuanto cambia el tablero. */
-  function mejorJugada() {
-    if (E.mejor) { const pensando = !E.mejor.flecha; quitarMejor(); pintarFlechas(); if (pensando) evaluar(); return; }
-    const fen = pasoActual().fen, de960 = Ajedrez960.esFen960(fen), no = texto => { UI.aviso(texto, 4500); Sonido.tocar("error"); };
-    if (!MotorEvaluacion.analizable(fen)) return no("Para recomendar una jugada hacen falta los dos reyes y una posición posible: no puede estar en jaque quien no mueve.");
-    const j = juegoDe(fen);
-    if (!j || !j.moves().length) return no(j && j.inCheck() ? "Es jaque mate: no quedan jugadas." : "No quedan jugadas para el bando al que le toca.");
-    const pedido = E.mejor = { fen, flecha: null, texto: "" };
+     Se activa y se desactiva con su botón. Mientras está activada, señala con una flecha la de cada posición. La flecha no forma
+     parte de la explicación: no se guarda y se quita en cuanto cambia el tablero. E.mejor: { fen, pensando, flecha, texto } o null. */
+  function alternarMejor() {
+    E.conMejor = !E.conMejor;
+    if (E.conMejor) {
+      buscarMejor();
+      if (E.mejor.motivo) { UI.aviso(E.mejor.motivo, 4500); Sonido.tocar("error"); }
+    } else {
+      const pensando = E.mejor && E.mejor.pensando;
+      quitarMejor();
+      if (pensando) evaluar();   // la barra esperaba ese análisis
+    }
+    pintarFlechas();
+  }
+  function buscarMejor() {
+    const fen = pasoActual().fen, de960 = Ajedrez960.esFen960(fen);
+    const pedido = E.mejor = E.vistas.get(fen) || { fen, pensando: false, flecha: null, texto: "—", motivo: "" };
+    pintarMejor();
+    if (pedido.flecha) return;
+    const j = MotorEvaluacion.analizable(fen) ? juegoDe(fen) : null;
+    pedido.motivo = !j ? "Para recomendar una jugada hacen falta los dos reyes y una posición posible: no puede estar en jaque quien no mueve."
+      : !j.moves().length ? (j.inCheck() ? "Es jaque mate: no quedan jugadas." : "No quedan jugadas para el bando al que le toca.") : "";
+    if (pedido.motivo) return;
     const sigue = () => E && E.mejor === pedido;
+    pedido.pensando = true;
     pintarMejor();
     MotorEvaluacion.pedir({ barra: pedido, fen, de960, clave: MotorEvaluacion.claveDe(fen, de960), orden: Maquina.ORDEN_EXPERTO,
       avisar: v => {
         if (!sigue()) return;
         if (E.eval) E.eval.mostrar(v);
-        if (v.error) { quitarMejor(); no("No se puede calcular la mejor jugada en esta pantalla."); }
+        if (v.error) { E.conMejor = false; quitarMejor(); UI.aviso("No se puede calcular la mejor jugada en esta pantalla.", 4500); Sonido.tocar("error"); }
       },
       alAcabar: uci => {
         if (!sigue()) return;
-        if (!/^[a-h][1-8][a-h][1-8]/.test(uci || "")) { quitarMejor(); return; }
-        const de = uci.slice(0, 2), a = uci.slice(2, 4);
-        let san = "";
-        try { san = Reglas.sanES(j.move({ from: de, to: a, promotion: uci[4] || undefined }).san); } catch (e) { san = `${de} → ${a}`; }
-        pedido.flecha = { de, a, color: "mejor" };
-        pedido.texto = san;
+        pedido.pensando = false;
+        if (/^[a-h][1-8][a-h][1-8]/.test(uci || "")) {
+          const de = uci.slice(0, 2), a = uci.slice(2, 4);
+          try { pedido.texto = Reglas.sanES(j.move({ from: de, to: a, promotion: uci[4] || undefined }).san); } catch (e) { pedido.texto = `${de} → ${a}`; }
+          pedido.flecha = { de, a, color: "mejor" };
+          E.vistas.set(fen, pedido);   // al volver a esta posición, se señala sin esperar
+        }
         pintarMejor();
         pintarFlechas();
       } });
   }
   function quitarMejor() {
-    if (!E.mejor) return;
     const m = E.mejor;
     E.mejor = null;
-    MotorEvaluacion.soltar(m);
+    if (m && m.pensando) { m.pensando = false; MotorEvaluacion.soltar(m); }
     pintarMejor();
   }
   function pintarMejor() {
     const m = E.mejor;
-    E.bMejor.textContent = !m ? "💡 Mejor jugada" : m.flecha ? `💡 Mejor: ${m.texto}` : "💡 Pensando…";
-    E.bMejor.setAttribute("aria-pressed", String(!!m));
-    E.bMejor.title = m ? "Quitar la flecha" : "Señala con una flecha la jugada que haría la máquina en el nivel Experto";
+    E.bMejor.textContent = !E.conMejor || !m ? "💡 Mejor jugada" : m.pensando ? "💡 Pensando…" : `💡 Mejor: ${m.texto}`;
+    E.bMejor.setAttribute("aria-pressed", String(E.conMejor));
+    E.bMejor.title = E.conMejor ? "Dejar de señalar la mejor jugada" : "Señalar con una flecha, en cada posición, la jugada que haría la máquina en el nivel Experto";
   }
 
   /* Va a un paso, que puede estar en otra alternativa */

@@ -1,5 +1,5 @@
 /* Generado por generar-sw.py: permite usar la aplicación sin conexión. */
-const CACHE = "ajedrez-f1c58d5a9e";
+const CACHE = "ajedrez-835cfd1e93";
 /* Cada archivo con su huella (SHA-256 abreviado) */
 const ARCHIVOS = {
 "./": "0fde96a1095ddd92",
@@ -50,7 +50,7 @@ const ARCHIVOS = {
 "js/duelo.js": "4731f24baf2333dd",
 "js/escaparate.js": "6d7d864a3a15e149",
 "js/evaluacion.js": "79c40e98d0944a7f",
-"js/explicacion.js": "b13b8a09bc9e6bc0",
+"js/explicacion.js": "cb569943f30ea108",
 "js/guardadas.js": "cbd1f6f581c69692",
 "js/historicas.js": "279ab5602c4eb236",
 "js/lecciones.js": "80893ff37b1837c4",
@@ -330,7 +330,7 @@ const ARCHIVOS = {
 "piezas/xkcd/wP.svg": "b4601fa5ab17ab9f",
 "piezas/xkcd/wQ.svg": "0c0cb665b50bd190",
 "piezas/xkcd/wR.svg": "8962caa7707c33a4",
-"presentacion.html": "5a9015ec189a6823"
+"presentacion.html": "0b3914f2b3217b3e"
 };
 /* Cloudflare redirige «index.html» a «./» y «pagina.html» a «pagina». El navegador no admite una respuesta redirigida
    al abrir una página, así que se guarda una copia limpia. */

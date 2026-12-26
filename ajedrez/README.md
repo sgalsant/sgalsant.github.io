@@ -30,7 +30,7 @@ Aplicación de ajedrez para las pantallas táctiles de las aulas. Funciona en el
   - Cualquier pieza se mueve tocándola. Las jugadas válidas se marcan en el tablero. Si un movimiento no es válido, se avisa con el motivo (por ejemplo, «el alfil solo se mueve en diagonal») y se pide confirmación. El aviso se puede desactivar («No volver a avisar» o el interruptor de Herramientas).
   - Flechas y casillas marcadas en cuatro colores.
   - Se mueve tocando la pieza y después la casilla, también con una pieza de la paleta elegida (que se coloca al tocar una casilla vacía). Dos toques seguidos sobre una pieza (menos de 400 ms) la quitan.
-  - «💡 Mejor jugada» señala con una flecha morada la que haría la máquina en el nivel Experto. No se guarda y se quita al cambiar el tablero.
+  - «💡 Mejor jugada» se activa y se desactiva (de entrada, desactivada). Mientras está activada, señala con una flecha morada la que haría la máquina en el nivel Experto; al cambiar el tablero se quita y se calcula la nueva. No se guarda.
   - Bifurcaciones: al hacer otra cosa en un paso intermedio se crea una alternativa y se conserva lo que había. Aparecen sangradas en la lista y, donde el camino se divide, con botones «Seguir por». También se ven al repasar. Se guardan en `variantes`, dentro del paso al que sustituyen (`js/arbol.js`); el PGN solo lleva la línea principal.
   - Pasos con navegación y guardado.
   - En el marco, «▲ Blancas» y «▼ Negras» indican de qué lado es cada bando y hacia dónde avanza. El giro del tablero se guarda con la explicación y se mantiene al usar «Explicar desde aquí».
